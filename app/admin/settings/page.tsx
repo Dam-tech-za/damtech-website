@@ -40,6 +40,7 @@ export default async function AdminSettingsIndexPage() {
       items: [
         { href: "/admin/operations/", title: "Xero", description: "Quotes, invoices and payments come from Xero.", meta: row("Xero") ? `${row("Xero")!.status} · ${row("Xero")!.detail}` : undefined },
         { href: "/admin/settings/email/", title: "Email", description: "Sender address, reply-to and a test send.", meta: row("Email")?.status },
+        { href: "/admin/app/#notifications", title: "Phone notifications", description: "Which project changes make your phone ring (DamTech Ops app)." },
         { href: "/admin/settings/system/", title: "Daily reminder", description: "The 07:15 \"what needs attention\" email, Monday to Saturday.", meta: row("Daily reminder") ? `${row("Daily reminder")!.status} · ${row("Daily reminder")!.detail}` : undefined },
       ],
     },

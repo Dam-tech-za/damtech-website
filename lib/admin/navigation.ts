@@ -30,6 +30,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Administration",
     itemIds: ["settings", "audit"],
   },
+  { id: "app", label: "Phone app", itemIds: ["install-app"] },
 ];
 
 export function groupNavItems(
@@ -105,6 +106,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   pdf: "PDF layout",
   system: "System health",
   audit: "Activity log",
+  app: "Install Damtech App",
 };
 
 const ID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -153,7 +155,7 @@ export function adminPageTitle(pathname: string): string {
 // the page, so the menu stays short however many pages exist.
 // ---------------------------------------------------------------------------
 
-export type AdminSectionId = "overview" | "enquiries" | "shop" | "courier-quotes" | "projects" | "customers" | "money" | "settings";
+export type AdminSectionId = "overview" | "enquiries" | "shop" | "courier-quotes" | "projects" | "customers" | "money" | "settings" | "install-app";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -193,6 +195,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     itemIds: ["settings", "pricing", "project-templates", "audit"],
     tabLabels: { settings: "Settings", pricing: "Pricing", "project-templates": "Project templates", audit: "Activity log" },
   },
+  { id: "install-app", label: "Install Damtech App", itemIds: ["install-app"] },
 ];
 
 export type VisibleSection = { section: AdminSection; href: string; tabs: { item: AdminNavItem; label: string }[] };

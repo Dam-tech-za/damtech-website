@@ -50,6 +50,8 @@ import { CHECKLIST_SET_LABELS, FAMILY_LABELS, checklistFamily, isReadinessTask, 
 import { costSummary, readinessIssue } from "@/lib/operations/procurement";
 import { loadProcurement } from "@/lib/operations/procurement-store";
 import { loadSavedLeads } from "@/lib/operations/project-leads";
+import { loadProjectScope } from "@/lib/mobile/scope-store";
+import { canSeeProject, hidesMoney, stripAmounts } from "@/lib/mobile/scope";
 
 export const metadata: Metadata = { title: "Project" };
 
@@ -179,6 +181,9 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
     );
   }
   if (!load.data) notFound();
+  const scope = await adminOpsDb().then(({ db }) => loadProjectScope(db, admin));
+  // Project leads only open their own projects; crew only their team's jobs.
+  if (!canSeeProject(scope, load.data.project)) notFound();
 
   const { project: p, invoices, quotes, activity, tasks, documents, leads, payment, materialsStatus } = load.data;
   const canEdit = canPerform(admin.profile.role, "manageOperations");
@@ -260,6 +265,64 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
   };
   const href = (t: TabId) => `/admin/operations/projects/${p.id}/?tab=${t}`;
   const locationText = [p.site_town, p.site_province].filter(Boolean).join(", ") || p.site_location || null;
+
+  if (hidesMoney(scope)) {
+    // Crew view: what, where, when and the work list. No prices, payments, quotes or customer contacts.
+    return (
+      <div className="admin-stack--page ops pj">
+        <AdminBackLink listPath="/admin/operations/projects/" label="Projects" />
+        <header className="pj-head">
+          <div className="pj-head__main">
+            <h1 className="pj-title">{p.title}</h1>
+            <p className="pj-sub">{[p.customer_name, locationText, SERVICE_LABELS[p.service]].filter(Boolean).join(" · ")}</p>
+            <div className="pj-chips">
+              <span className="pj-chip pj-chip--stage">{stageLabel(p.stage, p.is_supply_only)}</span>
+              {p.on_hold ? <span className="pj-chip pj-chip--warn">On hold</span> : null}
+              <span className="pj-chip">Lead: {leadName ?? "none"}</span>
+            </div>
+          </div>
+        </header>
+        <div className="pj-grid">
+          <div className="pj-col">
+            <section className="pj-card" aria-labelledby="pj-install">
+              <h2 id="pj-install" className="pj-card__title">Installation</h2>
+              <dl className="pj-facts">
+                <div><dt>Team</dt><dd>{crew.length ? crew.join(", ") : "Not booked"}</dd></div>
+                <div><dt>Dates</dt><dd>{nextBooking ? `${formatOpsDate(saDate(nextBooking.start_at))} – ${formatOpsDate(saDate(new Date(new Date(nextBooking.end_at).getTime() - 1)))}` : "Not booked"}</dd></div>
+                <div><dt>Site</dt><dd>{locationText ?? "—"}</dd></div>
+                <div><dt>Next action</dt><dd>{p.next_action ?? "—"}{p.next_action_due ? ` (by ${formatOpsDate(p.next_action_due)})` : ""}</dd></div>
+              </dl>
+              {p.scope ? <p className="pj-muted">{stripAmounts(p.scope)}</p> : null}
+            </section>
+          </div>
+          <div className="pj-col">
+            <section className="pj-card" aria-labelledby="pj-work">
+              <h2 id="pj-work" className="pj-card__title">Work list</h2>
+              {tasks.length ? <TaskList tasks={tasks} canEdit={false} today={today} /> : <p className="pj-muted">Nothing listed yet.</p>}
+            </section>
+            <section className="pj-card" aria-labelledby="pj-recent">
+              <h2 id="pj-recent" className="pj-card__title">Recent changes</h2>
+              {history.filter((a) => a.kind === "stage.changed" || a.kind === "calendar").length ? (
+                <ol className="pj-activity">
+                  {history
+                    .filter((a) => a.kind === "stage.changed" || a.kind === "calendar")
+                    .slice(0, 8)
+                    .map((a) => (
+                      <li key={a.id}>
+                        <span>{stripAmounts(a.summary) || "Project updated"}</span>
+                        <span className="pj-muted">{formatOpsDateTime(a.at)}</span>
+                      </li>
+                    ))}
+                </ol>
+              ) : (
+                <p className="pj-muted">No changes yet.</p>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-stack--page ops pj">
