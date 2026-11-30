@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminShell } from "@/components/admin/layout";
+import { MobileAppBridge } from "@/components/admin/mobile/MobileAppBridge";
 import { canPerform, getNavItemsForRole } from "@/lib/auth/permissions";
 import { getAttentionItems } from "@/lib/admin/dashboard/get-attention";
 import { getNavBadges } from "@/lib/admin/nav-badges";
@@ -13,6 +14,10 @@ import {
 } from "@/lib/auth/get-current-user";
 
 export const dynamic = "force-dynamic";
+
+// Admin only: let the page use the whole phone screen (DamTech Ops app) and pad
+// the bottom bar with env(safe-area-inset-bottom) instead.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   robots: {
@@ -94,6 +99,7 @@ export default async function AdminLayout({
       newItems={newItems}
       notifications={notifications}
     >
+      <MobileAppBridge />
       {children}
     </AdminShell>
   );

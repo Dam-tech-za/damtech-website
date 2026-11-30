@@ -223,11 +223,21 @@ describe("operations navigation", () => {
 });
 
 describe("section menu", () => {
-  it("shows owners eight sections with sub-pages as tabs", async () => {
+  it("shows owners nine sections with sub-pages as tabs", async () => {
     const { visibleSections } = await import("./navigation.ts");
     const sections = visibleSections(getNavItemsForRole("owner"));
-    assert.deepEqual(sections.map((s) => s.section.label), ["Overview", "Enquiries", "Online purchases", "Liner courier", "Projects", "Customers", "Accounting", "Settings"]);
+    assert.deepEqual(sections.map((s) => s.section.label), ["Overview", "Enquiries", "Online purchases", "Liner courier", "Projects", "Customers", "Accounting", "Settings", "Install Damtech App"]);
     assert.equal(sections.find((s) => s.section.id === "projects")?.href, "/admin/operations/projects/");
+  });
+
+  it("shows Install Damtech App last, under Settings, for every role", async () => {
+    const { visibleSections } = await import("./navigation.ts");
+    for (const role of ["owner", "admin", "sales", "estimator", "viewer"] as const) {
+      const sections = visibleSections(getNavItemsForRole(role));
+      const last = sections[sections.length - 1];
+      assert.equal(last.section.label, "Install Damtech App", role);
+      assert.equal(last.href, "/admin/app/", role);
+    }
   });
 
   it("puts every page in exactly one section, so none is left without a tab", async () => {

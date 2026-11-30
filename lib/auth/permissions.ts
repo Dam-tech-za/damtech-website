@@ -41,6 +41,8 @@ const NAV_ACCESS: Record<AdminNavItemId, readonly AdminRole[]> = {
   suppliers: ["owner", "admin", "viewer"],
   settings: ["owner", "admin"],
   audit: ["owner", "admin"],
+  // Everyone with a login may install the DamTech Ops phone app.
+  "install-app": ["owner", "admin", "sales", "estimator", "viewer"],
 };
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
@@ -151,6 +153,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Activity log",
     href: "/admin/audit/",
     description: "Change history",
+  },
+  {
+    id: "install-app",
+    label: "Install Damtech App",
+    href: "/admin/app/",
+    description: "The DamTech Ops phone app and its notifications",
   },
 ];
 

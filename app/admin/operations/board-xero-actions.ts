@@ -44,7 +44,8 @@ export async function loadBoardXeroQuotesAction(): Promise<{ items: XeroStartIte
   // request on this server, so serving it first would hand cached Xero quotes
   // to anyone who calls this action without signing in.
   try {
-    await adminOpsDb();
+    // Only people who can add projects need this list (crew never see prices).
+    await adminOpsDb({ permission: "manageOperations" });
   } catch {
     return { items: [], error: "Sign in to load Xero quotes." };
   }

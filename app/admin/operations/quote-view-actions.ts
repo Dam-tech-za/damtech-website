@@ -2,6 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { adminOpsDb } from "@/lib/operations/admin-db";
+import { projectReadBlocked } from "@/lib/mobile/scope-store";
 import { createXeroBridgeClient, xeroBridgeConfigFromEnv } from "@/lib/operations/xero-bridge";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,7 +55,9 @@ const normNo = (n: string) => n.trim().toUpperCase().replace(/-/g, "");
 export async function projectQuotesAction(projectId: string): Promise<{ quotes: ProjectQuoteRef[] } | { error: string }> {
   if (!UUID.test(projectId)) return { error: "That project could not be found." };
   try {
-    const { db } = await adminOpsDb();
+    const { db, admin } = await adminOpsDb();
+    const blocked = await projectReadBlocked(db, admin, projectId, { money: true });
+    if (blocked) return { error: blocked };
     const [project, links] = await Promise.all([
       db.from("ops_projects").select("xero_quote_numbers").eq("id", projectId).maybeSingle(),
       db.from("ops_xero_quote_links").select("xero_quote_id, quote_number, xero_status, total_incl_vat, quote_date").eq("project_id", projectId).order("quote_date", { ascending: false }),
@@ -89,7 +92,9 @@ export async function quoteDetailAction(projectId: string, ref: { quoteId?: stri
   const config = xeroBridgeConfigFromEnv();
   if (!config) return { error: "Xero is not connected on this site." };
   try {
-    const { db } = await adminOpsDb();
+    const { db, admin } = await adminOpsDb();
+    const blocked = await projectReadBlocked(db, admin, projectId, { money: true });
+    if (blocked) return { error: blocked };
     const { data: project } = await db.from("ops_projects").select("xero_contact_id, xero_quote_numbers").eq("id", projectId).maybeSingle();
     if (!project) return { error: "That project could not be found." };
 

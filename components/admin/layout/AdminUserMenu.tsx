@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { signOutAction } from "@/app/admin/actions";
+import { signOutWithApp } from "@/components/admin/mobile/sign-out";
 import { AdminDropdownMenu } from "@/components/admin/ui/AdminDropdownMenu";
 
 type AdminUserMenuProps = {
@@ -39,7 +39,7 @@ export function AdminUserMenu({
           {
             id: "sign-out",
             label: pending ? "Signing out…" : "Sign out",
-            onSelect: () => startTransition(() => signOutAction()),
+            onSelect: () => startTransition(() => signOutWithApp()),
             tone: "danger",
           },
         ]}

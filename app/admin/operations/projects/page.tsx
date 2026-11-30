@@ -6,6 +6,8 @@ import { canPerform } from "@/lib/auth/permissions";
 import { listBoardProjects } from "@/lib/operations/queries";
 import { adminOpsDb } from "@/lib/operations/admin-db";
 import { loadSavedLeads } from "@/lib/operations/project-leads";
+import { loadProjectScope } from "@/lib/mobile/scope-store";
+import { hidesMoney, redactForCrew, scopeProjects } from "@/lib/mobile/scope";
 import {
   AdminErrorState,
   AdminListMemory,
@@ -45,10 +47,15 @@ async function ProjectsPageInner({ searchParams }: PageProps) {
   const canEdit = canPerform(admin.profile.role, "manageOperations");
   const canSync = canPerform(admin.profile.role, "runXeroSync");
   const sp = await searchParams;
-  const [load, savedLeads] = await Promise.all([
+  const [rawLoad, savedLeads, scope] = await Promise.all([
     listBoardProjects("active"),
     adminOpsDb().then(({ db }) => loadSavedLeads(db)),
+    adminOpsDb().then(({ db }) => loadProjectScope(db, admin)),
   ]);
+  // Project leads see their own projects; crew see their team's jobs without money or contacts.
+  const load = rawLoad.ok
+    ? { ...rawLoad, data: scopeProjects(rawLoad.data, scope).map((p) => (hidesMoney(scope) ? redactForCrew(p) : p)) }
+    : rawLoad;
   const initial: BoardFilters & { add?: boolean } = {
     q: one(sp.q).slice(0, 100),
     lead: one(sp.lead),

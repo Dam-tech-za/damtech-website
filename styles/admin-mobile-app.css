@@ -1,0 +1,72 @@
+/* Install Damtech App page (/admin/app/). Utilitarian admin styling. */
+.dt-app-card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 1.25rem;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  box-shadow: var(--admin-shadow-sm);
+}
+.dt-app-card__icon {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  border: 1px solid var(--admin-border);
+  background: #fff;
+}
+.dt-app-card__body { min-width: 0; flex: 1 1 auto; }
+.dt-app-card__title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--admin-text); }
+.dt-app-card__lead { margin: 0.35rem 0 0; color: var(--admin-text); max-width: 60ch; line-height: 1.5; }
+.dt-app-card__meta { margin: 0.35rem 0 0; color: var(--admin-text-muted); font-size: 0.875rem; }
+.dt-app-card__status { margin: 0.9rem 0 0; font-weight: 600; color: var(--admin-success); }
+.dt-app-card__install { margin-top: 0.9rem; min-height: 2.75rem; padding-inline: 1.5rem; font-size: 1rem; }
+.dt-app-card__steps { margin-top: 1rem; color: var(--admin-text-muted); font-size: 0.9rem; }
+.dt-app-card__steps summary { cursor: pointer; color: var(--admin-primary); font-weight: 600; }
+.dt-app-card__steps ol { margin: 0.5rem 0; padding-left: 1.25rem; line-height: 1.6; list-style: decimal; }
+.dt-app-card__steps li { display: list-item; }
+.dt-app-card__steps p { margin: 0; }
+
+.dt-switches { max-width: 40rem; list-style: none; margin: 0; padding: 0; border: 1px solid var(--admin-border); border-radius: var(--admin-radius-md); background: var(--admin-card-bg); }
+.dt-switches li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; min-height: 3rem; }
+.dt-switches li + li { border-top: 1px solid var(--admin-border); }
+.dt-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  border: 0;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.dt-switch.is-on { background: var(--admin-primary); }
+.dt-switch:focus-visible { outline: 2px solid var(--admin-focus-ring); outline-offset: 2px; }
+.dt-switch:disabled { opacity: 0.7; cursor: progress; }
+.dt-switch__knob {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--admin-shadow-sm);
+  transition: transform 120ms ease;
+}
+.dt-switch.is-on .dt-switch__knob { transform: translateX(1.15rem); }
+.dt-app-note { margin: 0.6rem 0 0; color: var(--admin-text-muted); font-size: 0.875rem; }
+.dt-ok { color: var(--admin-success); }
+.dt-bad { color: var(--admin-danger); }
+
+@media (max-width: 480px) {
+  .dt-app-card { flex-direction: column; align-items: center; text-align: center; padding: 1rem; }
+  .dt-app-card__install { display: flex; width: 100%; justify-content: center; }
+  .dt-app-card__steps { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-switch, .dt-switch__knob { transition: none; }
+}

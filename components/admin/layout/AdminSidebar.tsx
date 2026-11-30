@@ -22,6 +22,7 @@ const SECTION_ICON: Record<AdminSectionId, IconId> = {
   customers: "customers",
   money: "money",
   settings: "settings",
+  "install-app": "install-app",
 };
 
 export function NavIcon({ id }: { id: IconId }) {
@@ -114,6 +115,13 @@ export function NavIcon({ id }: { id: IconId }) {
         <svg {...common}>
           <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
           <path d="M12 3.5v2.2M12 18.3v2.2M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3.5 12h2.2M18.3 12h2.2M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "install-app":
+      return (
+        <svg {...common}>
+          <rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M12 7v6m-2.5-2.5L12 13l2.5-2.5M11 18h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "audit":
