@@ -26,6 +26,7 @@ Diameters run from 3 m to 17 m in 0.5 m steps, rings 1 to 5. A diameter between 
 | `supabase/migrations/20261110090000_reservoir_designs.sql` | table (RLS on, service role only) |
 | `supabase/migrations/20261110090100_reservoir_designs_seed.sql` | the 320 design rows, r13 (upserts, safe to re-run) |
 | `supabase/migrations/20261110120000_reservoir_designs_r14.sql` | the same 320 rows on r14; **run this one to update a database already loaded with r13** |
+| `supabase/migrations/20261130120000_reservoir_designs_r17.sql` | the same 552 rows on r17 (domed top chord); **run this one to update a database already loaded with r16** |
 | `supabase/migrations/20261123120000_reservoir_designs_r16.sql` | 552 rows on r16 (roof slope and design uplift options, see below); **run this one to update a database already loaded with r14** |
 | `lib/reservoir-boq/boq.ts` | pure BOQ logic: order lines, 6 m bar packing, sheet cutting guide |
 | `lib/reservoir-boq/boq.test.ts`, `fixture.json` | unit tests against calculator output |
@@ -70,6 +71,13 @@ options (`roof_slope_options_deg`, `roof_uplift_options_kpa`) and defaults. To l
 `supabase/migrations/20261123120000_reservoir_designs_r16.sql` (upserts only, safe to re-run), then check
 `select kind, count(*) from public.reservoir_designs group by kind;` gives settings 1, wall 290, roof 261 (on a database that had r14 the
 old roof rows are overwritten in place; none are deleted).
+
+## Domed top chord (calculator r17, 30 Nov 2026)
+
+The roof trusses now curve over the crown instead of meeting at a sharp peak. The design is the same as r16 (trusses, spacing,
+chords, ties, centre and rim depths); only the ribs between the rim and the centre are longer. The truss sketch draws the top
+chord through every rib top (`nodes_m` / `depths_mm`), so it shows the curve. Load `supabase/migrations/20261130120000_reservoir_designs_r17.sql`
+(upserts only; settings 1, wall 290, roof 261) to switch the data to r17.
 
 ## Limits
 

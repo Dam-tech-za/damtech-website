@@ -18,7 +18,7 @@ import {
   type WallDesign,
 } from "./boq.ts";
 
-// Rows exported by the DamTech calculator (parameter file r16): 9 m x 3 rings roofed wall, 12 m x 4 rings open wall, 9 m and 4 m default
+// Rows exported by the DamTech calculator (parameter file r17, domed top chord): 9 m x 3 rings roofed wall, 12 m x 4 rings open wall, 9 m and 4 m default
 // roofs (5 deg slope, 0 kPa uplift), and the 8 m roof at 5 deg / 0, 0.25 and 0.5 kPa and at 7.5 deg / 0 kPa.
 const fixture = JSON.parse(readFileSync(new URL("./fixture.json", import.meta.url), "utf8")) as {
   settings: BoqSettings;
@@ -71,7 +71,7 @@ describe("reservoir BOQ", () => {
     assert.equal(line(boq, "PVC liner 550 gsm").qty, 143.6);
     assert.equal(line(boq, "Roof screws").qty, 384);
     assert.equal(line(boq, "Roof bolts M12").qty, 21);
-    assert.equal(line(boq, "Hot-dip galvanising").qty, 214);
+    assert.equal(line(boq, "Hot-dip galvanising").qty, 218);
     assert.equal(line(boq, "End plates 4 mm").qty, 10);
     assert.ok(!boq.lines.some((l) => l.item === "Top stiffener ring"));
     assert.ok(!boq.lines.some((l) => l.item === "Intermediate wind ring"));
@@ -146,6 +146,12 @@ describe("reservoir BOQ", () => {
     assert.ok(fixture.roof8uplift025.bottom_tie_m > 0 && fixture.roof8uplift05.bottom_tie_m >= fixture.roof8uplift025.bottom_tie_m);
     assert.ok(Number(fixture.roof8.steel_kg) < Number(fixture.roof8uplift025.steel_kg));
     assert.ok(Number(fixture.roof8uplift025.steel_kg) < Number(fixture.roof8uplift05.steel_kg));
+  });
+
+  it("has a domed top chord: centre and rim depths kept, ribs in between longer (calculator r17)", () => {
+    const centre = fixture.roof8.truss_detail.find((t) => t.y_m === 0);
+    assert.ok(centre);
+    assert.deepEqual(centre.depths_mm, [500, 495, 481, 458, 425, 383, 337, 290, 243, 197, 150]);
   });
 
   it("handles a single ridge truss on a small tank", () => {
