@@ -126,7 +126,11 @@ function Elevation({ truss, names, roof }: { truss: TrussDetail; names: string[]
           </text>
         </g>
         <line x1={X(-rho)} y1={baseY} x2={X(rho)} y2={baseY} className="rboq-svg-chord" />
-        <polyline points={`${X(-rho)},${Y(depths[last])} ${X(0)},${Y(centre)} ${X(rho)},${Y(depths[last])}`} className="rboq-svg-chord" />
+        {/* Top chord through every rib top: straight on older designs, curved over the crown from calculator r17 (domed). */}
+        <polyline
+          points={[...truss.nodes_m.map((x, i) => `${X(-x)},${Y(depths[i])}`).reverse(), ...truss.nodes_m.slice(1).map((x, i) => `${X(x)},${Y(depths[i + 1])}`)].join(" ")}
+          className="rboq-svg-chord"
+        />
         {sides.map((side) => (
           <g key={side}>
             {nodes.map((x, i) =>

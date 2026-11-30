@@ -1,7 +1,7 @@
 {
  "settings": {
-  "parameter_version": "reservoir-2026-11-23-r16",
-  "generated_on": "2026-11-23",
+  "parameter_version": "reservoir-2026-11-30-r17",
+  "generated_on": "2026-11-30",
   "ring_height_m": 0.762,
   "roof_sheet_cover_m": 0.762,
   "roof_waste": 0.15,
@@ -272,15 +272,15 @@
   "bolts_tie": 0,
   "end_plates": 10,
   "rim_angle_m": 28.3,
-  "steel_kg": "214",
-  "defl_actual_mm": 18.9,
+  "steel_kg": "218",
+  "defl_actual_mm": 15.2,
   "defl_limit_mm": 28.3,
-  "max_util": 0.86,
+  "max_util": 0.76,
   "utilisation": {
-   "chord": 0.86,
-   "bottom_tension": 0.46,
-   "web": 0.21,
-   "actual_deflection": 0.67,
+   "chord": 0.76,
+   "bottom_tension": 0.4,
+   "web": 0.2,
+   "actual_deflection": 0.56,
    "end_shear": 0.03,
    "uplift_chord": 0.0
   },
@@ -304,14 +304,14 @@
     ],
     "depths_mm": [
      283,
-     268,
-     254,
-     239,
-     224,
+     281,
+     274,
+     263,
+     248,
+     228,
      209,
-     194,
-     179,
-     164,
+     189,
+     169,
      150
     ],
     "ribs": [
@@ -328,50 +328,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 470,
-      "force_kn": 0.9,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 461,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 444,
-      "force_kn": 0.8,
+      "len_mm": 469,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 437,
+      "len_mm": 465,
       "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
+      "len_mm": 458,
+      "force_kn": 1.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 449,
+      "force_kn": 1.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 439,
+      "force_kn": 1.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
       "len_mm": 429,
-      "force_kn": 1.5,
+      "force_kn": 1.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 422,
-      "force_kn": 2.2,
+      "len_mm": 420,
+      "force_kn": 2.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 416,
-      "force_kn": 3.3,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 409,
-      "force_kn": 4.7,
+      "len_mm": 411,
+      "force_kn": 4.3,
       "dir": "down to centre"
      },
      {
@@ -385,7 +385,7 @@
    {
     "y_m": -1.5,
     "span_m": 8.485,
-    "top_chord_m": 8.502,
+    "top_chord_m": 8.505,
     "nodes_m": [
      0.0,
      0.375,
@@ -403,17 +403,17 @@
     ],
     "depths_mm": [
      417,
-     393,
-     370,
-     346,
-     322,
-     299,
-     275,
-     252,
-     228,
-     205,
-     181,
-     157,
+     414,
+     406,
+     392,
+     372,
+     347,
+     317,
+     286,
+     254,
+     223,
+     191,
+     160,
      150
     ],
     "ribs": [
@@ -433,68 +433,68 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 561,
-      "force_kn": 1.3,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 543,
-      "force_kn": 1.1,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 526,
-      "force_kn": 0.7,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 510,
-      "force_kn": 0.4,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 479,
-      "force_kn": 0.5,
+      "len_mm": 559,
+      "force_kn": 0.9,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 465,
+      "len_mm": 552,
       "force_kn": 0.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 452,
-      "force_kn": 1.2,
+      "len_mm": 542,
+      "force_kn": 0.7,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 439,
-      "force_kn": 2.0,
+      "len_mm": 528,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 427,
-      "force_kn": 3.1,
+      "len_mm": 511,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 416,
-      "force_kn": 4.6,
+      "len_mm": 491,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 407,
-      "force_kn": 6.9,
+      "len_mm": 471,
+      "force_kn": 0.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 453,
+      "force_kn": 1.5,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 436,
+      "force_kn": 2.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 421,
+      "force_kn": 3.9,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 408,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -508,7 +508,7 @@
    {
     "y_m": 0.0,
     "span_m": 9.0,
-    "top_chord_m": 9.035,
+    "top_chord_m": 9.042,
     "nodes_m": [
      0.0,
      0.375,
@@ -526,17 +526,17 @@
     ],
     "depths_mm": [
      550,
+     546,
+     535,
      517,
-     483,
-     450,
+     491,
+     457,
      417,
-     383,
-     350,
-     317,
+     372,
+     328,
      283,
-     250,
-     217,
-     183,
+     239,
+     194,
      150
     ],
     "ribs": [
@@ -557,67 +557,67 @@
      {
       "web": "L 25x25x2.5",
       "len_mm": 666,
-      "force_kn": 1.5,
+      "force_kn": 0.8,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 638,
-      "force_kn": 1.2,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 612,
-      "force_kn": 1.0,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 586,
+      "len_mm": 663,
       "force_kn": 0.7,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 561,
+      "len_mm": 653,
+      "force_kn": 0.6,
+      "dir": "down to rim"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 638,
+      "force_kn": 0.5,
+      "dir": "down to rim"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 618,
       "force_kn": 0.4,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 513,
+      "len_mm": 591,
+      "force_kn": 0.4,
+      "dir": "down to rim"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 528,
       "force_kn": 0.4,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 491,
+      "len_mm": 498,
       "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
       "len_mm": 470,
-      "force_kn": 1.0,
+      "force_kn": 1.3,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 451,
-      "force_kn": 1.8,
+      "len_mm": 445,
+      "force_kn": 2.3,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 433,
-      "force_kn": 2.9,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 417,
-      "force_kn": 4.7,
+      "len_mm": 422,
+      "force_kn": 4.0,
       "dir": "down to centre"
      },
      {
@@ -631,7 +631,7 @@
    {
     "y_m": 1.5,
     "span_m": 8.485,
-    "top_chord_m": 8.502,
+    "top_chord_m": 8.505,
     "nodes_m": [
      0.0,
      0.375,
@@ -649,17 +649,17 @@
     ],
     "depths_mm": [
      417,
-     393,
-     370,
-     346,
-     322,
-     299,
-     275,
-     252,
-     228,
-     205,
-     181,
-     157,
+     414,
+     406,
+     392,
+     372,
+     347,
+     317,
+     286,
+     254,
+     223,
+     191,
+     160,
      150
     ],
     "ribs": [
@@ -679,68 +679,68 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 561,
-      "force_kn": 1.3,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 543,
-      "force_kn": 1.1,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 526,
-      "force_kn": 0.7,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 510,
-      "force_kn": 0.4,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 479,
-      "force_kn": 0.5,
+      "len_mm": 559,
+      "force_kn": 0.9,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 465,
+      "len_mm": 552,
       "force_kn": 0.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 452,
-      "force_kn": 1.2,
+      "len_mm": 542,
+      "force_kn": 0.7,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 439,
-      "force_kn": 2.0,
+      "len_mm": 528,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 427,
-      "force_kn": 3.1,
+      "len_mm": 511,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 416,
-      "force_kn": 4.6,
+      "len_mm": 491,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 407,
-      "force_kn": 6.9,
+      "len_mm": 471,
+      "force_kn": 0.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 453,
+      "force_kn": 1.5,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 436,
+      "force_kn": 2.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 421,
+      "force_kn": 3.9,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 408,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -769,14 +769,14 @@
     ],
     "depths_mm": [
      283,
-     268,
-     254,
-     239,
-     224,
+     281,
+     274,
+     263,
+     248,
+     228,
      209,
-     194,
-     179,
-     164,
+     189,
+     169,
      150
     ],
     "ribs": [
@@ -793,50 +793,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 470,
-      "force_kn": 0.9,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 461,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 444,
-      "force_kn": 0.8,
+      "len_mm": 469,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 437,
+      "len_mm": 465,
       "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
+      "len_mm": 458,
+      "force_kn": 1.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 449,
+      "force_kn": 1.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 439,
+      "force_kn": 1.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
       "len_mm": 429,
-      "force_kn": 1.5,
+      "force_kn": 1.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 422,
-      "force_kn": 2.2,
+      "len_mm": 420,
+      "force_kn": 2.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 416,
-      "force_kn": 3.3,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 409,
-      "force_kn": 4.7,
+      "len_mm": 411,
+      "force_kn": 4.3,
       "dir": "down to centre"
      },
      {
@@ -849,7 +849,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 75.2
+   "L 25x25x2.5": 79.6
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
@@ -884,14 +884,14 @@
   "end_plates": 2,
   "rim_angle_m": 12.6,
   "steel_kg": "34",
-  "defl_actual_mm": 2.2,
+  "defl_actual_mm": 1.8,
   "defl_limit_mm": 25.0,
-  "max_util": 0.36,
+  "max_util": 0.33,
   "utilisation": {
-   "chord": 0.36,
-   "bottom_tension": 0.16,
+   "chord": 0.33,
+   "bottom_tension": 0.15,
    "web": 0.07,
-   "actual_deflection": 0.09,
+   "actual_deflection": 0.07,
    "end_shear": 0.01,
    "uplift_chord": 0.0
   },
@@ -900,7 +900,7 @@
    {
     "y_m": 0.0,
     "span_m": 4.0,
-    "top_chord_m": 4.02,
+    "top_chord_m": 4.023,
     "nodes_m": [
      0.0,
      0.4,
@@ -911,10 +911,10 @@
     ],
     "depths_mm": [
      350,
-     310,
-     270,
-     230,
-     190,
+     339,
+     307,
+     257,
+     203,
      150
     ],
     "ribs": [
@@ -927,26 +927,26 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 532,
-      "force_kn": 0.7,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 506,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 461,
+      "len_mm": 525,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 443,
-      "force_kn": 2.0,
+      "len_mm": 504,
+      "force_kn": 0.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 475,
+      "force_kn": 0.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 449,
+      "force_kn": 1.6,
       "dir": "down to centre"
      },
      {
@@ -959,7 +959,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 6.2
+   "L 25x25x2.5": 6.5
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
@@ -993,15 +993,15 @@
   "bolts_tie": 0,
   "end_plates": 6,
   "rim_angle_m": 25.1,
-  "steel_kg": "156",
-  "defl_actual_mm": 13.8,
+  "steel_kg": "158",
+  "defl_actual_mm": 11.6,
   "defl_limit_mm": 25.0,
-  "max_util": 0.55,
+  "max_util": 0.47,
   "utilisation": {
-   "chord": 0.52,
-   "bottom_tension": 0.51,
-   "web": 0.22,
-   "actual_deflection": 0.55,
+   "chord": 0.47,
+   "bottom_tension": 0.46,
+   "web": 0.2,
+   "actual_deflection": 0.46,
    "end_shear": 0.03,
    "uplift_chord": 0.0
   },
@@ -1010,7 +1010,7 @@
    {
     "y_m": -2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -1025,14 +1025,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -1049,50 +1049,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.8,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.6,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 2.9,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.6,
+      "len_mm": 471,
+      "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 6.9,
+      "len_mm": 457,
+      "force_kn": 2.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 3.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -1106,7 +1106,7 @@
    {
     "y_m": 0.0,
     "span_m": 8.0,
-    "top_chord_m": 8.031,
+    "top_chord_m": 8.036,
     "nodes_m": [
      0.0,
      0.4,
@@ -1122,15 +1122,15 @@
     ],
     "depths_mm": [
      500,
-     465,
-     430,
-     395,
-     360,
-     325,
+     495,
+     481,
+     458,
+     425,
+     383,
+     337,
      290,
-     255,
-     220,
-     185,
+     243,
+     197,
      150
     ],
     "ribs": [
@@ -1148,56 +1148,56 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 640,
-      "force_kn": 1.8,
-      "dir": "down to rim"
+      "len_mm": 637,
+      "force_kn": 0.9,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 613,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 626,
+      "force_kn": 0.7,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 587,
-      "force_kn": 1.0,
-      "dir": "down to rim"
+      "len_mm": 608,
+      "force_kn": 0.6,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 562,
+      "len_mm": 584,
       "force_kn": 0.5,
-      "dir": "down to rim"
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 0.5,
+      "len_mm": 554,
+      "force_kn": 0.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 523,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
       "len_mm": 494,
-      "force_kn": 0.8,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 474,
-      "force_kn": 1.8,
+      "len_mm": 468,
+      "force_kn": 2.5,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 457,
-      "force_kn": 3.3,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 441,
-      "force_kn": 5.6,
+      "len_mm": 446,
+      "force_kn": 4.6,
       "dir": "down to centre"
      },
      {
@@ -1211,7 +1211,7 @@
    {
     "y_m": 2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -1226,14 +1226,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -1250,50 +1250,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.8,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.6,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 2.9,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.6,
+      "len_mm": 471,
+      "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 6.9,
+      "len_mm": 457,
+      "force_kn": 2.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 3.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -1306,7 +1306,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 39.1
+   "L 25x25x2.5": 41.1
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
@@ -1340,15 +1340,15 @@
   "bolts_tie": 0,
   "end_plates": 6,
   "rim_angle_m": 25.1,
-  "steel_kg": "135",
-  "defl_actual_mm": 10.3,
+  "steel_kg": "138",
+  "defl_actual_mm": 8.3,
   "defl_limit_mm": 25.0,
-  "max_util": 0.81,
+  "max_util": 0.71,
   "utilisation": {
-   "chord": 0.81,
-   "bottom_tension": 0.4,
-   "web": 0.18,
-   "actual_deflection": 0.41,
+   "chord": 0.71,
+   "bottom_tension": 0.35,
+   "web": 0.16,
+   "actual_deflection": 0.33,
    "end_shear": 0.03,
    "uplift_chord": 0.0
   },
@@ -1357,7 +1357,7 @@
    {
     "y_m": -2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.95,
+    "top_chord_m": 6.954,
     "nodes_m": [
      0.0,
      0.4,
@@ -1372,14 +1372,14 @@
     ],
     "depths_mm": [
      425,
-     393,
-     361,
-     330,
-     298,
-     266,
-     234,
-     203,
-     171,
+     420,
+     405,
+     381,
+     347,
+     305,
+     263,
+     220,
+     178,
      150
     ],
     "ribs": [
@@ -1396,50 +1396,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 584,
-      "force_kn": 1.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 561,
-      "force_kn": 1.1,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 539,
-      "force_kn": 0.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 499,
-      "force_kn": 0.6,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 480,
+      "len_mm": 580,
       "force_kn": 0.9,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 464,
-      "force_kn": 1.9,
+      "len_mm": 570,
+      "force_kn": 0.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 448,
-      "force_kn": 3.4,
+      "len_mm": 552,
+      "force_kn": 0.7,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 435,
-      "force_kn": 5.9,
+      "len_mm": 529,
+      "force_kn": 0.6,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 503,
+      "force_kn": 0.7,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 479,
+      "force_kn": 1.3,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 457,
+      "force_kn": 2.7,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 438,
+      "force_kn": 5.1,
       "dir": "down to centre"
      },
      {
@@ -1453,7 +1453,7 @@
    {
     "y_m": 0.0,
     "span_m": 8.0,
-    "top_chord_m": 8.075,
+    "top_chord_m": 8.089,
     "nodes_m": [
      0.0,
      0.4,
@@ -1469,15 +1469,15 @@
     ],
     "depths_mm": [
      700,
-     645,
-     590,
-     535,
-     480,
-     425,
+     693,
+     671,
+     634,
+     583,
+     517,
+     443,
      370,
-     315,
-     260,
-     205,
+     297,
+     223,
      150
     ],
     "ribs": [
@@ -1496,55 +1496,55 @@
      {
       "web": "L 25x25x2.5",
       "len_mm": 806,
-      "force_kn": 1.8,
+      "force_kn": 0.7,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 759,
-      "force_kn": 1.5,
+      "len_mm": 800,
+      "force_kn": 0.6,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 713,
-      "force_kn": 1.1,
+      "len_mm": 781,
+      "force_kn": 0.5,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 668,
-      "force_kn": 0.8,
+      "len_mm": 750,
+      "force_kn": 0.3,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 625,
+      "len_mm": 707,
+      "force_kn": 0.2,
+      "dir": "down to rim"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 653,
       "force_kn": 0.3,
       "dir": "down to rim"
      },
      {
       "web": "L 25x25x2.5",
       "len_mm": 545,
-      "force_kn": 0.4,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 509,
-      "force_kn": 1.0,
+      "len_mm": 498,
+      "force_kn": 1.5,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 477,
-      "force_kn": 2.1,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 4.1,
+      "len_mm": 458,
+      "force_kn": 3.2,
       "dir": "down to centre"
      },
      {
@@ -1558,7 +1558,7 @@
    {
     "y_m": 2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.95,
+    "top_chord_m": 6.954,
     "nodes_m": [
      0.0,
      0.4,
@@ -1573,14 +1573,14 @@
     ],
     "depths_mm": [
      425,
-     393,
-     361,
-     330,
-     298,
-     266,
-     234,
-     203,
-     171,
+     420,
+     405,
+     381,
+     347,
+     305,
+     263,
+     220,
+     178,
      150
     ],
     "ribs": [
@@ -1597,50 +1597,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 584,
-      "force_kn": 1.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 561,
-      "force_kn": 1.1,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 539,
-      "force_kn": 0.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 499,
-      "force_kn": 0.6,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 480,
+      "len_mm": 580,
       "force_kn": 0.9,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 464,
-      "force_kn": 1.9,
+      "len_mm": 570,
+      "force_kn": 0.8,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 448,
-      "force_kn": 3.4,
+      "len_mm": 552,
+      "force_kn": 0.7,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 435,
-      "force_kn": 5.9,
+      "len_mm": 529,
+      "force_kn": 0.6,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 503,
+      "force_kn": 0.7,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 479,
+      "force_kn": 1.3,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 457,
+      "force_kn": 2.7,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 438,
+      "force_kn": 5.1,
       "dir": "down to centre"
      },
      {
@@ -1653,7 +1653,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 45.4
+   "L 25x25x2.5": 48.9
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
@@ -1695,24 +1695,24 @@
   "bolts_tie": 38,
   "end_plates": 6,
   "rim_angle_m": 25.1,
-  "steel_kg": "195",
-  "defl_actual_mm": 11.1,
+  "steel_kg": "196",
+  "defl_actual_mm": 9.4,
   "defl_limit_mm": 25.0,
-  "max_util": 0.63,
+  "max_util": 0.57,
   "utilisation": {
-   "chord": 0.52,
-   "bottom_tension": 0.34,
-   "web": 0.22,
-   "actual_deflection": 0.45,
+   "chord": 0.47,
+   "bottom_tension": 0.31,
+   "web": 0.2,
+   "actual_deflection": 0.37,
    "end_shear": 0.03,
-   "uplift_chord": 0.63
+   "uplift_chord": 0.57
   },
   "sheet_label": "Roof sheet 0.47 HT galv corrugated",
   "truss_detail": [
    {
     "y_m": -2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -1727,14 +1727,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -1751,50 +1751,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.8,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.6,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 2.9,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.6,
+      "len_mm": 471,
+      "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 7.0,
+      "len_mm": 457,
+      "force_kn": 2.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 3.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -1808,7 +1808,7 @@
    {
     "y_m": 0.0,
     "span_m": 8.0,
-    "top_chord_m": 8.031,
+    "top_chord_m": 8.036,
     "nodes_m": [
      0.0,
      0.4,
@@ -1824,15 +1824,15 @@
     ],
     "depths_mm": [
      500,
-     465,
-     430,
-     395,
-     360,
-     325,
+     495,
+     481,
+     458,
+     425,
+     383,
+     337,
      290,
-     255,
-     220,
-     185,
+     243,
+     197,
      150
     ],
     "ribs": [
@@ -1850,56 +1850,56 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 640,
-      "force_kn": 1.8,
-      "dir": "down to rim"
+      "len_mm": 637,
+      "force_kn": 0.9,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 613,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 626,
+      "force_kn": 0.7,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 587,
-      "force_kn": 1.0,
-      "dir": "down to rim"
+      "len_mm": 608,
+      "force_kn": 0.6,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 562,
+      "len_mm": 584,
       "force_kn": 0.5,
-      "dir": "down to rim"
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 0.5,
+      "len_mm": 554,
+      "force_kn": 0.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 523,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
       "len_mm": 494,
-      "force_kn": 0.8,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 474,
-      "force_kn": 1.8,
+      "len_mm": 468,
+      "force_kn": 2.5,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 457,
-      "force_kn": 3.3,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 441,
-      "force_kn": 5.6,
+      "len_mm": 446,
+      "force_kn": 4.6,
       "dir": "down to centre"
      },
      {
@@ -1913,7 +1913,7 @@
    {
     "y_m": 2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -1928,14 +1928,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -1952,50 +1952,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.4,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.8,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.6,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 2.9,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.6,
+      "len_mm": 471,
+      "force_kn": 1.1,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 7.0,
+      "len_mm": 457,
+      "force_kn": 2.2,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 3.8,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.3,
       "dir": "down to centre"
      },
      {
@@ -2008,7 +2008,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 39.1
+   "L 25x25x2.5": 41.1
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
@@ -2052,24 +2052,24 @@
   "bolts_tie": 52,
   "end_plates": 6,
   "rim_angle_m": 25.1,
-  "steel_kg": "205",
-  "defl_actual_mm": 11.1,
+  "steel_kg": "207",
+  "defl_actual_mm": 9.4,
   "defl_limit_mm": 25.0,
-  "max_util": 0.9,
+  "max_util": 0.82,
   "utilisation": {
-   "chord": 0.52,
-   "bottom_tension": 0.34,
-   "web": 0.41,
-   "actual_deflection": 0.45,
+   "chord": 0.47,
+   "bottom_tension": 0.31,
+   "web": 0.38,
+   "actual_deflection": 0.37,
    "end_shear": 0.03,
-   "uplift_chord": 0.9
+   "uplift_chord": 0.82
   },
   "sheet_label": "Roof sheet 0.47 HT galv corrugated",
   "truss_detail": [
    {
     "y_m": -2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -2084,14 +2084,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -2108,50 +2108,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.5,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.9,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.7,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 3.0,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.8,
+      "len_mm": 471,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 7.3,
+      "len_mm": 457,
+      "force_kn": 2.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 4.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.7,
       "dir": "down to centre"
      },
      {
@@ -2165,7 +2165,7 @@
    {
     "y_m": 0.0,
     "span_m": 8.0,
-    "top_chord_m": 8.031,
+    "top_chord_m": 8.036,
     "nodes_m": [
      0.0,
      0.4,
@@ -2181,15 +2181,15 @@
     ],
     "depths_mm": [
      500,
-     465,
-     430,
-     395,
-     360,
-     325,
+     495,
+     481,
+     458,
+     425,
+     383,
+     337,
      290,
-     255,
-     220,
-     185,
+     243,
+     197,
      150
     ],
     "ribs": [
@@ -2207,56 +2207,56 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 640,
-      "force_kn": 1.9,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 613,
-      "force_kn": 1.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 587,
-      "force_kn": 1.0,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 562,
-      "force_kn": 0.5,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 0.5,
-      "dir": "down to centre"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 494,
+      "len_mm": 637,
       "force_kn": 0.9,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 474,
-      "force_kn": 1.9,
+      "len_mm": 626,
+      "force_kn": 0.7,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 457,
-      "force_kn": 3.4,
+      "len_mm": 608,
+      "force_kn": 0.6,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 441,
-      "force_kn": 5.9,
+      "len_mm": 584,
+      "force_kn": 0.5,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 554,
+      "force_kn": 0.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 523,
+      "force_kn": 0.6,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 494,
+      "force_kn": 1.3,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 468,
+      "force_kn": 2.6,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 446,
+      "force_kn": 4.9,
       "dir": "down to centre"
      },
      {
@@ -2270,7 +2270,7 @@
    {
     "y_m": 2.0,
     "span_m": 6.928,
-    "top_chord_m": 6.937,
+    "top_chord_m": 6.939,
     "nodes_m": [
      0.0,
      0.4,
@@ -2285,14 +2285,14 @@
     ],
     "depths_mm": [
      325,
-     305,
-     285,
-     264,
-     244,
-     224,
-     204,
-     184,
-     163,
+     322,
+     313,
+     297,
+     275,
+     249,
+     222,
+     195,
+     168,
      150
     ],
     "ribs": [
@@ -2309,50 +2309,50 @@
     "panels": [
      {
       "web": "L 25x25x2.5",
-      "len_mm": 515,
-      "force_kn": 1.5,
-      "dir": "down to rim"
+      "len_mm": 513,
+      "force_kn": 1.1,
+      "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 503,
-      "force_kn": 0.9,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 491,
-      "force_kn": 0.6,
-      "dir": "down to rim"
-     },
-     {
-      "web": "L 25x25x2.5",
-      "len_mm": 469,
+      "len_mm": 508,
       "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 458,
-      "force_kn": 1.7,
+      "len_mm": 498,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 449,
-      "force_kn": 3.0,
+      "len_mm": 486,
+      "force_kn": 1.0,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 440,
-      "force_kn": 4.8,
+      "len_mm": 471,
+      "force_kn": 1.2,
       "dir": "down to centre"
      },
      {
       "web": "L 25x25x2.5",
-      "len_mm": 432,
-      "force_kn": 7.3,
+      "len_mm": 457,
+      "force_kn": 2.4,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 445,
+      "force_kn": 4.1,
+      "dir": "down to centre"
+     },
+     {
+      "web": "L 25x25x2.5",
+      "len_mm": 434,
+      "force_kn": 6.7,
       "dir": "down to centre"
      },
      {
@@ -2365,7 +2365,7 @@
    }
   ],
   "web_m": {
-   "L 25x25x2.5": 39.1
+   "L 25x25x2.5": 41.1
   },
   "web_alternative": {
    "L 25x25x2.5": "L 25x25x2"
