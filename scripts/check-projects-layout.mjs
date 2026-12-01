@@ -5,8 +5,9 @@
  * Builds the page's real DOM nesting (admin shell → content → pull-to-refresh
  * wrapper → .ops-projects-page → board panel → workspace → phone list / desktop
  * board) with the real admin stylesheets, then measures it in Chromium:
- *   - phone 360×780: the project list must fill the screen (not collapse) and
- *     the last card must end above the bottom tab bar once scrolled down;
+ *   - phone 360×780: the project list must fill the screen (not collapse) and,
+ *     with every stage group expanded (Completed included), the last card must
+ *     end above the bottom tab bar once scrolled down;
  *   - desktop 1280×800: the board must fill the screen.
  *
  * Usage: node scripts/check-projects-layout.mjs [--css-dir styles]
@@ -41,7 +42,9 @@ const html = `<!doctype html><html><head><meta name="viewport" content="width=de
               <div class="ops-mlist">
                 <div class="ops-mlist__bar"><span class="ops-mlist__count">17 projects</span></div>
                 <div class="ops-mlist__chips"><button class="ops-chip is-on">All</button></div>
-                <section class="ops-mlist__group"><button class="ops-mlist__group-title">Planning</button><ul class="ops-mlist__rows">${rows}</ul></section>
+                ${["Awaiting deposit", "Planning", "Scheduled & on site", "Handover", "Completed"]
+                  .map((g) => `<section class="ops-mlist__group"><button class="ops-mlist__group-title">${g}</button><ul class="ops-mlist__rows">${rows}</ul></section>`)
+                  .join("")}
               </div>
               <div class="ops-workspace__desktop"><div class="ops-sheet" style="min-height:2000px">Board</div></div>
             </div>
