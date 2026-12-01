@@ -7,6 +7,22 @@ import { refreshAppWidgets } from "@/lib/mobile/app-bridge";
 const PULL_PX = 70;
 
 /**
+ * Only arm the pull when the page AND every scrolled box under the finger are
+ * at the top. (On the Projects page the window never scrolls; the list inside
+ * does, so checking only window.scrollY made scrolling the list back up
+ * trigger a refresh.)
+ */
+export function atTop(target: EventTarget | null): boolean {
+  if (window.scrollY > 0) return false;
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.body) {
+    if (el.scrollTop > 0) return false;
+    el = el.parentElement;
+  }
+  return true;
+}
+
+/**
  * Pull down at the top of the page to refresh: re-fetches the server data
  * (router.refresh) and, inside the app, asks the home-screen widgets to update.
  * Touch only; on a desktop it is just a wrapper.
@@ -20,7 +36,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onStart = (e: TouchEvent) => {
-      start.current = window.scrollY <= 0 ? e.touches[0].clientY : null;
+      start.current = atTop(e.target) ? e.touches[0].clientY : null;
       distance.current = 0;
     };
     const onMove = (e: TouchEvent) => {
