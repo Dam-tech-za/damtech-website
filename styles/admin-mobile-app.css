@@ -272,3 +272,10 @@
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Phones: the project list is a fixed-height grid that scrolls; keep every
+   row at its full height (a scroll box such as the stage chip row may
+   otherwise shrink to its padding: 12 px of 48 px). Fix 1 Dec 2026. */
+@media (max-width: 767px) {
+  .ops-mlist { grid-auto-rows: max-content; }
+}
