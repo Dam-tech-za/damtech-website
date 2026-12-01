@@ -67,7 +67,15 @@ Each phase ships as its own PR(s) with tests; nothing deploys without André's "
 4. Whether supplier emails go through the bridge's Resend path or the website's own Resend sender (the website already sends through Resend).
 5. The terms sets per product (2.8) once drafted.
 
+### Answers from the operations session (1 Dec 2026)
+- Test vectors: operations repo branch `test-vectors-2026-12-01`, `docs/test-vectors/`: 90 anonymised calculator cases (reservoir 47, HDPE 20, PVC 20, torch-on 2, ring beam 1), each naming its parameter version, plus Xero totals for QU0424–QU0523. Calculator parity and sent-quote agreement are tested separately, because many sent totals include owner overrides. All historic parameter versions are kept so old cases replay. Current calculators and parameters are on `claude/eloquent-bell-7uriq6` (main is behind).
+- Bridge: the website key today allows read tools and `create_contact_from_website` only. Write access (`create_quote`, `update_draft_quote`, `send_quote`, `send_invoice`) is André's security decision. Proposed: a per-tool allowlist for the website key, every website write tagged with an `ops_approvals` id and logged in the bridge audit log, and `send_*` refused unless the total matches the approved total. `send_quote` marks SENT before emailing (reverts to DRAFT if marking fails).
+- Status read: `get_quotes` filters DRAFT / SENT / ACCEPTED / DECLINED / INVOICED (100 per page). "Expired" is derived from the expiry date; "viewed" stays the website's own public-link tracking.
+- Supplier emails: the website's own Resend sender, bordered inline-styled table, job reference only, CC info@, copy saved to the project record.
+- Terms sets per product: drafted by the operations session with the bridge change.
+
 ## 6. Decisions for André
 1. Approve P1 as the first build.
 2. Who besides André may approve inbox items, and up to what value.
-3. Whether the old website calculators should switch to the new engine in P1 or after parity is proven.
+3. Website write access to the Xero bridge (allowlisted tools, approval id and total check on every send), needed from P2.
+4. Whether the old website calculators should switch to the new engine in P1 or after parity is proven.
