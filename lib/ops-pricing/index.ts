@@ -8,11 +8,12 @@ import { loadPvcParameters, pricePvc } from "./pvc.ts";
 import { loadTorchOnParameters, priceTorchOn } from "./torch-on.ts";
 import { loadHdpeParameters, priceHdpe, type StockLedgers } from "./hdpe.ts";
 import { loadRingBeamParameters, priceRingBeam, type RingBeamParams } from "./ringbeam.ts";
+import { loadReservoirParameters, priceReservoir, type ReservoirOverlays, type ReservoirParams } from "./reservoir.ts";
 
-export type EngineName = "pvc" | "torch_on" | "hdpe" | "ringbeam";
+export type EngineName = "pvc" | "torch_on" | "hdpe" | "ringbeam" | "reservoir";
 
 /** What an engine may need besides its parameters: own-stock ledgers for HDPE. */
-export type EngineContext = { stock?: StockLedgers };
+export type EngineContext = { stock?: StockLedgers; overlays?: ReservoirOverlays };
 
 export type Engine = {
   load(raw: unknown): unknown;
@@ -35,6 +36,10 @@ export const ENGINES: Record<EngineName, Engine> = {
   ringbeam: {
     load: loadRingBeamParameters,
     price: (input, params) => priceRingBeam(input, params as RingBeamParams),
+  },
+  reservoir: {
+    load: loadReservoirParameters,
+    price: (input, params, asOf, context) => priceReservoir(input, params as ReservoirParams, asOf, context?.overlays ?? {}),
   },
 };
 

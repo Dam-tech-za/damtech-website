@@ -42,8 +42,9 @@ const VECTOR_ENGINES: Record<string, EngineName | undefined> = {
   "damtech-torch-on-pricing": "torch_on",
   "damtech-hdpe-pricing-DRAFT": "hdpe",
   ringbeam: "ringbeam",
+  "damtech-reservoir-pricing": "reservoir",
 };
-const LATEST: Record<EngineName, string> = { pvc: "pvc-2026-11-13-r7", torch_on: "torch-on-2026-11-24-r8", hdpe: "hdpe-2026-11-24-draft8", ringbeam: "ringbeam-2026-11-19-r1" };
+const LATEST: Record<EngineName, string> = { pvc: "pvc-2026-11-13-r7", torch_on: "torch-on-2026-11-24-r8", hdpe: "hdpe-2026-11-24-draft8", ringbeam: "ringbeam-2026-11-19-r1", reservoir: "reservoir-2026-11-12-r15" };
 
 /** Small deterministic generator (mulberry32) so a failing case can be replayed. */
 function rnd(): number {
@@ -123,6 +124,29 @@ const GENERATORS: Record<EngineName, () => Record<string, unknown>> = {
     if (rnd() < 0.5) input.rows = pick([1, 2, 3, 4, "4"]);
     return input;
   },
+  reservoir: () => {
+    const input: Record<string, unknown> = {
+      diameter_m: pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, between(3, 17, 1)]),
+      rows: pick([1, 2, 3, 3, 4]),
+      roof: rnd() < 0.5,
+      installed: rnd() < 0.6,
+      one_way_km: pick([0, between(5, 150, 0), between(150, 600, 0), between(600, 1300, 0)]),
+    };
+    if (rnd() < 0.15) input.coating = "aluzinc";
+    if (rnd() < 0.15) input.liner = "hdpe";
+    if (rnd() < 0.2) input.liner_gsm = 800;
+    if (input.roof && rnd() < 0.2) input.roof_grade = "high";
+    if (rnd() < 0.1) input.discount_pct = pick([2.5, 5, 10]);
+    if (rnd() < 0.1) input.tolls_per_trip = pick([65, 120]);
+    if (rnd() < 0.1) Object.assign(input, { extra1_description: "Extra valve", extra1_cost: between(200, 3000, 2) });
+    if (rnd() < 0.05) input.crew_override = pick([2, 3, 4]);
+    if (rnd() < 0.05) input.days_override = pick([1, 2.5, 4]);
+    if (rnd() < 0.05) input.nights_override = pick([0, 2]);
+    if (rnd() < 0.03) input.needs_crane = "yes";
+    if (rnd() < 0.03) input.category = "hdpe";
+    if (rnd() < 0.2) input.site = "Test farm";
+    return input;
+  },
 };
 
 function paramFiles(): Map<string, unknown> {
@@ -146,8 +170,11 @@ function buildCases(): Case[] {
       const d = JSON.parse(fs.readFileSync(path.join(vectors, f), "utf8"));
       const engine = VECTOR_ENGINES[d.engine];
       const version = d.result?.parameter_version;
-      if (!engine || (only && engine !== only) || !version || String(version).includes("+")) continue;
-      cases.push({ id: f.replace(".json", ""), engine, version, as_of: d.result.as_of ?? "2026-12-01", input: d.input });
+      if (!engine || (only && engine !== only) || !version) continue;
+      // overlay versions ("r15+hdpe-liner-...") are the base version with the overlay the input selects
+      const base = engine === "reservoir" ? String(version).split("+")[0] : String(version);
+      if (base.includes("+")) continue;
+      cases.push({ id: f.replace(".json", ""), engine, version: base, as_of: d.result.as_of ?? "2026-12-01", input: d.input });
     }
   }
   for (const engine of Object.keys(GENERATORS) as EngineName[]) {
@@ -196,6 +223,9 @@ execFileSync("python3", ["-I", path.join(import.meta.dirname, "python_reference.
 });
 const python = new Map((JSON.parse(fs.readFileSync(path.join(tmp, "python.json"), "utf8")) as { id: string; ok: boolean; result?: unknown; error?: string; message?: string }[]).map((r) => [r.id, r]));
 const params = paramFiles();
+/** Reservoir overlays (Aluzinc walls, HDPE liner), as reservoir_pricing.py loads them by default. */
+const overlayFile = (name: string) => JSON.parse(fs.readFileSync(path.join(ops!, "pricing", "parameters", name), "utf8"));
+const overlays = { aluzinc: overlayFile("aluzinc_2026-11-06_draft1.json"), hdpe_liner: overlayFile("reservoir_hdpe_liner_2026-11-06.json") };
 /** Own-stock ledgers named by HDPE parameter files, read from the operations checkout like hdpe_stock.load(). */
 const stockLedgers: StockLedgers = {};
 for (const raw of params.values()) {
@@ -215,7 +245,7 @@ for (const c of cases) {
   let ts: unknown;
   let tsError: string | null = null;
   try {
-    ts = engine.price(structuredClone(c.input), loaded.get(key), c.as_of, { stock: stockLedgers });
+    ts = engine.price(structuredClone(c.input), loaded.get(key), c.as_of, { stock: stockLedgers, overlays });
   } catch (e) {
     tsError = `${(e as Error).name}: ${(e as Error).message}`;
   }
