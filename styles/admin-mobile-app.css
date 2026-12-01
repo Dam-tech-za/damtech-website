@@ -253,3 +253,22 @@
 @keyframes dt-skel { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .dt-skel__line { animation: none; } }
 .dt-phone { gap: 0.9rem; }
+
+/* Projects page (fix 1 Dec 2026):
+   1. The pull-to-refresh wrapper sits between .admin-shell__content and
+      .ops-projects-page, which fill the screen with a flex chain; without
+      these rules the board got 0 height (cut off under "17 projects").
+   2. That page's `padding: 12px … !important` removed the space for the
+      bottom tab bar on phones, so the last cards sat behind it. */
+.admin-shell .admin-shell__content > .dt-ptr:has(.ops-projects-page) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.admin-shell .dt-ptr:has(.ops-projects-page) > .dt-ptr__hint { flex: 0 0 auto; }
+@media (max-width: 767px) {
+  .admin-shell .admin-shell__content:has(.ops-projects-page) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
