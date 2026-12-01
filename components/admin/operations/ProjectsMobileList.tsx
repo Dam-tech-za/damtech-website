@@ -13,6 +13,17 @@ import {
 import type { BoardProject } from "@/lib/operations/queries";
 import type { BoardToolbarState } from "./BoardToolbar";
 import { PaymentPictureBadge } from "./PaymentPictureBadge";
+import { stageColour } from "@/lib/mobile/scope";
+import { formatOpsDate } from "./ops-format";
+import { todayInSouthAfrica } from "@/lib/operations/lifecycle";
+
+const CHIP_LABELS: Record<ProjectGroup, string> = {
+  awaiting: "Deposit",
+  planning: "Planning",
+  on_site: "On site",
+  handover: "Handover",
+  completed: "Done",
+};
 
 type Props = {
   projects: BoardProject[];
@@ -64,6 +75,7 @@ function SearchIcon() {
 export function ProjectsMobileList({ projects, leads, state, filterActive, onChange, onClear }: Props) {
   const [panel, setPanel] = useState<"none" | "filter" | "search">(state.q ? "search" : "none");
   const [collapsed, setCollapsed] = useState<ProjectGroup[]>([]);
+  const today = todayInSouthAfrica();
   const groups = PROJECT_GROUPS.map((group) => ({ group, items: projects.filter((p) => groupForStage(p.stage) === group) })).filter(
     (g) => g.items.length > 0 || (!filterActive && g.group !== "completed"),
   );
@@ -93,6 +105,23 @@ export function ProjectsMobileList({ projects, leads, state, filterActive, onCha
           <FilterIcon />
           {filterActive ? <span className="ops-mlist__dot" aria-hidden /> : null}
         </button>
+      </div>
+
+      <div className="ops-mlist__chips" role="group" aria-label="Stage">
+        <button type="button" className={`ops-chip${!state.stageGroup ? " is-on" : ""}`} aria-pressed={!state.stageGroup} onClick={() => onChange({ stageGroup: "" })}>
+          All
+        </button>
+        {PROJECT_GROUPS.map((g) => (
+          <button
+            key={g}
+            type="button"
+            className={`ops-chip${state.stageGroup === g ? " is-on" : ""}`}
+            aria-pressed={state.stageGroup === g}
+            onClick={() => onChange({ stageGroup: state.stageGroup === g ? "" : g })}
+          >
+            {CHIP_LABELS[g]}
+          </button>
+        ))}
       </div>
 
       {panel === "search" ? (
@@ -182,15 +211,29 @@ export function ProjectsMobileList({ projects, leads, state, filterActive, onCha
               <ul className="ops-mlist__rows">
                 {items.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/admin/operations/projects/${p.id}/`} className="ops-mlist__row">
+                    <Link
+                      href={`/admin/operations/projects/${p.id}/`}
+                      className="ops-mlist__row ops-mlist__card"
+                      style={{ "--stage": stageColour(p.stage) } as React.CSSProperties}
+                    >
                       <span className="ops-mlist__name">
                         <span className="ops-mlist__title">{p.title}</span>
-                        <span className="ops-mlist__client">{clientLine(p)}</span>
+                        <span className="ops-mlist__client">{[clientLine(p), p.site_town].filter(Boolean).join(" · ")}</span>
+                        {p.next_action ? (
+                          <span className={`ops-mlist__next${p.next_action_due && p.next_action_due < today ? " is-late" : ""}`}>
+                            {p.next_action}
+                            {p.next_action_due ? ` · ${formatOpsDate(p.next_action_due)}` : ""}
+                          </span>
+                        ) : null}
                       </span>
-                      <span className="ops-mlist__value">{shortValue(p.quoted_total_incl_vat)}</span>
-                      <span className="ops-mlist__pay">
-                        <PaymentPictureBadge payment={p.payment} />
-                      </span>
+                      {p.quoted_total_incl_vat != null || p.payment.label ? (
+                        <>
+                          <span className="ops-mlist__value">{shortValue(p.quoted_total_incl_vat)}</span>
+                          <span className="ops-mlist__pay">
+                            <PaymentPictureBadge payment={p.payment} />
+                          </span>
+                        </>
+                      ) : null}
                     </Link>
                   </li>
                 ))}

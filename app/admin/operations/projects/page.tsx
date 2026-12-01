@@ -17,6 +17,7 @@ import {
 import { OpsSetupBanners } from "@/components/admin/operations/OpsParts";
 import { ProjectsWorkspace } from "@/components/admin/operations/ProjectsWorkspace";
 import { SyncFromXeroDialog } from "@/components/admin/operations/SyncFromXeroDialog";
+import { PullToRefresh } from "@/components/admin/mobile/PullToRefresh";
 import type { BoardFilters } from "@/lib/operations/board";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -72,6 +73,7 @@ async function ProjectsPageInner({ searchParams }: PageProps) {
   };
 
   return (
+    <PullToRefresh>
     <div className="admin-stack--page ops ops-projects-page">
       <AdminPageHeader
         title="Projects"
@@ -93,5 +95,6 @@ async function ProjectsPageInner({ searchParams }: PageProps) {
         </AdminPanel>
       )}
     </div>
+    </PullToRefresh>
   );
 }

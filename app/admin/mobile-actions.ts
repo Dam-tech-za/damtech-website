@@ -9,9 +9,11 @@ import { canPerform } from "@/lib/auth/permissions";
 import { getCurrentAdmin } from "@/lib/auth/get-current-user";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
-import { loadProjectScope } from "@/lib/mobile/scope-store";
-import { CREW_WIDGET_KINDS, WIDGET_HIDDEN_KINDS, widgetFeed, type ActivityRow, type FeedItem } from "@/lib/mobile/scope";
-import { APK_BUCKET, APK_LATEST, APK_MAX_BYTES, checkApk, normaliseVersion, releasePath, type ApkRelease } from "@/lib/mobile/apk";
+import type { FeedItem } from "@/lib/mobile/scope";
+import { loadFeedFor } from "@/lib/mobile/feed-store";
+import { widgetKeyHash } from "@/lib/mobile/widget-key";
+import { APK_BUCKET, APK_DOWNLOAD_NAME, APK_LATEST, APK_MAX_BYTES, checkApk, isUpdateAvailable, normaliseVersion, releasePath, versionCodeFromName, type ApkRelease } from "@/lib/mobile/apk";
+import { latestApk } from "@/lib/mobile/apk-store";
 
 const tokenSchema = z.string().min(20).max(4096);
 
@@ -21,17 +23,23 @@ async function signedIn() {
   return admin;
 }
 
-/** After login: store this phone's push token for the signed-in user. */
-export async function registerMobileDevice(token: string, appVersion: string): Promise<void> {
+/**
+ * After login: store this phone's push token for the signed-in user. Since app
+ * v2 the phone also sends its widget key; only its SHA-256 (lower-case hex) is
+ * stored, which the ops-widget function checks when a widget refreshes itself.
+ */
+export async function registerMobileDevice(token: string, appVersion: string, widgetKey?: string | null): Promise<void> {
   const fcmToken = tokenSchema.parse(token);
   const admin = await signedIn();
-  const row = {
+  const row: Record<string, unknown> = {
     user_id: admin.profile.id,
     fcm_token: fcmToken,
     app_version: String(appVersion ?? "").slice(0, 20),
     last_seen_at: new Date().toISOString(),
     revoked_at: null,
   };
+  // An older app (v1) sends no key: keep whatever hash is stored rather than clearing it.
+  if (widgetKey !== undefined && widgetKey !== null) row.widget_key_hash = widgetKeyHash(widgetKey);
   // RLS: people only touch their own rows.
   const supabase = await createClient();
   const { error } = await supabase.from("mobile_devices").upsert(row, { onConflict: "fcm_token" });
@@ -84,32 +92,35 @@ export async function saveNotificationPrefs(input: unknown): Promise<{ ok: true 
   return { ok: true };
 }
 
-/** The phone widget: latest five updates this person may see, without amounts. */
+/** Updates feed (widget and Alerts): up to 30 updates this person may see, without amounts. */
 export async function loadWidgetFeedAction(): Promise<FeedItem[]> {
   const admin = await getCurrentAdmin();
   if (!admin) return [];
   try {
-    const db = createServiceRoleClient();
-    const scope = await loadProjectScope(db, admin);
-    let query = db
-      .from("ops_project_activity")
-      .select("id, project_id, kind, summary, at")
-      .not("kind", "in", `(${WIDGET_HIDDEN_KINDS.map((k) => `"${k}"`).join(",")})`)
-      .order("at", { ascending: false })
-      .limit(scope.kind === "all" ? 5 : 200);
-    if (scope.kind === "crew") {
-      if (!scope.projectIds.size) return [];
-      query = query.in("kind", [...CREW_WIDGET_KINDS]).in("project_id", [...scope.projectIds]);
-    }
-    const { data: activity, error } = await query;
-    if (error || !activity?.length) return [];
-    const ids = [...new Set(activity.map((a) => a.project_id as string))];
-    const { data: projects } = await db.from("ops_projects").select("id, title, project_lead_id").in("id", ids);
-    return widgetFeed(activity as ActivityRow[], (projects ?? []) as { id: string; title: string; project_lead_id: string | null }[], scope);
+    return await loadFeedFor(createServiceRoleClient(), admin, 30);
   } catch (error) {
     console.error("[mobile] widget feed:", error instanceof Error ? error.message : error);
     return [];
   }
+}
+
+/**
+ * "Update available": a two-minute link to the newest APK when it is newer
+ * than the phone's build (the app opens it in Chrome, which installs it over
+ * the old version). Null when there is nothing newer.
+ */
+export async function updateLinkAction(installedCode: number): Promise<{ url: string; version: string } | null> {
+  const admin = await getCurrentAdmin();
+  if (!admin) return null;
+  const db = createServiceRoleClient();
+  const release = await latestApk(db);
+  if (!isUpdateAvailable(release, Number(installedCode))) return null;
+  const signed = await db.storage.from(APK_BUCKET).createSignedUrl(release!.path, 120, { download: APK_DOWNLOAD_NAME });
+  if (signed.error || !signed.data) {
+    console.error("[mobile] update link:", signed.error?.message);
+    return null;
+  }
+  return { url: signed.data.signedUrl, version: release!.version };
 }
 
 // ---------------------------------------------------------------------------
@@ -158,6 +169,7 @@ export async function finishApkUploadAction(input: { path: string; version: stri
   const release: ApkRelease = {
     path: input.path,
     version,
+    version_code: versionCodeFromName(version),
     size: bytes.length,
     sha256: createHash("sha256").update(bytes).digest("hex"),
     uploaded_at: new Date().toISOString(),

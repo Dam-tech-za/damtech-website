@@ -107,6 +107,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   system: "System health",
   audit: "Activity log",
   app: "Install Damtech App",
+  today: "Today",
+  alerts: "Alerts",
 };
 
 const ID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

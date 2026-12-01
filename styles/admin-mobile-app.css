@@ -70,3 +70,186 @@
 @media (prefers-reduced-motion: reduce) {
   .dt-switch, .dt-switch__knob { transition: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   DamTech Ops app v2: phone-first screens (Today, Alerts, agenda, project
+   buttons, project cards). Phone-only parts are hidden from 768 px.
+   --------------------------------------------------------------------------- */
+.dt-phone-only { display: none; }
+@media (max-width: 767px) {
+  .dt-phone-only { display: block; }
+  .dt-desktop-only { display: none; }
+}
+
+.dt-muted { color: var(--admin-text-muted); font-size: 0.85rem; }
+.dt-link { display: inline-block; margin-top: 0.5rem; color: var(--admin-primary); font-weight: 600; text-decoration: none; min-height: 44px; line-height: 44px; }
+
+.dt-card {
+  padding: 0.9rem 1rem;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+}
+.dt-card__title { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 700; color: var(--admin-text); }
+.dt-card__title--sub { margin-top: 1rem; }
+
+.dt-list, .dt-feed { list-style: none; margin: 0; padding: 0; }
+.dt-list li + li, .dt-feed li + li { border-top: 1px solid var(--admin-border); }
+.dt-list__row, .dt-feed__row {
+  display: flex;
+  gap: 0.7rem;
+  align-items: stretch;
+  min-height: 44px;
+  padding: 0.55rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.dt-list__text, .dt-feed__text { display: grid; gap: 1px; min-width: 0; }
+.dt-list__title, .dt-feed__title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-bar { flex: 0 0 4px; border-radius: 2px; }
+.dt-dot { flex: 0 0 10px; height: 10px; margin-top: 0.4rem; border-radius: 50%; }
+
+.dt-stagechips { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: none; }
+.dt-stagechips::-webkit-scrollbar { display: none; }
+.dt-stagechip {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  min-width: 4.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-top-width: 4px;
+  border-radius: var(--admin-radius-md);
+  color: var(--admin-text);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.dt-stagechip__n { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+
+.dt-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--admin-radius-md);
+  background: #e8f2fc;
+  color: var(--admin-primary-active);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.dt-update__btn {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--admin-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.dt-ptr__hint {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--admin-text-muted);
+  font-size: 0.8rem;
+  transition: height 120ms ease;
+}
+
+.dt-viewtoggle { display: flex; gap: 0.25rem; padding: 0.2rem; background: #e6edf5; border-radius: 999px; width: max-content; }
+.dt-viewtoggle a, .dt-viewtoggle span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  color: var(--admin-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.dt-viewtoggle [aria-current="page"] { background: #fff; box-shadow: var(--admin-shadow-sm); color: var(--admin-primary); }
+.dt-agenda { display: grid; gap: 0.75rem; }
+.dt-agenda__nav { display: flex; justify-content: space-between; }
+
+/* Project page: stage pill and big buttons (phones) */
+.dt-pactions { margin: 0.25rem 0 0.75rem; }
+.dt-stagepill { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; color: #fff; font-weight: 700; font-size: 0.85rem; }
+.dt-pactions__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.6rem; }
+.dt-bigbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-card-bg);
+  color: var(--admin-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dt-bigbtn:active { background: #f2f6fb; }
+
+.dt-sheet { position: fixed; inset: 0; z-index: 60; }
+.dt-sheet__backdrop { position: absolute; inset: 0; border: 0; background: rgb(3 25 38 / 45%); }
+.dt-sheet__panel {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--admin-shadow-md);
+}
+.dt-sheet__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.dt-sheet__head h2 { margin: 0; font-size: 1.1rem; }
+.dt-sheet__close { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; }
+.dt-sheet__form { display: grid; gap: 0.6rem; margin-bottom: 0.75rem; }
+.dt-sheet__form .admin-btn { min-height: 48px; width: 100%; }
+
+/* Projects list on phones: cards with a stage colour bar, stage chips */
+.ops-mlist__chips { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.25rem 0 0.5rem; scrollbar-width: none; }
+.ops-mlist__chips::-webkit-scrollbar { display: none; }
+.ops-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--admin-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.ops-chip.is-on { background: var(--admin-primary); border-color: var(--admin-primary); color: #fff; }
+.ops-mlist__card { border-left: 4px solid var(--stage, #94a3b8); padding-left: 0.5rem; min-height: 3.4rem; }
+.ops-mlist__next { color: var(--admin-text-muted); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ops-mlist__next.is-late { color: var(--admin-danger); }
+
+/* Card skeleton (loading.tsx) */
+.dt-skel { display: grid; gap: 0.6rem; }
+.dt-skel__card {
+  display: grid;
+  grid-template-columns: 4px 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.4rem 0.7rem;
+  padding: 0.8rem;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+}
+.dt-skel__bar { grid-row: 1 / 3; background: #e2e8f0; border-radius: 2px; }
+.dt-skel__line { height: 0.75rem; width: 45%; background: #e2e8f0; border-radius: 4px; animation: dt-skel 1.2s ease-in-out infinite; }
+.dt-skel__line--wide { width: 75%; }
+@keyframes dt-skel { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .dt-skel__line { animation: none; } }
+.dt-phone { gap: 0.9rem; }

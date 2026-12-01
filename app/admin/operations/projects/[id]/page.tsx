@@ -51,7 +51,9 @@ import { costSummary, readinessIssue } from "@/lib/operations/procurement";
 import { loadProcurement } from "@/lib/operations/procurement-store";
 import { loadSavedLeads } from "@/lib/operations/project-leads";
 import { loadProjectScope } from "@/lib/mobile/scope-store";
-import { canSeeProject, hidesMoney, stripAmounts } from "@/lib/mobile/scope";
+import { canSeeProject, hidesMoney, stageColour, stripAmounts } from "@/lib/mobile/scope";
+import { contactLinks } from "@/lib/mobile/phone";
+import { PhoneProjectActions } from "@/components/admin/mobile/PhoneProjectActions";
 
 export const metadata: Metadata = { title: "Project" };
 
@@ -169,7 +171,26 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
   const { created, existing, tab: rawTab } = await searchParams;
   if (!UUID.test(id)) notFound();
   const tab: TabId = TABS.some((t) => t.id === rawTab) ? (rawTab as TabId) : "overview";
-  const load = await getOpsProject(id);
+  // One round of database work: the project, its scope check, materials,
+  // bookings and saved leads all load at the same time (they only need the id).
+  const dbPromise = adminOpsDb();
+  const [load, scope, extras] = await Promise.all([
+    getOpsProject(id),
+    dbPromise.then(({ db }) => loadProjectScope(db, admin)),
+    dbPromise.then(({ db }) =>
+      Promise.all([
+        loadProcurement(db, { projectId: id }),
+        db
+          .from("ops_bookings")
+          .select("id, start_at, end_at, status, all_day, title, ops_booking_teams(ops_teams(name))")
+          .eq("project_id", id)
+          .neq("status", "cancelled")
+          .order("start_at")
+          .limit(50),
+        loadSavedLeads(db),
+      ]),
+    ),
+  ]);
 
   if (!load.ok) {
     return (
@@ -181,7 +202,6 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
     );
   }
   if (!load.data) notFound();
-  const scope = await adminOpsDb().then(({ db }) => loadProjectScope(db, admin));
   // Project leads only open their own projects; crew only their team's jobs.
   if (!canSeeProject(scope, load.data.project)) notFound();
 
@@ -193,18 +213,7 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
   const today = todayInSouthAfrica();
   const notes = activity.filter((a) => a.kind === "note");
   const history = activity.filter((a) => a.kind !== "note");
-  const { db } = await adminOpsDb();
-  const [procurement, bookingsRes, savedLeads] = await Promise.all([
-    loadProcurement(db, { projectId: p.id }),
-    db
-      .from("ops_bookings")
-      .select("id, start_at, end_at, status, all_day, title, ops_booking_teams(ops_teams(name))")
-      .eq("project_id", p.id)
-      .neq("status", "cancelled")
-      .order("start_at")
-      .limit(50),
-    loadSavedLeads(db),
-  ]);
+  const [procurement, bookingsRes, savedLeads] = extras;
   const bookings = ((bookingsRes.data ?? []) as unknown as BookingRow[]).map((b) => ({
     ...b,
     teams: (b.ops_booking_teams ?? []).map((t) => t.ops_teams?.name).filter(Boolean) as string[],
@@ -437,6 +446,22 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
         </div>
       </dl>
       <p className="pj-muted pj-sync">Money from Xero, last synced {formatOpsDateTime(p.payment_synced_at)}.</p>
+
+      <PhoneProjectActions
+        projectId={p.id}
+        stageLabel={stageLabel(p.stage, p.is_supply_only)}
+        stageColour={stageColour(p.stage)}
+        nextStages={p.archived_at || p.on_hold ? [] : path.slice(path.indexOf(p.stage) + 1).map((s) => ({ value: s, label: stageLabel(s, p.is_supply_only) }))}
+        fromAwaitingDeposit={p.stage === "awaiting_deposit"}
+        canEdit={canEdit}
+        nextAction={p.next_action}
+        nextActionDue={p.next_action_due}
+        bookHref={`/admin/operations/calendar/?view=week&date=${nextBooking ? saDate(nextBooking.start_at) : today}`}
+        contact={(() => {
+          const links = contactLinks(p.contact_phone);
+          return links ? { name: p.contact_person, ...links } : null;
+        })()}
+      />
 
       {/* ------------------------------------------------------------ Tabs */}
       <nav className="pj-tabs" aria-label="Project sections">

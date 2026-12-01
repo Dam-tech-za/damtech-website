@@ -5,8 +5,13 @@
 import type { FeedItem } from "./scope";
 
 type DamtechAppPlugin = {
-  getPushToken(): Promise<{ token: string; platform: "android" }>;
+  /** v2 apps also return widgetKey (64 hex); v1 apps do not. */
+  getPushToken(): Promise<{ token: string; platform: "android"; widgetKey?: string }>;
   setWidgetFeed(o: { items: FeedItem[] }): Promise<void>;
+  /** v2: the home-screen widgets fetch fresh data themselves. */
+  refreshWidgets?(): Promise<void>;
+  /** v2: open a link outside the app (Chrome), e.g. the APK download. */
+  openExternal?(o: { url: string }): Promise<void>;
   signOut(): Promise<void>;
   info(): Promise<{ versionName: string; versionCode: number }>;
 };
@@ -28,21 +33,43 @@ export async function appInfo(): Promise<{ versionName: string; versionCode: num
   }
 }
 
-/** After login: register this phone for the signed-in user (server action stores it). */
-export async function registerPhone(save: (token: string, appVersion: string) => Promise<unknown>) {
+/**
+ * After login: register this phone for the signed-in user (server action
+ * stores it), with the widget key when the app has one. Returns true when saved.
+ */
+export async function registerPhone(save: (token: string, appVersion: string, widgetKey?: string | null) => Promise<unknown>): Promise<boolean> {
   const p = plugin();
-  if (!p) return;
+  if (!p) return false;
   try {
-    const [{ token }, info] = await Promise.all([p.getPushToken(), p.info()]);
-    await save(token, info.versionName);
+    const [{ token, widgetKey }, info] = await Promise.all([p.getPushToken(), p.info()]);
+    await save(token, info.versionName, widgetKey ?? null);
+    return true;
   } catch {
     // push not configured in this build, or permission refused: the app still works
+    return false;
   }
 }
 
-/** On every admin page load: refresh the widget with the latest updates this role may see. */
+/** Ask the home-screen widgets to fetch fresh data (v2 apps; no-op otherwise). */
+export async function refreshAppWidgets() {
+  await plugin()?.refreshWidgets?.().catch(() => {});
+}
+
+/** Open a link in Chrome from inside the app. Returns false outside the app or on old builds. */
+export async function openExternal(url: string): Promise<boolean> {
+  const p = plugin();
+  if (!p?.openExternal) return false;
+  try {
+    await p.openExternal({ url });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Push the latest updates (up to 30) this role may see to the widget. */
 export async function refreshWidget(items: FeedItem[]) {
-  await plugin()?.setWidgetFeed({ items: items.slice(0, 5) }).catch(() => {});
+  await plugin()?.setWidgetFeed({ items: items.slice(0, 30) }).catch(() => {});
 }
 
 /**

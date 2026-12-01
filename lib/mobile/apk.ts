@@ -15,6 +15,8 @@ export const APK_DOWNLOAD_NAME = "DamTech-Ops.apk";
 export type ApkRelease = {
   path: string;
   version: string;
+  /** Android versionCode: run × 100 + attempt (CI names builds 0.1.<run>.<attempt>). */
+  version_code: number | null;
   size: number;
   sha256: string;
   uploaded_at: string;
@@ -25,6 +27,25 @@ export type ApkRelease = {
 export function normaliseVersion(input: string): string | null {
   const v = input.trim().replace(/^damtech-ops-/i, "").replace(/^v/i, "").replace(/\.apk$/i, "").replace(/\.zip$/i, "");
   return /^\d{1,3}(\.\d{1,4}){1,3}$/.test(v) ? v : null;
+}
+
+/**
+ * versionCode of a CI build name: 0.1.<run>.<attempt> → run × 100 + attempt
+ * (0.1.7.1 → 701). A three-part name counts as attempt 1. Null when it can't be read.
+ */
+export function versionCodeFromName(version: string | null | undefined): number | null {
+  const v = normaliseVersion(String(version ?? ""));
+  if (!v) return null;
+  const parts = v.split(".").map(Number);
+  if (parts.length < 3 || parts[0] !== 0 || parts[1] !== 1) return null;
+  return parts[2] * 100 + (parts[3] ?? 1);
+}
+
+/** True when the uploaded release is newer than the phone's installed build. */
+export function isUpdateAvailable(release: { version: string; version_code: number | null } | null, installedCode: number | null | undefined): boolean {
+  if (!release || !installedCode || installedCode <= 0) return false;
+  const code = release.version_code ?? versionCodeFromName(release.version);
+  return code !== null && code > installedCode;
 }
 
 /** Storage path for one upload: releases/<version>-<timestamp>.apk */
@@ -66,6 +87,7 @@ export function parseRelease(raw: unknown): ApkRelease | null {
   return {
     path: r.path,
     version: r.version,
+    version_code: typeof r.version_code === "number" && r.version_code > 0 ? r.version_code : versionCodeFromName(r.version),
     size: typeof r.size === "number" ? r.size : 0,
     sha256: typeof r.sha256 === "string" ? r.sha256 : "",
     uploaded_at: r.uploaded_at,
