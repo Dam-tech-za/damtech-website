@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  activityCategory,
+  isWidgetKey,
+  STAGE_COLOURS,
+  stageColour,
   activeTeamIds,
   canSeeProject,
   defaultNotificationPrefs,
@@ -137,15 +141,27 @@ describe("widget feed", () => {
     { id: "a7", project_id: "gone", kind: "stage.changed", summary: "x", at: "2026-11-30T12:00:00Z" },
   ];
 
-  it("admin: newest first, Xero kinds and amounts removed, at most five", () => {
-    const feed = widgetFeed(activity, ALL, { kind: "all" });
+  it("admin: newest first, Xero kinds and amounts removed, with category and stage", () => {
+    const feed = widgetFeed(activity, ALL.map((p) => ({ ...p, stage: p.id === "p2" ? "scheduled" : "planning" })), { kind: "all" });
     assert.deepEqual(feed.map((f) => f.id), ["a2", "a1", "a5", "a6"]);
     assert.equal(feed[0].change, "Deposit paid");
     assert.equal(feed[0].title, "Jones liner");
+    assert.equal(feed[0].category, "payment");
+    assert.equal(feed[0].stage, "scheduled");
+    assert.equal(feed[2].category, "schedule");
     assert.equal(feed[3].change, "Value", "stray amount removed");
-    assert.deepEqual(Object.keys(feed[0]).sort(), ["at", "change", "id", "project_id", "title"]);
-    const many = Array.from({ length: 9 }, (_, i) => ({ ...activity[0], id: `m${i}`, at: `2026-11-2${i}T00:00:00Z` }));
-    assert.equal(widgetFeed(many, ALL, { kind: "all" }).length, 5);
+    assert.deepEqual(Object.keys(feed[0]).sort(), ["at", "category", "change", "id", "project_id", "stage", "title"]);
+  });
+
+  it("returns at most 30 by default (the widget's limit), fewer when asked", () => {
+    const many = Array.from({ length: 40 }, (_, i) => ({ ...activity[0], id: `m${i}`, at: new Date(Date.UTC(2026, 10, 1, 0, i)).toISOString() }));
+    assert.equal(widgetFeed(many, ALL, { kind: "all" }).length, 30);
+    assert.equal(widgetFeed(many, ALL, { kind: "all" }, 5).length, 5);
+  });
+
+  it("leaves out notes and unknown kinds (no phone category)", () => {
+    const feed = widgetFeed([{ id: "n1", project_id: "p1", kind: "note", summary: "x", at: "2026-11-30T13:00:00Z" }, { id: "n2", project_id: "p1", kind: "something.new", summary: "y", at: "2026-11-30T13:00:00Z" }], ALL, { kind: "all" });
+    assert.deepEqual(feed, []);
   });
 
   it("lead: only their projects", () => {
@@ -199,5 +215,118 @@ describe("APK upload checks", async () => {
     assert.equal(parseRelease({ path: "../secret", version: "1", uploaded_at: "x" }), null);
     assert.equal(parseRelease(null), null);
     assert.equal(parseRelease({ path: "releases/a.apk", version: "0.1", uploaded_at: "2026-11-30" })?.size, 0);
+  });
+});
+
+describe("phone categories (same as mobile_activity_category)", () => {
+  it("maps every kind like the database function", () => {
+    const cases: [string, string | null][] = [
+      ["stage.changed", "stage"],
+      ["payment.status_changed", "payment"],
+      ["project.created", "new_project"],
+      ["project.created_from_quote", "new_project"],
+      ["calendar", "schedule"],
+      ["invoice.linked", "invoice"],
+      ["invoice.linked_manually", "invoice"],
+      ["details.updated", "details"],
+      ["xero_restore", null],
+      ["xero.review_applied", null],
+      ["note", null],
+    ];
+    for (const [kind, cat] of cases) assert.equal(activityCategory(kind), cat, kind);
+  });
+});
+
+describe("stage colours (same as the widgets)", () => {
+  it("uses the agreed colours", () => {
+    assert.deepEqual(STAGE_COLOURS, {
+      awaiting_deposit: "#F59E0B",
+      planning: "#64748B",
+      scheduled: "#026BC6",
+      in_progress: "#7C3AED",
+      handover: "#0D9488",
+      completed: "#16A34A",
+    });
+    assert.equal(stageColour("unknown"), "#94A3B8");
+    assert.equal(stageColour(null), "#94A3B8");
+  });
+});
+
+describe("widget key", async () => {
+  const { widgetKeyHash } = await import("./widget-key.ts");
+  const key = "a".repeat(64);
+  it("accepts only 64 lower-case hex characters", () => {
+    assert.equal(isWidgetKey(key), true);
+    assert.equal(isWidgetKey("A".repeat(64)), false);
+    assert.equal(isWidgetKey("a".repeat(63)), false);
+    assert.equal(isWidgetKey("g".repeat(64)), false);
+    assert.equal(isWidgetKey(null), false);
+  });
+  it("stores SHA-256 lower-case hex, like encode(digest(key, 'sha256'), 'hex')", () => {
+    // sha256 of 64 x "a", computed independently.
+    assert.equal(widgetKeyHash(key), "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
+    assert.match(widgetKeyHash(key), /^[0-9a-f]{64}$/);
+    assert.throws(() => widgetKeyHash("not-a-key"));
+  });
+});
+
+describe("app version codes", async () => {
+  const { versionCodeFromName, isUpdateAvailable } = await import("./apk.ts");
+  it("reads run x 100 + attempt from the build name", () => {
+    assert.equal(versionCodeFromName("0.1.7.1"), 701);
+    assert.equal(versionCodeFromName("0.1.6.1"), 601);
+    assert.equal(versionCodeFromName("damtech-ops-0.1.12.2"), 1202);
+    assert.equal(versionCodeFromName("0.1.4"), 401);
+    assert.equal(versionCodeFromName("1.2.3"), null);
+    assert.equal(versionCodeFromName("junk"), null);
+  });
+  it("offers an update only when the upload is newer than the phone", () => {
+    const rel = { version: "0.1.7.1", version_code: 701 };
+    assert.equal(isUpdateAvailable(rel, 601), true);
+    assert.equal(isUpdateAvailable(rel, 701), false);
+    assert.equal(isUpdateAvailable(rel, 801), false);
+    assert.equal(isUpdateAvailable({ version: "0.1.7.1", version_code: null }, 601), true, "falls back to the name");
+    assert.equal(isUpdateAvailable(null, 601), false);
+    assert.equal(isUpdateAvailable(rel, 0), false);
+  });
+});
+
+describe("phone screens", async () => {
+  const { stageCounts, nextActionsDue, agendaDays, bookingsOn, contactLinks } = await import("./phone.ts");
+  const P = (id: string, stage: string, due: string | null, extra: Record<string, unknown> = {}) => ({ id, title: id, stage, next_action: due ? "Do it" : null, next_action_due: due, ...extra });
+
+  it("counts open projects per stage in board order", () => {
+    const counts = stageCounts([P("a", "planning", null), P("b", "planning", null), P("c", "scheduled", null), P("d", "planning", null, { archived_at: "2026-11-01" })]);
+    assert.deepEqual(counts.map((c) => [c.stage, c.count]), [["awaiting_deposit", 0], ["planning", 2], ["scheduled", 1], ["in_progress", 0], ["handover", 0], ["completed", 0]]);
+  });
+
+  it("lists next actions due: overdue first, then soonest, within 7 days", () => {
+    const list = nextActionsDue([P("late2", "planning", "2026-11-29"), P("soon", "scheduled", "2026-12-03"), P("late1", "planning", "2026-11-20"), P("far", "planning", "2026-12-30"), P("done", "completed", "2026-11-01"), P("none", "planning", null)], "2026-12-01");
+    assert.deepEqual(list.map((p) => [p.id, p.overdue]), [["late1", true], ["late2", true], ["soon", false]]);
+  });
+
+  it("puts multi-day bookings on every day they cover, in SA time, without cancelled ones", () => {
+    const b = [
+      { id: "x", start_at: "2026-12-01T05:00:00Z", end_at: "2026-12-03T14:00:00Z", status: "confirmed" },
+      { id: "y", start_at: "2026-12-02T22:30:00Z", end_at: "2026-12-03T06:00:00Z", status: "tentative" }, // 00:30 SA on the 3rd
+      { id: "z", start_at: "2026-12-01T06:00:00Z", end_at: "2026-12-01T10:00:00Z", status: "cancelled" },
+      { id: "w", start_at: "2026-11-30T22:00:00Z", end_at: "2026-12-01T22:00:00Z", status: "confirmed" }, // all day 1 Dec SA
+    ];
+    const days = agendaDays(b, "2026-12-01", 4);
+    assert.deepEqual(days.map((d) => [d.date, d.bookings.map((x) => x.id)]), [
+      ["2026-12-01", ["w", "x"]],
+      ["2026-12-02", ["x"]],
+      ["2026-12-03", ["x", "y"]],
+      ["2026-12-04", []],
+    ]);
+    assert.deepEqual(bookingsOn(b, "2026-12-02").map((x) => x.id), ["x"]);
+    assert.equal(agendaDays([], "2026-12-01").length, 14);
+  });
+
+  it("makes call and WhatsApp links from SA numbers", () => {
+    assert.deepEqual(contactLinks("082 123 4567"), { tel: "tel:+27821234567", whatsapp: "https://wa.me/27821234567" });
+    assert.deepEqual(contactLinks("+27 (12) 332-1815"), { tel: "tel:+27123321815", whatsapp: "https://wa.me/27123321815" });
+    assert.equal(contactLinks(""), null);
+    assert.equal(contactLinks("abc"), null);
   });
 });

@@ -1877,7 +1877,9 @@ form[aria-busy="true"] {
   .admin-bottom-bar__item {
     display: grid;
     justify-items: center;
+    align-content: center;
     gap: 2px;
+    min-height: 44px;
     padding: 0.35rem 0;
     color: var(--admin-text-muted);
     font-size: 0.7rem;

@@ -11,7 +11,7 @@ type AdminSidebarProps = {
   onToggleCollapse?: () => void;
 };
 
-type IconId = AdminNavItemId | "projects" | "money" | "shop" | "courier";
+type IconId = AdminNavItemId | "projects" | "money" | "shop" | "courier" | "today" | "calendar" | "alerts";
 
 const SECTION_ICON: Record<AdminSectionId, IconId> = {
   overview: "dashboard",
@@ -115,6 +115,27 @@ export function NavIcon({ id }: { id: IconId }) {
         <svg {...common}>
           <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
           <path d="M12 3.5v2.2M12 18.3v2.2M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3.5 12h2.2M18.3 12h2.2M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "today":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="4" y="5.5" width="16" height="14.5" rx="2" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "alerts":
+      return (
+        <svg {...common}>
+          <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M10 20.5a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       );
     case "install-app":

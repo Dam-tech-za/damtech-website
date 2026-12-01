@@ -126,38 +126,102 @@ export function stripAmounts(text: string | null | undefined): string {
 /** Activity kinds that never reach the phone (Xero housekeeping). */
 export const WIDGET_HIDDEN_KINDS = ["xero_restore", "xero.review_applied"] as const;
 
+/** Activity kinds that have a phone category (anything else is never shown). */
+export const WIDGET_KINDS = [
+  "stage.changed",
+  "payment.status_changed",
+  "project.created",
+  "project.created_from_quote",
+  "calendar",
+  "invoice.linked",
+  "invoice.linked_manually",
+  "details.updated",
+] as const;
+
 /** Crew only hear about stage and schedule changes on their jobs (as for pushes). */
 export const CREW_WIDGET_KINDS = ["stage.changed", "calendar"] as const;
 
-export type FeedItem = { id: string; project_id: string; title: string; change: string; at: string };
+/** Update types on the phone (same as the database function mobile_activity_category). */
+export type ActivityCategory = "stage" | "payment" | "new_project" | "schedule" | "invoice" | "details";
+
+/** Activity kind to phone category; null = never shown or pushed (Xero housekeeping, notes, anything new). */
+export function activityCategory(kind: string): ActivityCategory | null {
+  switch (kind) {
+    case "stage.changed":
+      return "stage";
+    case "payment.status_changed":
+      return "payment";
+    case "project.created":
+    case "project.created_from_quote":
+      return "new_project";
+    case "calendar":
+      return "schedule";
+    case "invoice.linked":
+    case "invoice.linked_manually":
+      return "invoice";
+    case "details.updated":
+      return "details";
+    default:
+      return null;
+  }
+}
+
+export type FeedItem = {
+  id: string;
+  project_id: string;
+  title: string;
+  change: string;
+  at: string;
+  category: ActivityCategory;
+  stage: string | null;
+};
 
 export type ActivityRow = { id: string; project_id: string; kind: string; summary: string | null; at: string };
 
-/** The latest five updates this person may see, newest first, without amounts. */
+/** Updates widget and Alerts: newest first, without amounts, at most `limit` (30 for the widget). */
 export function widgetFeed(
   activity: ActivityRow[],
-  projects: { id: string; title: string; project_lead_id: string | null }[],
+  projects: { id: string; title: string; project_lead_id: string | null; stage?: string | null }[],
   scope: ProjectScope,
-  limit = 5,
+  limit = 30,
 ): FeedItem[] {
   const byId = new Map(projects.map((p) => [p.id, p]));
-  return [...activity]
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
-    .filter((a) => !(WIDGET_HIDDEN_KINDS as readonly string[]).includes(a.kind))
-    .filter((a) => scope.kind !== "crew" || (CREW_WIDGET_KINDS as readonly string[]).includes(a.kind))
-    .filter((a) => {
-      const p = byId.get(a.project_id);
-      return Boolean(p) && canSeeProject(scope, p!);
-    })
-    .map((a) => ({
+  const out: FeedItem[] = [];
+  for (const a of [...activity].sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0))) {
+    const category = activityCategory(a.kind);
+    if (!category) continue;
+    if (scope.kind === "crew" && category !== "stage" && category !== "schedule") continue;
+    const p = byId.get(a.project_id);
+    if (!p || !canSeeProject(scope, p)) continue;
+    out.push({
       id: a.id,
       project_id: a.project_id,
-      title: byId.get(a.project_id)!.title,
+      title: p.title,
       change: stripAmounts(a.summary).slice(0, 140) || "Project updated",
       at: a.at,
-    }))
-    .slice(0, limit);
+      category,
+      stage: p.stage ?? null,
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
 }
+
+/** Stage colours, the same as the phone widgets. */
+export const STAGE_COLOURS: Record<string, string> = {
+  awaiting_deposit: "#F59E0B",
+  planning: "#64748B",
+  scheduled: "#026BC6",
+  in_progress: "#7C3AED",
+  handover: "#0D9488",
+  completed: "#16A34A",
+};
+
+export const stageColour = (stage: string | null | undefined) => (stage && STAGE_COLOURS[stage]) || "#94A3B8";
+
+/** The app's per-phone widget key: 64 lower-case hex characters. Only its SHA-256 is stored. */
+export const WIDGET_KEY = /^[0-9a-f]{64}$/;
+export const isWidgetKey = (key: unknown): key is string => typeof key === "string" && WIDGET_KEY.test(key);
 
 /** Phone notification switches (Settings → Phone notifications). */
 export const NOTIFICATION_PREFS = [
