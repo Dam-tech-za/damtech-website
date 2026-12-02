@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { Dec, interpLog, solvePackagePrice, targetGp, ceilInt, roundUp, roundHalfUp, familyParams } from "./core.ts";
 import { pricePvc, loadPvcParameters } from "./pvc.ts";
 import { runPipelineCore } from "./pipeline-core.ts";
+import { mapRfqToInput } from "./rfq-mapping.ts";
 
 const family = {
   version: "test-1",
@@ -157,5 +158,32 @@ describe("pipeline core", () => {
     const r = runPipelineCore({ engine: "reservoir", output: blocked, request: { standard_size: true }, rules: RULES, autoSendEnabled: true, minimumGpPct: 20 });
     assert.equal(r.authority.decision, "inbox");
     assert.ok(r.authority.reasons[0].includes("Too far."));
+  });
+});
+
+describe("enquiry mapping", () => {
+  it("maps a steel tank enquiry with a capacity to an installed reservoir without a roof", () => {
+    const m = mapRfqToInput({ rfq_number: "RFQ-1", service_required: "Steel water tank", estimated_capacity_kl: 100, town: "Brits" }, { one_way_km: 60 });
+    assert.equal(m.engine, "reservoir");
+    assert.equal(m.capacity_kl, 100);
+    assert.deepEqual(m.missing, []);
+    assert.equal(m.input.installed, true);
+    assert.equal(m.input.roof, false);
+    assert.equal(m.input.one_way_km, 60);
+  });
+  it("lists what is missing instead of guessing", () => {
+    const m = mapRfqToInput({ service_required: "HDPE dam liner", approximate_project_size_text: "about 1 200 m2" });
+    assert.equal(m.engine, "hdpe");
+    assert.equal(m.input.net_area_m2, 1200);
+    assert.ok(m.missing.some((x) => x.startsWith("one-way")));
+    assert.ok(m.missing.some((x) => x.startsWith("liner thickness")));
+    const filled = mapRfqToInput({ service_required: "HDPE dam liner", approximate_project_size_text: "about 1 200 m2", material_preference: "1.5mm" }, { one_way_km: 80, installed: true });
+    assert.deepEqual(filled.missing, []);
+    assert.equal(filled.input.thickness_mm, 1.5);
+  });
+  it("sends services without a calculator to a person", () => {
+    const m = mapRfqToInput({ service_required: "Dam leak repair" });
+    assert.equal(m.engine, null);
+    assert.equal(m.missing.length, 1);
   });
 });

@@ -6,7 +6,7 @@
 import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { ENGINES, type EngineName, type EngineContext } from "./index.ts";
-import { standardSizes, type ReservoirParams } from "./reservoir.ts";
+import { nearestStandardSize, standardSizes, type ReservoirParams } from "./reservoir.ts";
 import type { StockLedgers } from "./hdpe.ts";
 import { runPipelineCore, type CalcOutput, type PipelineRequest } from "./pipeline-core.ts";
 import { isAutoSendEnabled, loadAuthorityRules } from "./store.ts";
@@ -16,6 +16,10 @@ export type RunArgs = {
   input: Record<string, unknown>;
   request: PipelineRequest;
   rfqId?: string | null;
+  /** Reservoir: price the nearest standard size to this capacity. */
+  capacityKl?: number | null;
+  /** What the enquiry mapping assumed, shown on the inbox card. */
+  assumptions?: string[];
   asOf?: string;
 };
 
@@ -53,7 +57,7 @@ export async function runQuotePipeline(args: RunArgs): Promise<{ runId: string; 
   const asOf = args.asOf ?? new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
   const { data: run, error: runError } = await db
     .from("ops_quote_runs")
-    .insert({ rfq_id: args.rfqId ?? null, stage: "received", engine: args.engine, calculator_input: args.input, enrichment: { request: args.request } })
+    .insert({ rfq_id: args.rfqId ?? null, stage: "received", engine: args.engine, calculator_input: args.input, enrichment: { request: args.request, assumptions: args.assumptions ?? [], capacity_kl: args.capacityKl ?? null } })
     .select("id")
     .single();
   if (runError || !run) throw new Error(`Could not start the run: ${runError?.message}`);
@@ -73,12 +77,19 @@ export async function runQuotePipeline(args: RunArgs): Promise<{ runId: string; 
       const [alu, liner] = await Promise.all([activeParams("reservoir_aluzinc"), activeParams("reservoir_hdpe_liner")]);
       context.overlays = { aluzinc: alu?.params as never, hdpe_liner: liner?.params as never };
     }
-    const output = engine.price(structuredClone(args.input), params, asOf, context) as CalcOutput;
+    const input = structuredClone(args.input);
+    if (args.engine === "reservoir" && args.capacityKl && !(input.diameter_m && input.rows)) {
+      const size = nearestStandardSize(args.capacityKl, params as ReservoirParams);
+      input.diameter_m = size.diameter_m;
+      input.rows = size.rows;
+      args.assumptions = [...(args.assumptions ?? []), `Nearest standard size to ${size.requested_kl} kL: ${size.diameter_m} m diameter, ${size.rows} rows (${size.volume_kl} kL)`];
+    }
+    const output = engine.price(input, params, asOf, context) as CalcOutput;
 
     const request = { ...args.request };
     if (args.engine === "reservoir") {
-      const dia = Number(args.input.diameter_m);
-      const rows = Number(args.input.rows);
+      const dia = Number(input.diameter_m);
+      const rows = Number(input.rows);
       request.standard_size = standardSizes(params as ReservoirParams).some(([d, r]) => d === dia && r === rows);
     }
     const [rules, autoSend, minGp] = await Promise.all([loadAuthorityRules(), isAutoSendEnabled(), minimumGpPct()]);
@@ -90,6 +101,8 @@ export async function runQuotePipeline(args: RunArgs): Promise<{ runId: string; 
       .update({
         stage: "awaiting_approval",
         parameter_version: active.version,
+        calculator_input: input,
+        enrichment: { request: args.request, assumptions: args.assumptions ?? [], capacity_kl: args.capacityKl ?? null },
         calculator_output: output,
         review: result.review,
         authority: { ...result.authority, facts: result.facts },
@@ -110,7 +123,7 @@ export async function runQuotePipeline(args: RunArgs): Promise<{ runId: string; 
         .insert({
           quote_run_id: run.id,
           status: "pending",
-          reasons,
+          reasons: [...reasons, ...(args.assumptions ?? []).map((a) => `Assumed: ${a}`)],
           total_incl_vat: result.summary.total_incl_vat,
           gp_pct: result.summary.gp_pct,
           gp_per_site_day: result.summary.gp_per_site_day,

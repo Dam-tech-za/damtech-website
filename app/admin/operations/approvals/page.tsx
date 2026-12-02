@@ -15,7 +15,7 @@ import { formatOpsDate, formatOpsMoney } from "@/components/admin/operations/ops
 import { isAutoSendEnabled, loadApprovals, type ApprovalRow } from "@/lib/ops-pricing/store";
 import { REQUEST_FLAGS } from "@/lib/ops-pricing/pipeline-core";
 import { FLAG_LABELS } from "@/lib/ops-pricing/authority";
-import { decideApprovalAction, runPipelineAction } from "./actions";
+import { decideApprovalAction, priceRfqAction, runPipelineAction } from "./actions";
 
 export const metadata: Metadata = { title: "Approvals" };
 
@@ -110,6 +110,39 @@ export default async function ApprovalsPage() {
       ) : (
         <AdminEmptyState title="Nothing waiting" description="New quotes appear here once the system has priced and reviewed an enquiry." />
       )}
+      <details className="admin-panel ops-collapse" open={!pending.length}>
+        <summary>Price a website enquiry</summary>
+        <AdminActionForm action={priceRfqAction} className="ops-price-form">
+          <label className="admin-field">
+            <span>Enquiry number</span>
+            <input name="rfq" className="admin-input" required placeholder="RFQ-…" />
+          </label>
+          <label className="admin-field">
+            <span>One-way distance to site (km)</span>
+            <input name="one_way_km" className="admin-input" inputMode="decimal" />
+          </label>
+          <label className="admin-field">
+            <span>Reservoir capacity (kL), if the enquiry has none</span>
+            <input name="capacity_kl" className="admin-input" inputMode="decimal" />
+          </label>
+          <label className="admin-field">
+            <span>Price the customer saw, incl. VAT (optional)</span>
+            <input name="customer_price" className="admin-input" inputMode="decimal" />
+          </label>
+          <label className="admin-field">
+            <span>Other calculator values (optional JSON)</span>
+            <input name="extra" className="admin-input" placeholder='{"thickness_mm": 1.5, "installed": true}' />
+          </label>
+          <fieldset className="ops-price-form__flags">
+            <legend>Applies to this enquiry</legend>
+            {REQUEST_FLAGS.map((flag) => (
+              <label key={flag}><input type="checkbox" name="flags" value={flag} /> {(FLAG_LABELS[flag] ?? flag).replace(/^./, (c) => c.toUpperCase())}</label>
+            ))}
+          </fieldset>
+          <AdminSubmitButton pendingLabel="Pricing…">Price and review</AdminSubmitButton>
+        </AdminActionForm>
+        <p className="admin-empty__hint">If something is missing, it says what. Nothing is sent and nothing goes to Xero.</p>
+      </details>
       <details className="admin-panel ops-collapse">
         <summary>Price an enquiry by hand</summary>
         <AdminActionForm action={runPipelineAction} className="ops-price-form">
