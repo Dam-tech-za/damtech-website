@@ -6,6 +6,8 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { actionFailure, actionSuccess, describeActionError, type AdminActionState } from "@/lib/admin/action-state";
 import { decideApproval, saveOpsRule, setAuthorityRuleEnabled } from "@/lib/ops-pricing/store";
 import { runQuotePipeline } from "@/lib/ops-pricing/pipeline";
+import { mapRfqToInput, type MappingOverrides } from "@/lib/ops-pricing/rfq-mapping";
+import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { REQUEST_FLAGS, type RequestFlag } from "@/lib/ops-pricing/pipeline-core";
 
 /** Full-access admins only (owner decision 1 Dec 2026: André and Anro). */
@@ -113,5 +115,62 @@ export async function runPipelineAction(_state: AdminActionState, form: FormData
     return actionSuccess("Priced and reviewed. It is in the inbox below.");
   } catch (error) {
     return actionFailure(describeActionError(error));
+  }
+}
+
+/** Price a website enquiry: the enquiry fills the calculator input; the estimator adds what is missing. */
+export async function priceRfqAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
+  try {
+    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const ref = String(form.get("rfq") ?? "").trim();
+    if (!ref) return actionFailure("Enter the enquiry number.");
+    const db = createServiceRoleClient();
+    const isUuid = /^[0-9a-f-]{36}$/i.test(ref);
+    const { data: rfq, error } = await db
+      .from("rfqs")
+      .select(
+        "id, rfq_number, service_required, services_requested, company_name, contact_name, town, project_location, province, project_description, approximate_project_size, approximate_project_size_text, material_preference, estimated_area_m2, estimated_capacity_kl, estimated_diameter_m, estimated_height_m, measurement_travel_km",
+      )
+      .eq(isUuid ? "id" : "rfq_number", ref)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!rfq) return actionFailure(`No enquiry ${ref}.`);
+
+    const overrides: MappingOverrides = {};
+    const extra = String(form.get("extra") ?? "").trim();
+    if (extra) {
+      try {
+        Object.assign(overrides, JSON.parse(extra));
+      } catch {
+        return actionFailure("The extra calculator values are not valid JSON (for example {\"thickness_mm\": 1.5}).");
+      }
+    }
+    const km = Number(String(form.get("one_way_km") ?? "").replace(",", "."));
+    if (km > 0) overrides.one_way_km = km;
+    const cap = Number(String(form.get("capacity_kl") ?? "").replace(",", "."));
+    if (cap > 0) overrides.capacity_kl = cap;
+
+    const mapped = mapRfqToInput(rfq, overrides);
+    if (!mapped.engine || mapped.missing.length) {
+      return actionFailure(`${rfq.rfq_number ?? "This enquiry"} needs: ${mapped.missing.join("; ")}.`);
+    }
+    const priceText = String(form.get("customer_price") ?? "").replace(/[R\s,]/g, "");
+    const result = await runQuotePipeline({
+      engine: mapped.engine,
+      input: mapped.input,
+      rfqId: rfq.id,
+      capacityKl: mapped.capacity_kl,
+      assumptions: [...mapped.assumptions, ...(overrides.one_way_km && !rfq.measurement_travel_km ? ["One-way distance entered by the estimator (say so in the email if it is an estimate)"] : [])],
+      request: {
+        text: mapped.request_text,
+        customer_price_incl_vat: priceText ? Number(priceText) : null,
+        flags: form.getAll("flags").map(String).filter((f): f is RequestFlag => (REQUEST_FLAGS as readonly string[]).includes(f)),
+      },
+    });
+    await writeAuditLog({ actorUserId: admin.user.id, actorEmail: admin.profile.email, action: "ops_quote_priced", entityType: "ops_quote_run", entityId: result.runId, afterData: { rfq: rfq.rfq_number, engine: mapped.engine, decision: result.decision } });
+    revalidatePath("/admin/operations/approvals/");
+    return actionSuccess(`${rfq.rfq_number} priced and reviewed. It is in the inbox below.`);
+  } catch (error) {
+    return actionFailure(error instanceof Error && !("code" in error) ? error.message : describeActionError(error));
   }
 }
