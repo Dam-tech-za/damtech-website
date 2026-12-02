@@ -60,8 +60,9 @@ test("a quote for the same customer joins their open enquiry from the last 30 da
   const recent = rfq({ id: "r", status: "reviewing", company_name: "Jones Boerdery (Pty) Ltd", created_at: "2026-11-10T09:00:00Z" });
   const old = rfq({ id: "o", status: "reviewing", company_name: "Smith", created_at: "2026-09-01T09:00:00Z" });
   const plan = planStatusSync([quote({ id: "j", number: "QU9", contact: "Jones Boerdery", date: "2026-11-20" }), quote({ id: "s", number: "QU8", contact: "Smith" })], [recent, old], [], FROM);
-  assert.deepEqual(plan.links.map((l) => [l.xero_quote_id, l.rfq_id, l.linked_by]), [["j", "r", "same_customer"]]);
-  assert.deepEqual(plan.updates.map((u) => [u.rfq_id, u.patch.status]), [["r", "quote_sent"]]);
+  assert.deepEqual(plan.links.map((l) => [l.xero_quote_id, l.rfq_id, l.linked_by, l.is_primary]), [["j", "r", "same_customer", true]]);
+  // No main quote yet, so this one becomes the main quote.
+  assert.deepEqual(plan.updates.map((u) => [u.rfq_id, u.patch.xero_quote_number, u.patch.status]), [["r", "QU9", "quote_sent"]]);
   assert.deepEqual(plan.imports.map((q) => q.id), ["s"]);
 });
 
@@ -102,4 +103,15 @@ test("the run reads every status and reports updates, links and imports", async 
   assert.equal(result.imported, 1);
   assert.deepEqual(imported, ["QU-9"]);
   assert.deepEqual(upserts, ["q1"]);
+});
+
+test("an attached option on an enquiry without a main quote is promoted once; the next one stays an option", () => {
+  const r = rfq({ id: "r", status: "quote_sent" });
+  const links: QuoteLink[] = [
+    { rfq_id: "r", xero_quote_id: "a", quote_number: "QU1", status: "SENT", is_primary: false },
+    { rfq_id: "r", xero_quote_id: "b", quote_number: "QU2", status: "SENT", is_primary: false },
+  ];
+  const plan = planStatusSync([quote({ id: "a", number: "QU1" }), quote({ id: "b", number: "QU2" })], [r], links, FROM);
+  assert.deepEqual(plan.updates.map((u) => u.patch.xero_quote_id), ["a"]);
+  assert.deepEqual(plan.links.map((l) => [l.xero_quote_id, l.is_primary]), [["a", true]]);
 });

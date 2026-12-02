@@ -101,6 +101,9 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], link
     if (Object.keys(patch).length) {
       plan.updates.push({ rfq_id: rfq.id, quote_number: q.number, patch, from_status: rfq.xero_quote_status, to_status: q.status });
       if (patch.status) rfq.status = patch.status;
+      rfq.xero_quote_id = q.id;
+      rfq.xero_quote_number = q.number;
+      rfq.xero_quote_status = q.status;
     }
     if (!link || link.status !== q.status || link.rfq_id !== rfq.id || !link.is_primary) {
       plan.links.push({ rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: true, linked_by: link ? "status" : "main" });
@@ -108,6 +111,12 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], link
   };
 
   const otherQuote = (rfq: RfqLink, q: XeroQuoteSummary, link: QuoteLink | undefined, linkedBy: LinkUpsert["linked_by"]) => {
+    // An enquiry with no main quote yet takes this one as its main quote.
+    if (!rfq.xero_quote_id) {
+      if (!link) plan.links.push({ rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: true, linked_by: linkedBy });
+      mainQuote(rfq, q, link ?? { rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: true });
+      return;
+    }
     if (!link || link.status !== q.status) {
       plan.links.push({ rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: false, linked_by: link ? "status" : linkedBy });
     }
