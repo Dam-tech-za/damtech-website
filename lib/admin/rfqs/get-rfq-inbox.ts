@@ -2,6 +2,7 @@ import type { RFQListFilters, RFQListItem } from "@/lib/rfq/list";
 import { listRfqs } from "@/lib/rfq/list";
 import { createClient } from "@/lib/supabase/server";
 import { enquiryChannelLabel } from "@/lib/rfq/enquiry-channel";
+import { originLabel } from "@/lib/rfq/origin";
 import {
   parseRfqInboxSort,
   requiresPostFetchSort,
@@ -95,7 +96,11 @@ function mapToInboxRow(row: RFQListItem): RfqInboxRow {
     projectSummary: row.project_description?.trim() || null,
     approximateSize: resolveRfqApproximateSize(row),
     source: row.enquiry_channel || row.source_page || "other",
-    sourceBadgeLabel: row.source_badge_label || enquiryChannelLabel(row.enquiry_channel),
+    // Staff-entered and Xero-imported enquiries show where they really came from.
+    sourceBadgeLabel:
+      row.source && row.source !== "website"
+        ? originLabel(row.source)
+        : row.source_badge_label || enquiryChannelLabel(row.enquiry_channel),
     status: row.status,
     assignedUserName: row.assignee_name ?? row.assignee_email ?? null,
     submittedAt: row.submitted_at,
@@ -105,5 +110,8 @@ function mapToInboxRow(row: RFQListItem): RfqInboxRow {
       Boolean(row.has_calculator_data) ||
       Boolean(row.calculator_type) ||
       (row.asset_count ?? 0) > 0,
+    origin: row.source || "website",
+    xeroQuoteNumber: row.xero_quote_number ?? null,
+    xeroQuoteStatus: row.xero_quote_status ?? null,
   };
 }

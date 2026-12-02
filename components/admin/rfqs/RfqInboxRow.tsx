@@ -10,6 +10,7 @@ import { approximateSizeSourceLabel } from "@/lib/admin/rfqs/rfq-size-summary";
 import { formatSubmittedDate } from "@/lib/admin/rfqs/rfq-inbox-utils";
 import { RfqRowActions } from "./RfqRowActions";
 import { RfqStatusCell } from "./RfqStatusCell";
+import { RfqXeroQuote } from "./RfqXeroQuote";
 import { CountryFlag } from "@/components/admin/operations/CountryFlag";
 import { displayPhone } from "@/lib/operations/phone-display";
 
@@ -232,6 +233,7 @@ export function RfqInboxTableRow({
 
       <td className="rfq-inbox-row__status rfq-col-status">
         <RfqStatusCell rfqId={row.id} status={row.status} label={row.customerName} canEdit={canManage} />
+        <RfqXeroQuote number={row.xeroQuoteNumber} status={row.xeroQuoteStatus} />
         {row.assignedUserName ? (
           <span className="rfq-inbox-row__secondary admin-sheet__sub rfq-inbox-row__truncate rfq-col-assigned">
             Assigned to {row.assignedUserName}

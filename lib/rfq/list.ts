@@ -44,6 +44,10 @@ export type RFQListFilters = {
   measurementMethod?: string;
   measurementRequired?: string;
   source?: string;
+  /** rfqs.source: website, whatsapp, email, phone, xero_import. */
+  origin?: string;
+  /** Xero quote status of the linked quote, or "none". */
+  xero?: string;
   sourcePage?: string;
   minMaterialArea?: string;
   maxMaterialArea?: string;
@@ -92,6 +96,9 @@ export type RFQListItem = {
   quantity_summary?: AssetQuantitySummary;
   measurement_status_label?: string;
   source_badge_label?: string;
+  source?: string | null;
+  xero_quote_number?: string | null;
+  xero_quote_status?: string | null;
 };
 
 /** @deprecated Prefer RFQListItem */
@@ -193,7 +200,7 @@ export async function listRfqs(
   let query = supabase
     .from("rfqs")
     .select(
-      "id, rfq_number, status, submitted_at, updated_at, contact_name, company_name, email, phone, service_required, project_description, province, project_location, approximate_project_size, approximate_project_size_text, calculator_type, calculator_result, assigned_to, source_page, enquiry_channel, has_calculator_data, measurement_status, site_measurement_required",
+      "id, rfq_number, status, submitted_at, updated_at, contact_name, company_name, email, phone, service_required, project_description, province, project_location, approximate_project_size, approximate_project_size_text, calculator_type, calculator_result, assigned_to, source_page, enquiry_channel, has_calculator_data, measurement_status, site_measurement_required, source, xero_quote_number, xero_quote_status",
       { count: "exact" },
     );
 
@@ -209,6 +216,9 @@ export async function listRfqs(
   if (filters.from) query = query.gte("submitted_at", filters.from);
   if (filters.to) query = query.lte("submitted_at", `${filters.to}T23:59:59.999Z`);
   if (filters.hasCalculator === "0") query = query.is("calculator_type", null);
+  if (filters.origin) query = query.eq("source", filters.origin);
+  if (filters.xero === "none") query = query.is("xero_quote_status", null);
+  else if (filters.xero) query = query.eq("xero_quote_status", filters.xero);
   if (filters.source) {
     query = query.eq("enquiry_channel", filters.source);
   }

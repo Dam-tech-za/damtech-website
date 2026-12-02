@@ -6,6 +6,7 @@ import {
   countActiveAdvancedFilters,
 } from "@/lib/admin/rfqs/rfq-inbox-utils";
 import { enquiryChannelLabel } from "@/lib/rfq/enquiry-channel";
+import { originLabel, xeroStatusLabel } from "@/lib/rfq/origin";
 import {
   AdminActiveFilterChips,
   type AdminFilterChip,
@@ -37,6 +38,12 @@ function buildChips(filters: RfqInboxFilters): Chip[] {
       label: `Source: ${enquiryChannelLabel(filters.source)}`,
       omit: ["source"],
     });
+  }
+  if (filters.origin) {
+    chips.push({ key: "origin", label: `Came in by: ${originLabel(filters.origin)}`, omit: ["origin"] });
+  }
+  if (filters.xero) {
+    chips.push({ key: "xero", label: `Xero quote: ${filters.xero === "none" ? "None" : xeroStatusLabel(filters.xero)}`, omit: ["xero"] });
   }
   if (filters.assigned) {
     chips.push({

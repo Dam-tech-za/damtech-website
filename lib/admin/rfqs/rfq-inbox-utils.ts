@@ -3,6 +3,8 @@ export function countActiveAdvancedFilters(
 ): number {
   const advancedKeys = [
     "source",
+    "origin",
+    "xero",
     "service",
     "province",
     "assigned",
