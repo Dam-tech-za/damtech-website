@@ -39,6 +39,7 @@ export type AdminNavItemId =
   | "suppliers"
   | "settings"
   | "audit"
+  | "team"
   | "install-app";
 
 export type AdminNavItem = {

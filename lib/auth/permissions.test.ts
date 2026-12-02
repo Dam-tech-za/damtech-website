@@ -13,7 +13,7 @@ import { RATE_LIMITS, rateLimit } from "../security/rate-limit.ts";
 describe("admin permissions", () => {
   it("grants owner access to all nav items", () => {
     const items = getNavItemsForRole("owner");
-    assert.equal(items.length, 19);
+    assert.equal(items.length, 20);
     assert.ok(items.some((item) => item.id === "financials"));
     assert.ok(items.some((item) => item.id === "operations"));
     assert.ok(items.some((item) => item.id === "ops-projects"));
@@ -24,6 +24,11 @@ describe("admin permissions", () => {
     assert.ok(items.some((item) => item.id === "project-templates"));
     assert.ok(items.some((item) => item.id === "settings"));
     assert.ok(items.some((item) => item.id === "audit"));
+    assert.ok(items.some((item) => item.id === "team"));
+  });
+
+  it("shows the team page to the owner only", () => {
+    for (const role of ["admin", "sales", "estimator", "viewer"] as const) assert.equal(canAccessNavItem(role, "team"), false);
   });
 
   it("hides settings and audit from viewer", () => {
