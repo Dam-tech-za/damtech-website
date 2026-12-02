@@ -9,15 +9,22 @@ export async function GET(request: Request) {
   const next =
     nextParam && nextParam.startsWith("/admin") ? nextParam : "/admin/";
 
-  if (!code) {
+  // Team invite links carry a one-time token hash instead of a code.
+  const tokenHash = searchParams.get("token_hash");
+  const otpType = searchParams.get("type");
+  const linkType =
+    otpType === "invite" || otpType === "magiclink" ? otpType : null;
+
+  if (!code && !(tokenHash && linkType)) {
     return NextResponse.redirect(
       `${origin}/admin/login/?error=${encodeURIComponent("missing_code")}`,
     );
   }
 
   const supabase = await createClient();
-  const { error: exchangeError } =
-    await supabase.auth.exchangeCodeForSession(code);
+  const { error: exchangeError } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({ type: linkType!, token_hash: tokenHash! });
 
   if (exchangeError) {
     console.error("[auth/callback] exchange failed:", exchangeError.message);

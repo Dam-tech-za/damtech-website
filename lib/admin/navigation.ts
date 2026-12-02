@@ -28,7 +28,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     id: "administration",
     label: "Administration",
-    itemIds: ["settings", "automation", "audit"],
+    itemIds: ["settings", "automation", "team", "audit"],
   },
   { id: "app", label: "Phone app", itemIds: ["install-app"] },
 ];
@@ -108,6 +108,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   audit: "Activity log",
   approvals: "Approvals",
   automation: "Automation",
+  team: "Team",
   app: "Install Damtech App",
   today: "Today",
   alerts: "Alerts",
@@ -196,8 +197,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     id: "settings",
     label: "Settings",
-    itemIds: ["settings", "automation", "pricing", "project-templates", "audit"],
-    tabLabels: { settings: "Settings", automation: "Automation", pricing: "Pricing", "project-templates": "Project templates", audit: "Activity log" },
+    itemIds: ["settings", "automation", "team", "pricing", "project-templates", "audit"],
+    tabLabels: { settings: "Settings", automation: "Automation", team: "Team", pricing: "Pricing", "project-templates": "Project templates", audit: "Activity log" },
   },
   { id: "install-app", label: "Install Damtech App", itemIds: ["install-app"] },
 ];

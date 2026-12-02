@@ -47,7 +47,7 @@ export async function provisionAdminFromAllowlist(input: {
 
     const { data: allowlistRow, error: allowlistError } = await client
       .from("admin_email_allowlist")
-      .select("email, assigned_role, is_active")
+      .select("email, assigned_role, is_active, full_name")
       .eq("email", email)
       .maybeSingle();
 
@@ -96,13 +96,26 @@ export async function provisionAdminFromAllowlist(input: {
 
     const now = new Date().toISOString();
 
+    // Name: the one the owner gave on the Team page, else the name already on
+    // the profile, else the Google account name. A sign-in never overwrites it.
+    const { data: existing } = await client
+      .from("admin_profiles")
+      .select("full_name")
+      .eq("id", input.userId)
+      .maybeSingle();
+    const fullName =
+      (allowlistRow.full_name as string | null)?.trim() ||
+      existing?.full_name?.trim() ||
+      input.fullName ||
+      null;
+
     const { data: profileRow, error: upsertError } = await client
       .from("admin_profiles")
       .upsert(
         {
           id: input.userId,
           email,
-          full_name: input.fullName ?? null,
+          full_name: fullName,
           avatar_url: input.avatarUrl ?? null,
           role,
           is_active: true,
