@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isTestContact, planStatusSync, runRfqQuoteStatusSync, type QuoteLink, type RfqLink, type StatusSyncStore } from "./xero-status-sync.ts";
+import { isTestContact, isTestQuoteTitle, planStatusSync, runRfqQuoteStatusSync, type QuoteLink, type RfqLink, type StatusSyncStore } from "./xero-status-sync.ts";
 import type { XeroQuoteSummary } from "../operations/xero-bridge.ts";
 
 const quote = (over: Partial<XeroQuoteSummary>): XeroQuoteSummary =>
@@ -114,4 +114,20 @@ test("an attached option on an enquiry without a main quote is promoted once; th
   const plan = planStatusSync([quote({ id: "a", number: "QU1" }), quote({ id: "b", number: "QU2" })], [r], links, FROM);
   assert.deepEqual(plan.updates.map((u) => u.patch.xero_quote_id), ["a"]);
   assert.deepEqual(plan.links.map((l) => [l.xero_quote_id, l.is_primary]), [["a", true]]);
+});
+
+test("example, test and spam-test quotes are never imported", () => {
+  const plan = planStatusSync(
+    [
+      quote({ id: "a", number: "QU1", contact: "Kyri", title: "Example quote: 10 kL tank" }),
+      quote({ id: "b", number: "QU2", contact: "X", title: "TEST pricing" }),
+      quote({ id: "c", number: "QU3", contact: "Y", title: "Reservoir (spam test 2)" }),
+      quote({ id: "d", number: "QU4", contact: "Z", title: "Testing ground dam liner" }),
+    ],
+    [],
+    [],
+    FROM,
+  );
+  assert.deepEqual(plan.imports.map((q) => q.id), ["d"]);
+  assert.equal(isTestQuoteTitle("Latest test results"), false);
 });
