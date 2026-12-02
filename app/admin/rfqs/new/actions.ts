@@ -115,7 +115,7 @@ export async function refreshXeroStatusesAction(): Promise<{ ok: boolean; messag
     const result = await runConfiguredRfqStatusSync();
     if ("skipped" in result) return { ok: false, message: "The Xero bridge is not configured on this server." };
     revalidatePath("/admin/rfqs/");
-    const parts = [`${result.updated} updated`, `${result.imported} added from Xero`];
+    const parts = [`${result.updated} updated`, `${result.linked} added to an existing enquiry`, `${result.imported} new from Xero`];
     return { ok: result.errors.length === 0, message: `Xero checked: ${parts.join(", ")}.${result.errors.length ? ` ${result.errors.length} could not be updated.` : ""}` };
   } catch (error) {
     return { ok: false, message: error instanceof Error && !("code" in error) ? `Xero check failed: ${error.message}` : "Xero check failed." };

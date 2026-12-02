@@ -20,7 +20,7 @@ async function handle(request: Request) {
     const result = await runConfiguredRfqStatusSync();
     if ("skipped" in result) return NextResponse.json({ ok: true, skipped: result.skipped }, { headers: noStore });
     return NextResponse.json(
-      { ok: result.errors.length === 0, quotes_seen: result.quotes_seen, updated: result.updated, imported: result.imported, errors: result.errors.length },
+      { ok: result.errors.length === 0, quotes_seen: result.quotes_seen, updated: result.updated, linked: result.linked, imported: result.imported, skipped: result.skipped_quotes, errors: result.errors.length },
       { headers: noStore },
     );
   } catch (error) {
