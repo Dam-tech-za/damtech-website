@@ -33,12 +33,14 @@ export type AdminNavItemId =
   | "financials"
   | "rfqs"
   | "quotes"
+  | "approvals"
   | "customers"
   | "pricing"
   | "project-templates"
   | "suppliers"
   | "settings"
   | "audit"
+  | "automation"
   | "install-app";
 
 export type AdminNavItem = {
