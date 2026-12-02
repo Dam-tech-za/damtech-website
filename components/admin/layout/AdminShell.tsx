@@ -97,7 +97,11 @@ export function AdminShell({
         collapsed={collapsed}
         onToggleCollapse={toggleCollapsed}
       />
-      <AdminMobileSidebar items={navItems} pathname={pathname} />
+      <AdminMobileSidebar
+        items={navItems}
+        pathname={pathname}
+        account={{ name: profile.full_name, email: profile.email, role: profile.role }}
+      />
       <AdminMain>
         <AdminHeader
           title={title}
