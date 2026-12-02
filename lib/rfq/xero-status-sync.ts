@@ -57,6 +57,12 @@ export function isTestContact(name: string | null | undefined): boolean {
   return n === "test" || n === "damtech internal test" || /^test\b/.test(n);
 }
 
+/** Example, test and spam-test quotes (by title) never become enquiries. */
+export function isTestQuoteTitle(title: string | null | undefined): boolean {
+  const t = (title ?? "").trim().toLowerCase();
+  return t.startsWith("example") || /^test\b/.test(t) || t.includes("(spam test");
+}
+
 function mentions(rfq: RfqLink, number: string): boolean {
   if (!number) return false;
   const re = new RegExp(`(^|[^A-Z0-9])${number.replace(/[^A-Z0-9]/g, (c) => `\\${c}`)}([^A-Z0-9]|$)`);
@@ -162,6 +168,10 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], link
       : undefined;
     if (sameCustomer) {
       otherQuote(sameCustomer, q, undefined, "same_customer");
+      continue;
+    }
+    if (isTestQuoteTitle(q.title)) {
+      plan.skipped.push({ number: q.number, reason: "example or test quote" });
       continue;
     }
     if (q.status === "DECLINED") {
