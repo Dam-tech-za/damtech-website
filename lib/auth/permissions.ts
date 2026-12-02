@@ -35,12 +35,15 @@ const NAV_ACCESS: Record<AdminNavItemId, readonly AdminRole[]> = {
   financials: ["owner", "admin"],
   rfqs: ["owner", "admin", "sales", "estimator", "viewer"],
   quotes: ["owner", "admin", "sales", "estimator", "viewer"],
+  // Full-access admins approve quotes (owner decision, 1 Dec 2026).
+  approvals: ["owner", "admin"],
   customers: ["owner", "admin", "sales", "viewer"],
   pricing: ["owner", "admin", "estimator", "viewer"],
   "project-templates": ["owner", "admin", "estimator", "viewer"],
   suppliers: ["owner", "admin", "viewer"],
   settings: ["owner", "admin"],
   audit: ["owner", "admin"],
+  automation: ["owner", "admin"],
   // Who may sign in, and with which role: the owner only.
   team: ["owner"],
   // Everyone with a login may install the DamTech Ops phone app.
@@ -155,6 +158,18 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Activity log",
     href: "/admin/audit/",
     description: "Change history",
+  },
+  {
+    id: "approvals",
+    label: "Approvals",
+    href: "/admin/operations/approvals/",
+    description: "Quotes waiting for approval",
+  },
+  {
+    id: "automation",
+    label: "Automation",
+    href: "/admin/settings/automation/",
+    description: "Auto-send switch and rules",
   },
   {
     id: "team",
