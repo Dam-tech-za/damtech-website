@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SERVICE_OPTIONS, PROVINCE_OPTIONS } from "@/lib/form";
 import { ENQUIRY_CHANNELS } from "@/lib/rfq/enquiry-channel";
+import { RFQ_ORIGINS, XERO_QUOTE_STATUSES, originLabel, xeroStatusLabel } from "@/lib/rfq/origin";
 import { RFQ_ASSET_TYPES, MEASUREMENT_METHODS } from "@/lib/rfq/public-schema";
 import type { RfqInboxFilters } from "@/lib/admin/rfqs/rfq-inbox-types";
 import { enquiryChannelLabel } from "@/lib/rfq/enquiry-channel";
@@ -131,6 +132,27 @@ export function RfqAdvancedFiltersTrigger({
                 {ENQUIRY_CHANNELS.map((channel) => (
                   <option key={channel} value={channel}>
                     {enquiryChannelLabel(channel)}
+                  </option>
+                ))}
+              </AdminSelect>
+            </AdminField>
+            <AdminField label="Came in by">
+              <AdminSelect name="origin" defaultValue={filters.origin ?? ""}>
+                <option value="">Any channel</option>
+                {RFQ_ORIGINS.map((origin) => (
+                  <option key={origin} value={origin}>
+                    {originLabel(origin)}
+                  </option>
+                ))}
+              </AdminSelect>
+            </AdminField>
+            <AdminField label="Xero quote">
+              <AdminSelect name="xero" defaultValue={filters.xero ?? ""}>
+                <option value="">Any</option>
+                <option value="none">No Xero quote</option>
+                {XERO_QUOTE_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {xeroStatusLabel(status)}
                   </option>
                 ))}
               </AdminSelect>

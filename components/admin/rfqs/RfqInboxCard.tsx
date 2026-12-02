@@ -9,6 +9,7 @@ import { approximateSizeSourceLabel } from "@/lib/admin/rfqs/rfq-size-summary";
 import { formatSubmittedDate } from "@/lib/admin/rfqs/rfq-inbox-utils";
 import { AdminButton, AdminStatusBadge } from "@/components/admin/ui";
 import { RfqRowActions } from "./RfqRowActions";
+import { RfqXeroQuote } from "./RfqXeroQuote";
 
 type RfqInboxCardProps = {
   row: RfqInboxRow;
@@ -69,6 +70,10 @@ export function RfqInboxCard({
       {row.companyName ? (
         <p className="rfq-inbox-card__company">{row.companyName}</p>
       ) : null}
+      <p className="rfq-inbox-card__quote">
+        <span className="rfq-col-source-inline">{row.sourceBadgeLabel}</span>{" "}
+        <RfqXeroQuote number={row.xeroQuoteNumber} status={row.xeroQuoteStatus} />
+      </p>
 
       <div className="rfq-inbox-card__contact">
         {showContact && row.phone ? (

@@ -17,6 +17,7 @@ import { RfqInboxTable } from "@/components/admin/rfqs/RfqInboxTable";
 import { RfqEmptyState } from "@/components/admin/rfqs/RfqEmptyState";
 import { RfqDeleteToast } from "@/components/admin/rfqs/RfqDeleteToast";
 import { AdminErrorState, AdminListMemory, AdminPageHeader } from "@/components/admin/ui";
+import { RfqXeroRefreshButton } from "@/components/admin/rfqs/RfqXeroRefreshButton";
 
 type PageProps = {
   searchParams: Promise<RfqInboxFilters>;
@@ -51,7 +52,12 @@ export default async function AdminRfqsPage({ searchParams }: PageProps) {
 
   return (
     <div className="admin-stack--page rfq-inbox-page">
-      <AdminPageHeader title="Enquiries" description="Quote requests and messages from the website." />
+      <AdminPageHeader
+        title="Enquiries"
+        description="Every enquiry in one list: website, WhatsApp, email, phone and quotes sent from Xero."
+        primaryAction={canManage ? { href: "/admin/rfqs/new/", label: "New enquiry", variant: "primary" } : undefined}
+        secondaryActions={admin.profile.role === "owner" || admin.profile.role === "admin" ? <RfqXeroRefreshButton /> : undefined}
+      />
 
       <RfqHeaderToolbar
         filters={filters}

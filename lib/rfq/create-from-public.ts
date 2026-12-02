@@ -31,7 +31,8 @@ export type CreateRfqResult =
       details?: string;
     };
 
-async function findOrCreateCustomer(input: {
+/** Shared with the admin "New enquiry" form. */
+export async function findOrCreateCustomer(input: {
   name: string;
   company: string;
   email: string;

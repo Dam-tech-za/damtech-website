@@ -40,6 +40,10 @@ export type RfqInboxRow = {
   updatedAt: string;
   hasAttachments: boolean;
   hasCalculatorData: boolean;
+  /** rfqs.source (website, whatsapp, email, phone, xero_import). */
+  origin: string;
+  xeroQuoteNumber: string | null;
+  xeroQuoteStatus: string | null;
 };
 
 export type RfqInboxFilters = {
@@ -58,6 +62,8 @@ export type RfqInboxFilters = {
   measurementMethod?: string;
   measurementRequired?: string;
   source?: string;
+  origin?: string;
+  xero?: string;
   minMaterialArea?: string;
   maxMaterialArea?: string;
   minTankCapacity?: string;
