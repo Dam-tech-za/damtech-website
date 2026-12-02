@@ -1,11 +1,17 @@
 /**
  * Xero quote status → enquiry list. Reads quotes through the bridge (website
- * key, read only) and keeps rfqs.xero_quote_status in step:
- * - linked by xero_quote_id, or by quote number when only the number is known;
- * - SENT moves an enquiry that is still being worked on to quote_sent;
- * - DECLINED closes it; ACCEPTED and INVOICED only update the Xero status;
- * - a SENT/ACCEPTED/INVOICED quote with no enquiry (sent straight from Xero)
- *   gets a new enquiry with source "xero_import", so nothing is missed.
+ * key, read only) and keeps the enquiries in step:
+ * - one enquiry can carry several quotes (options A/B, revisions v2) in
+ *   rfq_xero_quotes; rfqs.xero_quote_* stays the main quote;
+ * - main quote: SENT moves an enquiry that is still being worked on to
+ *   quote_sent, DECLINED closes it, ACCEPTED and INVOICED only update the
+ *   Xero status;
+ * - other quotes on the enquiry: their own status is tracked; a sent one can
+ *   move the enquiry to quote_sent, but a declined option never closes it;
+ * - a quote with no enquiry is attached to the enquiry whose notes or
+ *   description name its number, else to the same customer's open enquiry
+ *   from the last 30 days; only then does it get a new enquiry ("xero_import");
+ * - test contacts are skipped.
  * Never moves an enquiry out of closed, spam, archived or converted.
  */
 import type { XeroBridgeClient, XeroQuoteSummary } from "../operations/xero-bridge.ts";
@@ -17,6 +23,8 @@ export const SYNCED_XERO_STATUSES = ["SENT", "ACCEPTED", "DECLINED", "INVOICED"]
 const BEFORE_QUOTE = new Set(["new", "reviewing", "site_measurement_required", "information_required", "ready_for_quote"]);
 /** Never moved by the sync. */
 const FINAL = new Set(["closed", "spam", "archived", "converted"]);
+/** A quote for the same customer attaches to an open enquiry created this many days before it. */
+export const SAME_CUSTOMER_DAYS = 30;
 
 export type RfqLink = {
   id: string;
@@ -24,30 +32,64 @@ export type RfqLink = {
   xero_quote_id: string | null;
   xero_quote_number: string | null;
   xero_quote_status: string | null;
+  created_at?: string | null;
+  company_name?: string | null;
+  contact_name?: string | null;
+  internal_notes?: string | null;
+  project_description?: string | null;
 };
 
+export type QuoteLink = { rfq_id: string; xero_quote_id: string; quote_number: string | null; status: string | null; is_primary: boolean };
+export type LinkUpsert = QuoteLink & { linked_by: "main" | "number_in_notes" | "same_customer" | "status" };
+
 export type RfqPatch = { xero_quote_id?: string; xero_quote_number?: string; xero_quote_status?: string; status?: string };
-export type PlannedUpdate = { rfq_id: string; quote_number: string; patch: RfqPatch; from_status: string | null; to_status: string };
+export type PlannedUpdate = { rfq_id: string; quote_number: string; patch: RfqPatch; from_status: string | null; to_status: string; note?: string };
 
-export type StatusPlan = { updates: PlannedUpdate[]; imports: XeroQuoteSummary[] };
+export type StatusPlan = { updates: PlannedUpdate[]; links: LinkUpsert[]; imports: XeroQuoteSummary[]; skipped: { number: string; reason: string }[] };
 
-export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], importFrom: string): StatusPlan {
-  const byId = new Map(rfqs.filter((r) => r.xero_quote_id).map((r) => [r.xero_quote_id!, r]));
-  const byNumber = new Map(
-    rfqs.filter((r) => !r.xero_quote_id && r.xero_quote_number).map((r) => [r.xero_quote_number!.trim().toUpperCase(), r]),
-  );
-  const updates: PlannedUpdate[] = [];
-  const imports: XeroQuoteSummary[] = [];
-  // A quote can appear once per status list; keep the latest-looking one per id.
+const normNumber = (s: string | null | undefined) => (s ?? "").trim().toUpperCase();
+const normName = (s: string | null | undefined) =>
+  (s ?? "").toLowerCase().replace(/\b(pty|ltd|cc|\(pty\))\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Xero test contacts never become enquiries. */
+export function isTestContact(name: string | null | undefined): boolean {
+  const n = normName(name);
+  return n === "test" || n === "damtech internal test" || /^test\b/.test(n);
+}
+
+function mentions(rfq: RfqLink, number: string): boolean {
+  if (!number) return false;
+  const re = new RegExp(`(^|[^A-Z0-9])${number.replace(/[^A-Z0-9]/g, (c) => `\\${c}`)}([^A-Z0-9]|$)`);
+  return re.test(`${rfq.internal_notes ?? ""} ${rfq.project_description ?? ""}`.toUpperCase());
+}
+
+function daysBetween(from: string, to: string): number {
+  return (Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86_400_000;
+}
+
+export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], links: QuoteLink[], importFrom: string): StatusPlan {
+  const rfqById = new Map(rfqs.map((r) => [r.id, r]));
+  const linkByQuote = new Map(links.map((l) => [l.xero_quote_id, l]));
+  const byMainId = new Map(rfqs.filter((r) => r.xero_quote_id).map((r) => [r.xero_quote_id!, r]));
+  const byNumber = new Map(rfqs.filter((r) => !r.xero_quote_id && r.xero_quote_number).map((r) => [normNumber(r.xero_quote_number), r]));
+  // Enquiries that can still take another quote (not archived, spam etc.).
+  const open = rfqs.filter((r) => !FINAL.has(r.status));
+  // A revision can follow an accepted or closed enquiry too; never archived or spam rows.
+  const nameable = rfqs.filter((r) => r.status !== "archived" && r.status !== "spam");
+  const plan: StatusPlan = { updates: [], links: [], imports: [], skipped: [] };
+  const pendingStatus = new Map<string, PlannedUpdate>();
   const seen = new Set<string>();
-  for (const q of quotes) {
-    if (seen.has(q.id)) continue;
-    seen.add(q.id);
-    const rfq = byId.get(q.id) ?? byNumber.get(q.number.trim().toUpperCase());
-    if (!rfq) {
-      if (q.status !== "DECLINED" && (q.date ?? "") >= importFrom) imports.push(q);
-      continue;
-    }
+
+  const moveToQuoteSent = (rfq: RfqLink, q: XeroQuoteSummary, note: string) => {
+    if (FINAL.has(rfq.status) || !BEFORE_QUOTE.has(rfq.status) || q.status === "DECLINED") return;
+    if (pendingStatus.has(rfq.id)) return;
+    const u: PlannedUpdate = { rfq_id: rfq.id, quote_number: q.number, patch: { status: "quote_sent" }, from_status: null, to_status: q.status, note };
+    pendingStatus.set(rfq.id, u);
+    plan.updates.push(u);
+    rfq.status = "quote_sent";
+  };
+
+  const mainQuote = (rfq: RfqLink, q: XeroQuoteSummary, link: QuoteLink | undefined) => {
     const patch: RfqPatch = {};
     if (rfq.xero_quote_id !== q.id) patch.xero_quote_id = q.id;
     if ((rfq.xero_quote_number ?? "") !== q.number) patch.xero_quote_number = q.number;
@@ -57,21 +99,94 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], impo
       else if (BEFORE_QUOTE.has(rfq.status)) patch.status = "quote_sent";
     }
     if (Object.keys(patch).length) {
-      updates.push({ rfq_id: rfq.id, quote_number: q.number, patch, from_status: rfq.xero_quote_status, to_status: q.status });
+      plan.updates.push({ rfq_id: rfq.id, quote_number: q.number, patch, from_status: rfq.xero_quote_status, to_status: q.status });
+      if (patch.status) rfq.status = patch.status;
     }
+    if (!link || link.status !== q.status || link.rfq_id !== rfq.id || !link.is_primary) {
+      plan.links.push({ rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: true, linked_by: link ? "status" : "main" });
+    }
+  };
+
+  const otherQuote = (rfq: RfqLink, q: XeroQuoteSummary, link: QuoteLink | undefined, linkedBy: LinkUpsert["linked_by"]) => {
+    if (!link || link.status !== q.status) {
+      plan.links.push({ rfq_id: rfq.id, xero_quote_id: q.id, quote_number: q.number, status: q.status, is_primary: false, linked_by: link ? "status" : linkedBy });
+    }
+    moveToQuoteSent(rfq, q, `Xero quote ${q.number} (${q.status})`);
+  };
+
+  // Main quotes first, so an enquiry's status follows its main quote.
+  const ordered = [...quotes].sort((a, b) => Number(!byMainId.has(a.id)) - Number(!byMainId.has(b.id)));
+  for (const q of ordered) {
+    if (seen.has(q.id)) continue;
+    seen.add(q.id);
+    const number = normNumber(q.number);
+    const link = linkByQuote.get(q.id);
+    const linkedRfq = link ? rfqById.get(link.rfq_id) : undefined;
+    if (link && linkedRfq) {
+      if (link.is_primary || linkedRfq.xero_quote_id === q.id) mainQuote(linkedRfq, q, link);
+      else otherQuote(linkedRfq, q, link, "status");
+      continue;
+    }
+    const main = byMainId.get(q.id) ?? byNumber.get(number);
+    if (main) {
+      mainQuote(main, q, link);
+      continue;
+    }
+    if (isTestContact(q.contact)) {
+      plan.skipped.push({ number: q.number, reason: "test contact" });
+      continue;
+    }
+    // Named in an enquiry's notes or description (operations backfill groups options there).
+    const named = nameable.find((r) => mentions(r, number));
+    if (named) {
+      otherQuote(named, q, undefined, "number_in_notes");
+      continue;
+    }
+    // Same customer, open enquiry from the last 30 days before the quote.
+    const customer = normName(q.contact);
+    const quoteDate = q.date ?? "";
+    const sameCustomer = customer && quoteDate
+      ? open
+          .filter((r) => [r.company_name, r.contact_name].some((n) => normName(n) === customer))
+          .filter((r) => r.created_at && daysBetween(r.created_at, quoteDate) >= -1 && daysBetween(r.created_at, quoteDate) <= SAME_CUSTOMER_DAYS)
+          .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0]
+      : undefined;
+    if (sameCustomer) {
+      otherQuote(sameCustomer, q, undefined, "same_customer");
+      continue;
+    }
+    if (q.status === "DECLINED") {
+      plan.skipped.push({ number: q.number, reason: "declined, no enquiry" });
+      continue;
+    }
+    if (quoteDate < importFrom) {
+      plan.skipped.push({ number: q.number, reason: "before the import date" });
+      continue;
+    }
+    plan.imports.push(q);
   }
-  return { updates, imports };
+  return plan;
 }
 
 export type StatusSyncStore = {
+  /** Every enquiry the sync may match: ids, statuses, names, notes. */
   linkedRfqs(): Promise<RfqLink[]>;
+  quoteLinks(): Promise<QuoteLink[]>;
   updateRfq(id: string, patch: RfqPatch & { xero_quote_allocated_at?: string }): Promise<void>;
+  upsertLink(link: LinkUpsert): Promise<void>;
   /** New enquiry for a quote sent straight from Xero. Returns its number, or null if it already exists. */
   importQuote(quote: XeroQuoteSummary): Promise<string | null>;
   logEvent(rfqId: string, message: string, detail: Record<string, unknown>): Promise<void>;
 };
 
-export type StatusSyncResult = { quotes_seen: number; updated: number; imported: number; errors: string[]; truncated: boolean };
+export type StatusSyncResult = { quotes_seen: number; updated: number; linked: number; imported: number; skipped_quotes: number; errors: string[]; truncated: boolean };
+
+const LINK_REASON: Record<LinkUpsert["linked_by"], string> = {
+  main: "main quote",
+  number_in_notes: "quote number is in the enquiry notes",
+  same_customer: `same customer, open enquiry from the last ${SAME_CUSTOMER_DAYS} days`,
+  status: "status",
+};
 
 export async function runRfqQuoteStatusSync(
   bridge: Pick<XeroBridgeClient, "call">,
@@ -85,7 +200,8 @@ export async function runRfqQuoteStatusSync(
     truncated ||= pages.truncated;
     quotes.push(...pages.rows);
   }
-  const plan = planStatusSync(quotes, await store.linkedRfqs(), options.importFrom);
+  const [rfqs, links] = await Promise.all([store.linkedRfqs(), store.quoteLinks()]);
+  const plan = planStatusSync(quotes, rfqs, links, options.importFrom);
   const errors: string[] = [];
   let updated = 0;
   for (const u of plan.updates) {
@@ -97,10 +213,27 @@ export async function runRfqQuoteStatusSync(
           xero_status_to: u.to_status,
           rfq_status: u.patch.status ?? null,
         });
+      } else if (u.patch.status) {
+        await store.logEvent(u.rfq_id, `${u.note ?? `Xero quote ${u.quote_number}`}: enquiry moved to ${u.patch.status}`, { rfq_status: u.patch.status });
       }
       updated += 1;
     } catch (error) {
       errors.push(`${u.quote_number}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  let linked = 0;
+  for (const l of plan.links) {
+    try {
+      await store.upsertLink(l);
+      if (l.linked_by === "number_in_notes" || l.linked_by === "same_customer") {
+        linked += 1;
+        await store.logEvent(l.rfq_id, `Xero quote ${l.quote_number} (${l.status}) added to this enquiry: ${LINK_REASON[l.linked_by]}`, {
+          xero_quote_id: l.xero_quote_id,
+          linked_by: l.linked_by,
+        });
+      }
+    } catch (error) {
+      errors.push(`${l.quote_number}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   let imported = 0;
@@ -112,5 +245,5 @@ export async function runRfqQuoteStatusSync(
     }
   }
   if (truncated) errors.push("More than 500 quotes in one status; older ones were not read.");
-  return { quotes_seen: quotes.length, updated, imported, errors, truncated };
+  return { quotes_seen: quotes.length, updated, linked, imported, skipped_quotes: plan.skipped.length, errors, truncated };
 }
