@@ -166,3 +166,47 @@ export function unconfirmedAnchors(anchors: Pick<CostAnchor, "label" | "status">
   if (fromTable.length) return fromTable;
   return anchorsVersion && /placeholder/i.test(anchorsVersion) ? ["Some supplier costs (see the cost version)"] : [];
 }
+
+/** Query-string prefix for "what if" cost overrides, e.g. o_wall_sheet_080=170. */
+export const OVERRIDE_PREFIX = "o_";
+
+/**
+ * "What if" overrides from the query string: only keys of known costs whose
+ * value differs from the current cost. Empty when nothing changed.
+ */
+export function parseOverrides(
+  q: Record<string, string | string[] | undefined>,
+  anchors: Pick<CostAnchor, "key" | "cost">[],
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const a of anchors) {
+    const raw = q[`${OVERRIDE_PREFIX}${a.key}`];
+    const text = String(Array.isArray(raw) ? raw[0] : raw ?? "").trim().replace(/\s/g, "").replace(",", ".");
+    if (text === "") continue;
+    const n = Number(text);
+    if (!Number.isFinite(n) || n < 0) continue;
+    if (Math.abs(n - Number(a.cost)) > 0.0001) out[a.key] = n;
+  }
+  return out;
+}
+
+/** reservoir_quote() result in the grid-row shape priceFromGrid reads. */
+export function quoteAsGridRow(q: Record<string, unknown>, fallback: GridRow): GridRow {
+  return {
+    ...fallback,
+    site_days: q.site_days === undefined ? fallback.site_days : (q.site_days as number | null),
+    crew: q.crew === undefined ? fallback.crew : (q.crew as number | null),
+    total_excl_vat: Number(q.total_excl_vat ?? 0),
+    vat: Number(q.vat ?? 0),
+    total_incl_vat: Number(q.total_incl_vat ?? 0),
+    gp_pct: q.gp_pct === undefined || q.gp_pct === null ? null : Number(q.gp_pct),
+    lines: Array.isArray(q.lines) ? (q.lines as GridLine[]) : [],
+    flags: q.flags ?? null,
+  };
+}
+
+/** Difference of the "what if" total against the stored price, in rand and percent. */
+export function priceDifference(stored: number, whatIf: number): { rand: number; pct: number | null } {
+  const rand = Math.round((whatIf - stored) * 100) / 100;
+  return { rand, pct: stored ? Math.round(((whatIf - stored) / stored) * 1000) / 10 : null };
+}

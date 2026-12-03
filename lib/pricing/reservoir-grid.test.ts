@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIAMETERS, unconfirmedAnchors, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
+import { DIAMETERS, unconfirmedAnchors, parseOverrides, priceDifference, quoteAsGridRow, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
 
 // Made-up rates for the tests; the real ones live in pricing_rules.
 const rules = { crew_travel_per_return_km: 10, far_site_km: 300, site_day_rate: 1000 };
@@ -62,4 +62,17 @@ test("placeholder and estimate costs raise the warning", () => {
   assert.deepEqual(unconfirmedAnchors([{ label: "Bolts", status: "placeholder" }, { label: "Sheet", status: "quoted" }, { label: "Liner", status: "estimate" }]), ["Bolts (placeholder)", "Liner (estimate)"]);
   assert.deepEqual(unconfirmedAnchors([{ label: "Sheet", status: "invoiced" }], "v3 bolts PLACEHOLDER"), ["Some supplier costs (see the cost version)"]);
   assert.deepEqual(unconfirmedAnchors([{ label: "Sheet", status: "quoted" }], "v3"), []);
+});
+
+test("what if: only changed, valid costs are overrides; difference in R and %", () => {
+  const anchors = [{ key: "sheet", cost: 100 }, { key: "bolt", cost: 2 }, { key: "liner", cost: 50 }];
+  assert.deepEqual(parseOverrides({ o_sheet: "120", o_bolt: "2.00", o_liner: "abc", o_unknown: "5", d: "6" }, anchors), { sheet: 120 });
+  assert.deepEqual(parseOverrides({ o_sheet: "100" }, anchors), {});
+  assert.deepEqual(priceDifference(1000, 1100), { rand: 100, pct: 10 });
+  assert.deepEqual(priceDifference(0, 10), { rand: 10, pct: null });
+  const base = row();
+  const q = quoteAsGridRow({ total_excl_vat: 31000, vat: 4650, total_incl_vat: 35650, gp_pct: 33.4, lines: [{ description: "Site Establishment", quantity: 3, unit_price: 1000, line_amount: 3000 }], site_days: 3 }, base);
+  assert.equal(q.total_excl_vat, 31000);
+  assert.equal(q.lines.length, 1);
+  assert.equal(q.installed, true);
 });
