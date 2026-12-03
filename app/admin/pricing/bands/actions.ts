@@ -82,6 +82,8 @@ export async function updateRuleAction(_state: AdminActionState, form: FormData)
       metadata: { unit: rule.unit, version: rule.version },
     });
     revalidatePath(PAGE);
+    // Reservoir rules re-price the grid in the database; show the new prices on the calculator too.
+    revalidatePath("/admin/pricing/reservoir-calculator/");
     return actionSuccess("Saved.");
   } catch (error) {
     return actionFailure(describeActionError(error));

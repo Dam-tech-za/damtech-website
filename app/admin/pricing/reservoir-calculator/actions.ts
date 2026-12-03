@@ -48,7 +48,7 @@ export async function updateAnchorAction(_state: AdminActionState, form: FormDat
       metadata: { unit: a.unit, supplier: a.supplier },
     });
     revalidatePath("/admin/pricing/reservoir-calculator/");
-    return actionSuccess("Saved. Ask the operations session to recompute the price grid.");
+    return actionSuccess("Saved. Reservoir prices are updated.");
   } catch (error) {
     return actionFailure(describeActionError(error));
   }

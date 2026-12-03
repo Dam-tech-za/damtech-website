@@ -4,6 +4,8 @@ import { canPerform } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { AdminEmptyState, AdminErrorState, AdminInfoBanner, AdminPageHeader, AdminPanel } from "@/components/admin/ui";
 import { ReservoirAnchorRow } from "@/components/admin/pricing/ReservoirAnchorRow";
+import { PricingRuleRow } from "@/components/admin/pricing/PricingRuleRow";
+import type { PricingRule } from "@/lib/pricing/bands";
 import {
   DIAMETERS,
   HEIGHTS,
@@ -29,18 +31,21 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
   const input = parseCalcInput(await searchParams);
   const db = await createClient();
 
-  const [anchorsRes, rulesRes, gridTimesRes, rowRes] = await Promise.all([
+  const [anchorsRes, rulesRes, gridTimesRes, rowRes, reservoirRulesRes] = await Promise.all([
     db.from("reservoir_cost_anchors").select("*").order("key"),
     db.from("pricing_rules").select("key, value").in("key", ["crew_travel_per_return_km", "far_site_km", "site_day_rate"]),
     db.from("reservoir_price_grid").select("computed_at").order("computed_at", { ascending: true }).limit(1),
     input
       ? db.from("reservoir_price_grid").select("*").eq("diameter_m", input.diameter_m).eq("rows", input.rows).eq("installed", input.installed).eq("roof", input.roof).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    // Reservoir-only rules (e.g. reservoir_gp_pct, reservoir_round_to): editing one re-prices the grid in the database.
+    db.from("pricing_rules").select("*").like("key", "reservoir\\_%").order("key"),
   ]);
-  if (anchorsRes.error || rulesRes.error || gridTimesRes.error || rowRes.error) {
+  if (anchorsRes.error || rulesRes.error || gridTimesRes.error || rowRes.error || reservoirRulesRes.error) {
     return <AdminErrorState title="Could not load the reservoir calculator" message="Try again. If it keeps failing, check that your role may view internal costs." />;
   }
   const anchors = (anchorsRes.data ?? []) as CostAnchor[];
+  const reservoirRules = (reservoirRulesRes.data ?? []) as PricingRule[];
   const ruleMap = Object.fromEntries((rulesRes.data ?? []).map((r) => [r.key, Number(r.value)]));
   const missingRules = ["crew_travel_per_return_km", "far_site_km", "site_day_rate"].filter((k) => !Number.isFinite(ruleMap[k]));
   const rules = ruleMap as CalcRules;
@@ -147,15 +152,30 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
         </AdminPanel>
       ) : null}
 
-      <AdminPanel title="Supplier costs" description="The costs the price grid is computed from. After a change, the operations session recomputes the grid.">
+      <AdminPanel title="Supplier costs" description="The costs reservoir prices are built from. Saving a cost re-prices every size straight away.">
         {anchors.length ? (
           <div className="reservoir-anchors">
             {anchors.map((a) => <ReservoirAnchorRow key={a.key} anchor={a} canEdit={canEdit} today={today} />)}
           </div>
         ) : (
-          <AdminEmptyState title="No supplier costs yet" description="They appear here once the operations session has loaded them." />
+          <AdminEmptyState title="No supplier costs to show" description="Either none are loaded yet, or your session cannot read cost data. Sign out and sign in again with your two-factor code; if it stays empty, ask the operations session to check." />
         )}
       </AdminPanel>
+
+      {reservoirRules.length ? (
+        <AdminPanel title="Reservoir pricing rules" description="Saving a rule re-prices every size straight away.">
+          <div className="pricing-rules" role="table">
+            <div className="pricing-rule pricing-rule--head" role="row">
+              <span role="columnheader">Rule</span>
+              <span role="columnheader">Value</span>
+              <span role="columnheader">Unit</span>
+              <span role="columnheader">Note</span>
+              <span role="columnheader"><span className="sr-only">Save</span></span>
+            </div>
+            {reservoirRules.map((rule) => <PricingRuleRow key={rule.key} rule={rule} canEdit={canEdit} />)}
+          </div>
+        </AdminPanel>
+      ) : null}
     </div>
   );
 }

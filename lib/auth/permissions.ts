@@ -39,6 +39,9 @@ const NAV_ACCESS: Record<AdminNavItemId, readonly AdminRole[]> = {
   approvals: ["owner", "admin"],
   customers: ["owner", "admin", "sales", "viewer"],
   pricing: ["owner", "admin", "estimator", "viewer"],
+  // Cost and margin data: same roles as can_view_internal_costs() in the database.
+  "price-bands": ["owner", "admin", "estimator"],
+  "reservoir-calculator": ["owner", "admin", "estimator"],
   "project-templates": ["owner", "admin", "estimator", "viewer"],
   suppliers: ["owner", "admin", "viewer"],
   settings: ["owner", "admin"],
@@ -134,6 +137,18 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Pricing",
     href: "/admin/pricing/",
     description: "Materials and labour",
+  },
+  {
+    id: "price-bands",
+    label: "Price bands",
+    href: "/admin/pricing/bands/",
+    description: "List and floor prices, pricing rules",
+  },
+  {
+    id: "reservoir-calculator",
+    label: "Reservoir calculator",
+    href: "/admin/pricing/reservoir-calculator/",
+    description: "Reservoir prices and supplier costs",
   },
   {
     id: "project-templates",
