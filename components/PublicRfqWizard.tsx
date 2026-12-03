@@ -316,6 +316,7 @@ export function PublicRfqWizard({
             measurementMethod: "known_total_area",
             rawInputs: {
               measuredAreaM2:
+                results["Dam surface (floor + walls)"] ??
                 results["Estimated material area (incl. overlap & wastage)"] ??
                 results.estimatedLinerAreaM2 ??
                 results.estimatedMaterialAreaM2 ??

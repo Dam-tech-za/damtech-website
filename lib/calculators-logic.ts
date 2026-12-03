@@ -3,6 +3,8 @@
  * Pure functions only; no React or DOM access.
  */
 
+import { LinerAreaError, linerArea } from "./dam-liner-area.ts";
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type CalculatorInputValue = string | number | undefined | null;
@@ -262,105 +264,46 @@ function parseDamAgeYears(value: CalculatorInputValue): number | null {
 
 // ─── Calculator 1: Dam Lining Area ───────────────────────────────────────────
 
-/** Plain-number dam lining areas, shared by the calculator and the dam liner size guide. */
-export function damLiningAreas(d: {
-  topLength: number;
-  topWidth: number;
-  bottomLength: number;
-  bottomWidth: number;
-  depth: number;
-  sideSlope: number;
-  freeboard: number;
-  overlap: number;
-  anchorTrench: number;
-  wastage: number;
-}) {
-  const linedDepth = d.depth + d.freeboard;
-  const baseArea = d.bottomLength * d.bottomWidth;
-  const slopeLength = Math.sqrt(linedDepth ** 2 + (d.sideSlope * linedDepth) ** 2);
-  const avgLongLength = (d.topLength + d.bottomLength) / 2;
-  const avgShortWidth = (d.topWidth + d.bottomWidth) / 2;
-  const sideSlopeArea = 2 * avgLongLength * slopeLength + 2 * avgShortWidth * slopeLength;
-  const rawLinerArea = baseArea + sideSlopeArea;
-  const topPerimeter = 2 * (d.topLength + d.topWidth);
-  const areaBeforeWastage = rawLinerArea + topPerimeter * d.overlap + topPerimeter * d.anchorTrench;
-  const materialArea = areaBeforeWastage * (1 + d.wastage / 100);
-  return { baseArea, sideSlopeArea, rawLinerArea, materialArea };
-}
-
+/**
+ * Dam Lining Area calculator: Damtech's quoting method (lib/dam-liner-area.ts),
+ * so the website's numbers match quotes.
+ */
 export function calculateDamLiningArea(inputs: CalculatorInputs): CalculatorOutput {
   const topLength = parseNumber(inputs.topLength);
   const topWidth = parseNumber(inputs.topWidth);
-  const bottomLength = parseNumber(inputs.bottomLength);
-  const bottomWidth = parseNumber(inputs.bottomWidth);
   const depth = parseNumber(inputs.depth);
-  const sideSlope = parseNumber(inputs.sideSlope);
-  const freeboard = parseNumber(inputs.freeboard);
-  const overlap = parseNumber(inputs.overlap);
-  const anchorTrench = parseNumber(inputs.anchorTrench);
-  const wastage = parseNumber(inputs.wastage);
+  const sideSlope = inputs.sideSlope === undefined || inputs.sideSlope === null || inputs.sideSlope === "" ? 2 : parseNumber(inputs.sideSlope);
 
   const fieldErrors: Record<string, string> = {};
-
-  if (!isPositiveNumber(inputs.topLength))
-    fieldErrors.topLength = "Top length must be greater than 0.";
-  if (!isPositiveNumber(inputs.topWidth))
-    fieldErrors.topWidth = "Top width must be greater than 0.";
-  if (!isPositiveNumber(inputs.bottomLength))
-    fieldErrors.bottomLength = "Bottom length must be greater than 0.";
-  if (!isPositiveNumber(inputs.bottomWidth))
-    fieldErrors.bottomWidth = "Bottom width must be greater than 0.";
+  if (!isPositiveNumber(inputs.topLength)) fieldErrors.topLength = "Top length must be greater than 0.";
+  if (!isPositiveNumber(inputs.topWidth)) fieldErrors.topWidth = "Top width must be greater than 0.";
   if (!isPositiveNumber(inputs.depth)) fieldErrors.depth = "Depth must be greater than 0.";
-  if (!isNonNegativeNumber(inputs.sideSlope))
-    fieldErrors.sideSlope = "Side slope must be 0 or greater.";
-  if (!isNonNegativeNumber(inputs.freeboard))
-    fieldErrors.freeboard = "Freeboard allowance must be 0 or greater.";
-  if (!isNonNegativeNumber(inputs.overlap))
-    fieldErrors.overlap = "Overlap allowance must be 0 or greater.";
-  if (!isNonNegativeNumber(inputs.anchorTrench))
-    fieldErrors.anchorTrench = "Anchor trench allowance must be 0 or greater.";
-  if (!Number.isFinite(wastage) || wastage < 0 || wastage > 40)
-    fieldErrors.wastage = "Wastage must be between 0% and 40%.";
-
-  if (bottomLength > topLength || bottomWidth > topWidth) {
-    const msg =
-      "Bottom dimensions should normally be smaller than or equal to top dimensions for an earth dam basin.";
-    if (bottomLength > topLength) fieldErrors.bottomLength = msg;
-    if (bottomWidth > topWidth) fieldErrors.bottomWidth = msg;
-  }
-
+  if (!Number.isFinite(sideSlope) || sideSlope < 0 || sideSlope > 5) fieldErrors.sideSlope = "Side slope must be between 0 and 5.";
   if (Object.keys(fieldErrors).length > 0) return validationError(fieldErrors);
 
-  const { baseArea, sideSlopeArea, rawLinerArea, materialArea } = damLiningAreas({
-    topLength, topWidth, bottomLength, bottomWidth, depth, sideSlope, freeboard, overlap, anchorTrench, wastage,
-  });
+  let area;
+  try {
+    area = linerArea({ shape: "earth", topLength, topWidth, depth, sideSlope });
+  } catch (error) {
+    if (error instanceof LinerAreaError) return validationError({ depth: error.message });
+    throw error;
+  }
 
   const warnings: string[] = [];
-  if (sideSlope < 1.5) {
-    warnings.push(
-      "Side slope is steep. Confirm constructability and liner installation requirements.",
-    );
+  if (sideSlope > 0 && sideSlope < 1.5) {
+    warnings.push("Side slope is steep. Confirm constructability and liner installation requirements.");
   }
-  if (depth > 6) {
-    warnings.push(
-      "Deep dams may require more detailed engineering and installation review.",
-    );
-  }
-  if (materialArea > 10_000) {
-    warnings.push(
-      "Large projects should be verified from survey dimensions or drone measurements.",
-    );
-  }
+  if (depth > 6) warnings.push("Deep dams may require more detailed engineering and installation review.");
+  if (area.orderArea > 10_000) warnings.push("Large projects should be verified from survey dimensions or drone measurements.");
 
   const nextStep =
-    "Use this as a preliminary planning estimate only. Damtech should confirm the final dam lining area after checking slopes, anchor trenches, overlaps, site access and material specification.";
+    "Use this as a planning estimate. Damtech confirms the final area after measuring the dam, and quotes any anchor trench and earthworks per site.";
 
   return success(
     {
-      "Base area": formatM2(baseArea),
-      "Side slope area": formatM2(sideSlopeArea),
-      "Total liner area": formatM2(rawLinerArea),
-      "Estimated material area (incl. overlap & wastage)": formatM2(materialArea),
+      "Floor size": `${formatNumber(area.floorLength)} m × ${formatNumber(area.floorWidth)} m`,
+      "Dam surface (floor + walls)": formatM2(area.surfaceArea),
+      "Liner to order (3 m rolls)": formatM2(area.orderArea),
       "Recommended next step": nextStep,
     },
     { warnings, nextStep },

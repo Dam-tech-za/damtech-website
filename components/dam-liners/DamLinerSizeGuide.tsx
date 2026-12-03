@@ -2,29 +2,37 @@ import Link from "next/link";
 import { PageSectionHeader } from "@/components/PageSectionHeader";
 import { SiteSection } from "@/components/SiteSection";
 import {
-  GUIDE_DEFAULTS,
   GUIDE_ROWS,
+  GUIDE_SIDE_SLOPE,
   LINER_LABELS,
   PUBLISHED_LINER_PRICES,
+  formatRand,
   formatRange,
   groupThousands,
+  type LinerKey,
 } from "@/lib/dam-liner-guide";
 
 type Props = {
-  /** Which liners to show example prices for, once prices are published. */
-  liners?: readonly string[];
+  /** Which liners to show prices for, once prices are published. */
+  liners?: readonly LinerKey[];
   id?: string;
 };
 
 /**
- * Liner area and material for common dam sizes (same method as the public
- * calculator). Price columns and the per-m² table appear only once the owner
- * has approved published ranges.
+ * Dam surface and liner to order for two typical dams (Damtech's quoting
+ * method). Once the owner approves published ranges, a per-m² price table
+ * and the worked example prices appear.
  */
 export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "liner-size-guide" }: Props) {
   const prices = PUBLISHED_LINER_PRICES;
-  const priceCols = prices?.examples ? liners.filter((l) => GUIDE_ROWS.some((r) => prices.examples?.[r.id]?.[l])) : [];
-  const perM2 = prices ? Object.entries(prices.perM2).filter(([key]) => liners.includes(key)) : [];
+  const perM2 = prices ? liners.filter((l) => prices.perM2[l]).map((l) => [l, prices.perM2[l]!] as const) : [];
+  const exampleCols = prices?.examples
+    ? liners.flatMap((l) =>
+        (["supply", "installed"] as const)
+          .filter((scope) => GUIDE_ROWS.some((r) => prices.examples?.[r.id]?.[l]?.[scope]))
+          .map((scope) => ({ l, scope })),
+      )
+    : [];
 
   return (
     <>
@@ -33,52 +41,14 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
           id={id}
           eyebrow="SIZE GUIDE"
           title="How Much Dam Liner Do You Need?"
-          intro="Lined area and liner to order for common earth dam sizes, worked out with the same method as our Dam Lining Area calculator. Use it to budget before we measure your dam."
+          intro="Dam surface is the floor plus the walls, measured the way we quote. Liner to order adds the roll overlaps and offcuts. Two typical farm dams as worked examples."
         />
       </SiteSection>
       <SiteSection tone="muted">
         <div className="site-prose-sections">
-          <div className="site-data-table">
-            <h3 className="site-data-table__title">Liner area by dam size</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Dam (top, depth)</th>
-                  <th scope="col">Floor</th>
-                  <th scope="col">Holds about</th>
-                  <th scope="col">Lined area</th>
-                  <th scope="col">Liner to order</th>
-                  {priceCols.map((l) => <th key={l} scope="col">{LINER_LABELS[l] ?? l}, incl. VAT</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {GUIDE_ROWS.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.label}</td>
-                    <td>{r.bottom}</td>
-                    <td>{groupThousands(r.volumeKl)} kL</td>
-                    <td>{groupThousands(r.linerAreaM2)} m²</td>
-                    <td>{groupThousands(r.materialM2)} m²</td>
-                    {priceCols.map((l) => {
-                      const range = prices?.examples?.[r.id]?.[l];
-                      return <td key={l}>{range ? formatRange(range) : "On request"}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-sm text-subtle">
-            {`Assumes ${GUIDE_DEFAULTS.sideSlope}:1 side slopes, ${GUIDE_DEFAULTS.freeboard} m freeboard, ${GUIDE_DEFAULTS.overlap} m seam overlap and a ${GUIDE_DEFAULTS.anchorTrench} m anchor trench around the top, plus ${GUIDE_DEFAULTS.wastage}% for cutting and detailing. Steeper or gentler slopes, rounded corners and outlets change the figures. `}
-            <Link href="/calculators/#dam-lining-area">Work out your own dam</Link>
-            {" or "}
-            <Link href="/quote/">send us the measurements</Link>
-            {" and we will confirm the area."}
-          </p>
-
           {perM2.length ? (
             <div className="site-data-table">
-              <h3 className="site-data-table__title">Price ranges per m², incl. VAT</h3>
+              <h3 className="site-data-table__title">Price per m² of dam surface, incl. VAT</h3>
               <table>
                 <thead>
                   <tr>
@@ -90,19 +60,58 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
                 <tbody>
                   {perM2.map(([key, v]) => (
                     <tr key={key}>
-                      <td>{LINER_LABELS[key] ?? key}</td>
-                      <td>{v?.supply ? formatRange(v.supply) : "Not offered"}</td>
-                      <td>{v?.installed ? formatRange(v.installed) : "Not offered"}</td>
+                      <td>{LINER_LABELS[key]}</td>
+                      <td>{v.supply ? formatRange(v.supply) : "Not offered"}</td>
+                      <td>{v.installed ? formatRange(v.installed) : "Not offered"}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {prices?.minimumCharge ? <p className="text-sm text-subtle">{`Minimum job charge: R ${groupThousands(prices.minimumCharge)} incl. VAT.`}</p> : null}
-              {prices?.notes?.length ? (
-                <ul className="text-sm text-subtle">{prices.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-              ) : null}
+              <p className="text-sm text-subtle">Smaller dams sit at the top of the range and large dams at the bottom.</p>
             </div>
           ) : null}
+
+          <div className="site-data-table">
+            <h3 className="site-data-table__title">Worked examples</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Dam (top, depth)</th>
+                  <th scope="col">Floor</th>
+                  <th scope="col">Holds about</th>
+                  <th scope="col">Dam surface</th>
+                  <th scope="col">Liner to order</th>
+                  {exampleCols.map(({ l, scope }) => (
+                    <th key={`${l}-${scope}`} scope="col">{`${LINER_LABELS[l]} ${scope === "supply" ? "supplied" : "installed"}, incl. VAT`}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {GUIDE_ROWS.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.label}</td>
+                    <td>{r.floor}</td>
+                    <td>{groupThousands(r.volumeKl)} kL</td>
+                    <td>{groupThousands(r.surfaceM2)} m²</td>
+                    <td>{groupThousands(r.orderM2)} m²</td>
+                    {exampleCols.map(({ l, scope }) => {
+                      const v = prices?.examples?.[r.id]?.[l]?.[scope];
+                      return <td key={`${l}-${scope}`}>{v ? `about ${formatRand(v)}` : "On request"}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm text-subtle">
+            {`Top size measured at the top of the bank, ${GUIDE_SIDE_SLOPE}:1 side slopes, walls lined to the top with a 0.3 m fold-over. Liner to order allows for 3 m rolls overlapping and offcuts. ${
+              prices?.notes?.length ? prices.notes.join(" ") : "Excludes earthworks and an anchor trench, which are quoted per site."
+            } `}
+            <Link href="/calculators/#dam-lining-area">Work out your own dam</Link>
+            {" or "}
+            <Link href="/quote/">send us the measurements</Link>
+            {" and we will confirm the area."}
+          </p>
         </div>
       </SiteSection>
     </>
