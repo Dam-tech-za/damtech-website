@@ -13,6 +13,10 @@ import {
   gridIsStale,
   parseCalcInput,
   priceFromGrid,
+  OVERRIDE_PREFIX,
+  parseOverrides,
+  priceDifference,
+  quoteAsGridRow,
   unconfirmedAnchors,
   type CalcRules,
   type CostAnchor,
@@ -28,7 +32,8 @@ const when = (t: string) => new Date(t).toLocaleString("en-ZA", { timeZone: "Afr
 export default async function ReservoirCalculatorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const admin = await requireAdmin({ permission: "viewCostPrices" });
   const canEdit = canPerform(admin.profile.role, "managePricing");
-  const input = parseCalcInput(await searchParams);
+  const query = await searchParams;
+  const input = parseCalcInput(query);
   const db = await createClient();
 
   const [anchorsRes, rulesRes, gridTimesRes, rowRes, reservoirRulesRes] = await Promise.all([
@@ -56,6 +61,23 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
   const flags = row ? flagList(row.flags) : [];
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
   const unconfirmed = unconfirmedAnchors(anchors, row?.anchors_version);
+
+  // "What if": priced on request with reservoir_quote() at the changed costs; nothing is saved.
+  const overrides = parseOverrides(query, anchors);
+  let whatIf: ReturnType<typeof priceFromGrid> | null = null;
+  let whatIfError: string | null = null;
+  if (row && input && result && Object.keys(overrides).length) {
+    const { data, error } = await db.rpc("reservoir_quote", {
+      p_diameter: input.diameter_m,
+      p_rows: input.rows,
+      p_installed: input.installed,
+      p_roof: input.roof,
+      p_overrides: overrides,
+    });
+    if (error || !data || typeof data !== "object") whatIfError = "Could not price the preview. Try again.";
+    else whatIf = priceFromGrid(quoteAsGridRow(data as Record<string, unknown>, row), input, rules);
+  }
+  const diff = result && whatIf ? priceDifference(result.total_incl_vat, whatIf.total_incl_vat) : null;
   const sel = input ?? { diameter_m: 6, rows: 3, installed: true, roof: false, one_way_km: 0 };
 
   return (
@@ -149,6 +171,68 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
             <div><dt>Cost version</dt><dd>{row.anchors_version}</dd></div>
             <div><dt>Computed</dt><dd>{when(row.computed_at)}</dd></div>
           </dl>
+        </AdminPanel>
+      ) : null}
+
+      {row && result ? (
+        <AdminPanel title="What if" description="Change one or more costs to see this reservoir's price at those costs. Not saved — preview only.">
+          <form method="get" className="reservoir-whatif">
+            <input type="hidden" name="d" value={String(sel.diameter_m)} />
+            <input type="hidden" name="rows" value={String(sel.rows)} />
+            <input type="hidden" name="type" value={sel.installed ? "installed" : "kit"} />
+            <input type="hidden" name="roof" value={sel.roof ? "yes" : "no"} />
+            {sel.one_way_km ? <input type="hidden" name="km" value={String(sel.one_way_km)} /> : null}
+            <div className="reservoir-whatif__fields">
+              {anchors.map((a) => (
+                <label key={a.key} className={`admin-field${overrides[a.key] !== undefined ? " reservoir-whatif__changed" : ""}`}>
+                  <span>{a.label} ({a.unit})</span>
+                  <input
+                    name={`${OVERRIDE_PREFIX}${a.key}`}
+                    className="admin-input"
+                    inputMode="decimal"
+                    defaultValue={String(overrides[a.key] ?? a.cost)}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="reservoir-whatif__actions">
+              <button type="submit" className="admin-btn admin-btn--primary">Preview price</button>
+              <a className="admin-btn admin-btn--secondary" href={`?d=${sel.diameter_m}&rows=${sel.rows}&type=${sel.installed ? "installed" : "kit"}&roof=${sel.roof ? "yes" : "no"}${sel.one_way_km ? `&km=${sel.one_way_km}` : ""}`}>Reset to current costs</a>
+            </div>
+          </form>
+          {whatIfError ? <p className="admin-action-message admin-action-message--error" role="alert">{whatIfError}</p> : null}
+          {whatIf && diff ? (
+            <div className="reservoir-whatif__result">
+              <p className="reservoir-whatif__label">Not saved — preview only</p>
+              <dl className="reservoir-calc__facts">
+                <div><dt>Stored price incl. VAT</dt><dd>{money(result.total_incl_vat)}</dd></div>
+                <div><dt>What-if price incl. VAT</dt><dd>{money(whatIf.total_incl_vat)}</dd></div>
+                <div><dt>Difference</dt><dd>{`${diff.rand >= 0 ? "+" : "−"}${money(Math.abs(diff.rand))}${diff.pct !== null ? ` (${diff.pct >= 0 ? "+" : "−"}${Math.abs(diff.pct)}%)` : ""}`}</dd></div>
+              </dl>
+              <div className="admin-table-shell">
+                <table className="admin-table reservoir-calc__lines">
+                  <thead>
+                    <tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr>
+                  </thead>
+                  <tbody>
+                    {whatIf.lines.map((l, i) => (
+                      <tr key={`${i}-${l.description}`}>
+                        <td>{l.description}</td>
+                        <td>{qty(l.quantity)}</td>
+                        <td>{money(l.unit_price)}</td>
+                        <td>{money(l.line_amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr><th scope="row" colSpan={3}>Total excl. VAT</th><td>{money(whatIf.total_excl_vat)}</td></tr>
+                    <tr><th scope="row" colSpan={3}>VAT 15%</th><td>{money(whatIf.vat)}</td></tr>
+                    <tr><th scope="row" colSpan={3}>Total incl. VAT</th><td><strong>{money(whatIf.total_incl_vat)}</strong></td></tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          ) : null}
         </AdminPanel>
       ) : null}
 
