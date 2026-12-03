@@ -34,12 +34,15 @@ export type SubServicePageConfig = {
   sectionCtaTitle?: string;
   ctaTitle: string;
   ctaDescription: string;
+  /** Show the dam liner size guide (and, once approved, price ranges) for these liners. */
+  linerSizeGuide?: readonly string[];
   /** Additional crawlable images shown below the overview image. */
   supportImages?: readonly { path: string; alt: string; caption?: string }[];
 };
 
 export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "hdpe-dam-lining",
+  linerSizeGuide: ["hdpe_1_0", "hdpe_1_5", "hdpe_2_0"],
   title: "HDPE Dam Lining & Geomembrane Liners South Africa | Damtech",
   description:
     "HDPE dam lining supplied and installed: UV-resistant 1 mm–2 mm geomembrane liners for farm dams, reservoirs and mining ponds. Welded seams. Free quote.",
@@ -147,6 +150,7 @@ export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
 
 export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "pvc-dam-lining",
+  linerSizeGuide: ["pvc_550", "pvc_850"],
   title: "PVC Dam Lining & Pond Liners South Africa | Damtech",
   description:
     "Flexible PVC dam liners for ponds, steel tanks and small reservoirs. Supply and installation across South Africa, with practical advice on liner choice.",
@@ -595,6 +599,7 @@ export const RESERVOIR_LINING_PAGE: SubServicePageConfig = {
 
 export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
   slug: "dam-lining-cost-south-africa",
+  linerSizeGuide: ["pvc_550", "hdpe_1_5"],
   title: "Dam Lining Cost South Africa | What Affects Price",
   description:
     "What drives dam lining cost in South Africa: liner type and thickness, dam size, site preparation, access and installation. Request a tailored quote.",

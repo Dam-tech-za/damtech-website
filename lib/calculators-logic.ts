@@ -262,6 +262,32 @@ function parseDamAgeYears(value: CalculatorInputValue): number | null {
 
 // ─── Calculator 1: Dam Lining Area ───────────────────────────────────────────
 
+/** Plain-number dam lining areas, shared by the calculator and the dam liner size guide. */
+export function damLiningAreas(d: {
+  topLength: number;
+  topWidth: number;
+  bottomLength: number;
+  bottomWidth: number;
+  depth: number;
+  sideSlope: number;
+  freeboard: number;
+  overlap: number;
+  anchorTrench: number;
+  wastage: number;
+}) {
+  const linedDepth = d.depth + d.freeboard;
+  const baseArea = d.bottomLength * d.bottomWidth;
+  const slopeLength = Math.sqrt(linedDepth ** 2 + (d.sideSlope * linedDepth) ** 2);
+  const avgLongLength = (d.topLength + d.bottomLength) / 2;
+  const avgShortWidth = (d.topWidth + d.bottomWidth) / 2;
+  const sideSlopeArea = 2 * avgLongLength * slopeLength + 2 * avgShortWidth * slopeLength;
+  const rawLinerArea = baseArea + sideSlopeArea;
+  const topPerimeter = 2 * (d.topLength + d.topWidth);
+  const areaBeforeWastage = rawLinerArea + topPerimeter * d.overlap + topPerimeter * d.anchorTrench;
+  const materialArea = areaBeforeWastage * (1 + d.wastage / 100);
+  return { baseArea, sideSlopeArea, rawLinerArea, materialArea };
+}
+
 export function calculateDamLiningArea(inputs: CalculatorInputs): CalculatorOutput {
   const topLength = parseNumber(inputs.topLength);
   const topWidth = parseNumber(inputs.topWidth);
@@ -305,22 +331,9 @@ export function calculateDamLiningArea(inputs: CalculatorInputs): CalculatorOutp
 
   if (Object.keys(fieldErrors).length > 0) return validationError(fieldErrors);
 
-  const linedDepth = depth + freeboard;
-  const baseArea = bottomLength * bottomWidth;
-  const slopeLength = Math.sqrt(
-    linedDepth ** 2 + (sideSlope * linedDepth) ** 2,
-  );
-  const avgLongLength = (topLength + bottomLength) / 2;
-  const avgShortWidth = (topWidth + bottomWidth) / 2;
-  const longSideArea = 2 * avgLongLength * slopeLength;
-  const shortSideArea = 2 * avgShortWidth * slopeLength;
-  const sideSlopeArea = longSideArea + shortSideArea;
-  const rawLinerArea = baseArea + sideSlopeArea;
-  const topPerimeter = 2 * (topLength + topWidth);
-  const overlapArea = topPerimeter * overlap;
-  const anchorArea = topPerimeter * anchorTrench;
-  const areaBeforeWastage = rawLinerArea + overlapArea + anchorArea;
-  const materialArea = areaBeforeWastage * (1 + wastage / 100);
+  const { baseArea, sideSlopeArea, rawLinerArea, materialArea } = damLiningAreas({
+    topLength, topWidth, bottomLength, bottomWidth, depth, sideSlope, freeboard, overlap, anchorTrench, wastage,
+  });
 
   const warnings: string[] = [];
   if (sideSlope < 1.5) {

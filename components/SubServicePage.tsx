@@ -24,6 +24,8 @@ import { getPostBySlug } from "@/lib/posts";
 import { blogPostPath } from "@/lib/blog-url-moves";
 import { getProjectBySlug, getProjectsMatching } from "@/lib/projects";
 import { createFaqPageSchema, createServiceSchema } from "@/lib/seo";
+import { DamLinerSizeGuide } from "@/components/dam-liners/DamLinerSizeGuide";
+import { guideFaqs } from "@/lib/dam-liner-guide";
 import { SITEMAP_LASTMOD } from "@/lib/sitemap-lastmod.generated";
 import type { SubServicePageConfig } from "@/lib/sub-service-pages";
 
@@ -47,6 +49,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
   const intro = getSubServiceIntro(page.slug);
   const fallbackImage = imageForPage(page);
 
+  const faqs = page.linerSizeGuide ? [...page.faqs, ...guideFaqs()] : page.faqs;
   const projects = page.relatedProjectSlugs
     ? page.relatedProjectSlugs.flatMap((slug) => getProjectBySlug(slug) ?? [])
     : getProjectsMatching(page.projectDetailMatch, 6);
@@ -72,7 +75,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
             path,
             offers: [...page.schemaOffers],
           }),
-          createFaqPageSchema(page.faqs),
+          createFaqPageSchema(faqs),
         ]}
       />
 
@@ -138,6 +141,8 @@ export function SubServicePage({ page }: SubServicePageProps) {
         eyebrow="TECHNICAL DETAIL"
       />
 
+      {page.linerSizeGuide ? <DamLinerSizeGuide liners={page.linerSizeGuide} /> : null}
+
       <ServiceProseSections sections={page.sections} />
 
       <ProcessStepsSection />
@@ -149,7 +154,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
         />
       ) : null}
 
-      <ServiceFaqSection faqs={page.faqs} />
+      <ServiceFaqSection faqs={faqs} />
 
       {relatedPosts.length > 0 ? (
         <SiteSection>

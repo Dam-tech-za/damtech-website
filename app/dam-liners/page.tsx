@@ -31,6 +31,10 @@ import {
   DAM_LINERS_SCHEMA_OFFERS,
 } from "@/lib/service-pages-content";
 import { FOOTER_REGION_LINKS } from "@/lib/site";
+import { DamLinerSizeGuide } from "@/components/dam-liners/DamLinerSizeGuide";
+import { guideFaqs } from "@/lib/dam-liner-guide";
+
+const FAQS = [...DAM_LINERS_CONTENT.faqs, ...guideFaqs()];
 
 const seo = PAGE_SEO["dam-liners"];
 
@@ -102,7 +106,7 @@ export default function DamLinersPage() {
             path: seo.path,
             offers: [...DAM_LINERS_SCHEMA_OFFERS],
           }),
-          createFaqPageSchema(DAM_LINERS_CONTENT.faqs),
+          createFaqPageSchema(FAQS),
         ]}
       />
 
@@ -136,6 +140,8 @@ export default function DamLinersPage() {
           *Typical service life varies by material specification, UV exposure, subgrade preparation, installation quality, water chemistry and mechanical damage. Damtech confirms the relevant supplier specifications for each quoted system.
         </p>
       </SiteSection>
+
+      <DamLinerSizeGuide liners={["pvc_550", "pvc_850", "hdpe_1_0", "hdpe_1_5", "hdpe_2_0"]} />
 
       <InfoCardGrid
         items={LINER_TYPES.map((liner) => ({
@@ -192,7 +198,7 @@ export default function DamLinersPage() {
         </ul>
       </SiteSection>
 
-      <ServiceFaqSection faqs={DAM_LINERS_CONTENT.faqs} />
+      <ServiceFaqSection faqs={FAQS} />
 
       <SiteSection tone="muted">
         <RelatedPageLinks links={DAM_LINERS_CONTENT.relatedLinks} />
