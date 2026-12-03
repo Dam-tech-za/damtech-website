@@ -11,6 +11,7 @@ import {
   gridIsStale,
   parseCalcInput,
   priceFromGrid,
+  unconfirmedAnchors,
   type CalcRules,
   type CostAnchor,
   type GridRow,
@@ -49,6 +50,7 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
   const result = row && input && !missingRules.length ? priceFromGrid(row, input, rules) : null;
   const flags = row ? flagList(row.flags) : [];
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+  const unconfirmed = unconfirmedAnchors(anchors, row?.anchors_version);
   const sel = input ?? { diameter_m: 6, rows: 3, installed: true, roof: false, one_way_km: 0 };
 
   return (
@@ -59,6 +61,12 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
         secondaryAction={{ href: "/admin/pricing/", label: "Pricing", variant: "secondary" }}
       />
       {stale ? <AdminInfoBanner tone="warning">Prices out of date: ask the operations session to recompute</AdminInfoBanner> : null}
+      {unconfirmed.length ? (
+        <AdminInfoBanner tone="warning">
+          <span className="reservoir-calc__badge">Placeholder prices</span>{" "}
+          {`Not yet confirmed by a supplier quote: ${unconfirmed.join(", ")}. Prices that use them may change.`}
+        </AdminInfoBanner>
+      ) : null}
       {missingRules.length ? <AdminInfoBanner tone="warning">{`Pricing rules missing: ${missingRules.join(", ")}.`}</AdminInfoBanner> : null}
 
       <AdminPanel title="Price a reservoir">

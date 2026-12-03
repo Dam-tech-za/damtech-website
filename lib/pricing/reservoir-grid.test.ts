@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIAMETERS, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
+import { DIAMETERS, unconfirmedAnchors, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
 
 // Made-up rates for the tests; the real ones live in pricing_rules.
 const rules = { crew_travel_per_return_km: 10, far_site_km: 300, site_day_rate: 1000 };
@@ -56,4 +56,10 @@ test("stale banner, validity, flags and query parsing", () => {
   assert.equal(parseCalcInput({}), null);
   assert.deepEqual(parseCalcInput({ d: "6.5", rows: "4", type: "installed", roof: "yes", km: "120,5" }), { diameter_m: 6.5, rows: 4, installed: true, roof: true, one_way_km: 120.5 });
   assert.deepEqual(parseCalcInput({ d: "99", rows: "9", type: "kit", km: "-4" }), { diameter_m: 1.5, rows: 3, installed: false, roof: false, one_way_km: 0 });
+});
+
+test("placeholder and estimate costs raise the warning", () => {
+  assert.deepEqual(unconfirmedAnchors([{ label: "Bolts", status: "placeholder" }, { label: "Sheet", status: "quoted" }, { label: "Liner", status: "estimate" }]), ["Bolts (placeholder)", "Liner (estimate)"]);
+  assert.deepEqual(unconfirmedAnchors([{ label: "Sheet", status: "invoiced" }], "v3 bolts PLACEHOLDER"), ["Some supplier costs (see the cost version)"]);
+  assert.deepEqual(unconfirmedAnchors([{ label: "Sheet", status: "quoted" }], "v3"), []);
 });

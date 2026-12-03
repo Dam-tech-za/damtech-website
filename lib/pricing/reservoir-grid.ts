@@ -159,3 +159,10 @@ export function flagList(flags: unknown): string[] {
   if (typeof flags === "object") return Object.entries(flags as Record<string, unknown>).filter(([, v]) => v !== false && v !== null).map(([k, v]) => (v === true ? k : `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`));
   return [String(flags)];
 }
+
+/** Supplier costs that are not yet a real quote or invoice (placeholder or estimate), for the warning badge. */
+export function unconfirmedAnchors(anchors: Pick<CostAnchor, "label" | "status">[], anchorsVersion?: string | null): string[] {
+  const fromTable = anchors.filter((a) => a.status === "placeholder" || a.status === "estimate").map((a) => `${a.label} (${a.status})`);
+  if (fromTable.length) return fromTable;
+  return anchorsVersion && /placeholder/i.test(anchorsVersion) ? ["Some supplier costs (see the cost version)"] : [];
+}
