@@ -16,7 +16,16 @@ test("the FAQs quote the table", () => {
   assert.match(faq10.answer, /119 m²/);
 });
 
-test("no prices are published until approved", () => {
-  assert.equal(PUBLISHED_LINER_PRICES, null);
+test("published prices are the owner-approved PVC figures only", () => {
+  assert.ok(PUBLISHED_LINER_PRICES);
+  assert.deepEqual(Object.keys(PUBLISHED_LINER_PRICES.perM2).sort(), ["pvc_550", "pvc_850"]);
+  assert.deepEqual(PUBLISHED_LINER_PRICES.perM2.pvc_550, { supply: [125, 140], installed: [130, 160] });
   assert.equal(formatRange([1200, 1500]), "R 1 200 – R 1 500");
+  // Worked examples sit inside the per-m² ranges on the dam surface.
+  for (const r of GUIDE_ROWS) {
+    const ex = PUBLISHED_LINER_PRICES.examples?.[r.id]?.pvc_550;
+    assert.ok(ex?.supply && ex.installed);
+    assert.ok(ex.supply / r.surfaceM2 >= 125 && ex.supply / r.surfaceM2 <= 141, `${r.id} supply`);
+    assert.ok(ex.installed / r.surfaceM2 >= 130 && ex.installed / r.surfaceM2 <= 160, `${r.id} installed`);
+  }
 });

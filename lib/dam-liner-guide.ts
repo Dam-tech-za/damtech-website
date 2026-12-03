@@ -64,8 +64,33 @@ export type PublishedLinerPrices = {
   notes?: readonly string[];
 };
 
-/** Null until the owner approves publishing ranges. */
-export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = null;
+/**
+ * Owner-approved customer-facing prices (operations session, 3 Dec 2026, "1. Yes").
+ * PVC only. HDPE: owner said wait, so it stays "price on request".
+ */
+export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
+  approvedBy: "André de Lange (owner)",
+  approvedOn: "2026-12-03",
+  perM2: {
+    pvc_550: { supply: [125, 140], installed: [130, 160] },
+    pvc_850: { supply: [175, 200] },
+  },
+  examples: {
+    "10x10x2": { pvc_550: { supply: 16_500, installed: 19_000 } },
+    "20x20x3": { pvc_550: { supply: 64_000, installed: 66_000 } },
+  },
+  notes: [
+    "Excludes earthworks, anchor trench and transport; transport is quoted by distance.",
+    "Lead time is usually 4 to 7 business days, and our crew installs about 1 000 m² of lining a day.",
+  ],
+};
+
+/** One sentence on the published PVC rates, or null when none are published. */
+export function pvcRateSentence(): string | null {
+  const p = PUBLISHED_LINER_PRICES?.perM2.pvc_550;
+  if (!p?.supply || !p.installed) return null;
+  return `PVC 550 gsm dam lining costs ${formatRange(p.supply)} per m² of dam surface supplied, or ${formatRange(p.installed)} per m² installed, incl. VAT. Smaller dams sit at the top of the range and large dams at the bottom.`;
+}
 
 export const LINER_LABELS: Record<LinerKey, string> = {
   pvc_550: "PVC 550 gsm",

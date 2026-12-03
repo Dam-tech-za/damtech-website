@@ -105,7 +105,9 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
           </div>
           <p className="text-sm text-subtle">
             {`Top size measured at the top of the bank, ${GUIDE_SIDE_SLOPE}:1 side slopes, walls lined to the top with a 0.3 m fold-over. Liner to order allows for 3 m rolls overlapping and offcuts. ${
-              prices?.notes?.length ? prices.notes.join(" ") : "Excludes earthworks and an anchor trench, which are quoted per site."
+              perM2.length && prices?.notes?.length
+                ? prices.notes.join(" ")
+                : "Prices for these liners are on request. Earthworks and an anchor trench are quoted per site."
             } `}
             <Link href="/calculators/#dam-lining-area">Work out your own dam</Link>
             {" or "}
