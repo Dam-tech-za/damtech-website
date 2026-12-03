@@ -153,7 +153,7 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
             {anchors.map((a) => <ReservoirAnchorRow key={a.key} anchor={a} canEdit={canEdit} today={today} />)}
           </div>
         ) : (
-          <AdminEmptyState title="No supplier costs yet" description="They appear here once the operations session has loaded them." />
+          <AdminEmptyState title="No supplier costs to show" description="Either none are loaded yet, or your session cannot read cost data. Sign out and sign in again with your two-factor code; if it stays empty, ask the operations session to check." />
         )}
       </AdminPanel>
     </div>

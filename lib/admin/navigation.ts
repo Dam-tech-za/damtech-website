@@ -23,7 +23,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     id: "estimating",
     label: "Estimating",
-    itemIds: ["pricing", "project-templates", "suppliers"],
+    itemIds: ["pricing", "price-bands", "reservoir-calculator", "project-templates", "suppliers"],
   },
   {
     id: "administration",
@@ -91,6 +91,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   services: "Services & installation",
   equipment: "Equipment & site costs",
   "tank-models": "Tank models",
+  bands: "Price bands",
+  "reservoir-calculator": "Reservoir calculator",
   "project-templates": "Project templates",
   suppliers: "Suppliers",
   review: "Price review",
@@ -176,8 +178,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     id: "enquiries",
     label: "Enquiries",
-    itemIds: ["rfqs", "quotes", "approvals"],
-    tabLabels: { rfqs: "Enquiries", quotes: "Quotations", approvals: "Approvals" },
+    itemIds: ["rfqs", "quotes", "approvals", "reservoir-calculator"],
+    tabLabels: { rfqs: "Enquiries", quotes: "Quotations", approvals: "Approvals", "reservoir-calculator": "Reservoir calculator" },
   },
   { id: "shop", label: "Online purchases", itemIds: ["online-purchases"] },
   { id: "courier-quotes", label: "Liner courier", itemIds: ["liner-courier"] },
@@ -197,8 +199,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     id: "settings",
     label: "Settings",
-    itemIds: ["settings", "automation", "team", "pricing", "project-templates", "audit"],
-    tabLabels: { settings: "Settings", automation: "Automation", team: "Team", pricing: "Pricing", "project-templates": "Project templates", audit: "Activity log" },
+    itemIds: ["settings", "automation", "team", "pricing", "price-bands", "project-templates", "audit"],
+    tabLabels: { settings: "Settings", automation: "Automation", team: "Team", pricing: "Pricing", "price-bands": "Price bands", "project-templates": "Project templates", audit: "Activity log" },
   },
   { id: "install-app", label: "Install Damtech App", itemIds: ["install-app"] },
 ];

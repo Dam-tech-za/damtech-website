@@ -57,7 +57,7 @@ export default async function PricingBandsPage() {
           </AdminPanel>
         ))
       ) : (
-        <AdminEmptyState title="No price bands yet" description="Bands appear here once the operations session has loaded them." />
+        <AdminEmptyState title="No price bands to show" description="Either none are loaded yet, or your session cannot read cost data. Sign out and sign in again with your two-factor code; if it stays empty, ask the operations session to check the bands." />
       )}
 
       <AdminPanel title="Pricing rules">

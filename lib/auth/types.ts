@@ -36,6 +36,8 @@ export type AdminNavItemId =
   | "approvals"
   | "customers"
   | "pricing"
+  | "price-bands"
+  | "reservoir-calculator"
   | "project-templates"
   | "suppliers"
   | "settings"
