@@ -1,27 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUIDE_ROWS, PUBLISHED_LINER_PRICES, formatRange, guideFaqs, guideRow } from "./dam-liner-guide.ts";
-import { calculateDamLiningArea } from "./calculators-logic.ts";
+import { GUIDE_ROWS, PUBLISHED_LINER_PRICES, formatRange, guideFaqs } from "./dam-liner-guide.ts";
 
-test("guide rows match the public calculator for the same inputs", () => {
-  const row = guideRow({ id: "x", topLength: 20, topWidth: 20, depth: 3 });
-  const calc = calculateDamLiningArea({ topLength: "20", topWidth: "20", bottomLength: "8", bottomWidth: "8", depth: "3", sideSlope: "2", freeboard: "0.5", overlap: "0.3", anchorTrench: "1", wastage: "10" });
-  assert.ok("values" in calc);
-  const material = Number(String(calc.values["Estimated material area (incl. overlap & wastage)"]).replace(",", ".").replace(/[^\d.]/g, ""));
-  assert.ok(Math.abs(material - row.materialM2) <= 5, `${material} vs ${row.materialM2}`);
-  assert.equal(row.bottom, "8 × 8 m");
+test("guide rows use the quoting method (119/157 and 456/601 m²)", () => {
+  assert.deepEqual(GUIDE_ROWS.map((r) => [r.id, r.floor, r.surfaceM2, r.orderM2]), [
+    ["10x10x2", "2 × 2 m", 119, 157],
+    ["20x20x3", "8 × 8 m", 456, 601],
+  ]);
 });
 
-test("every guide row is sensible and the FAQs quote the table", () => {
-  for (const r of GUIDE_ROWS) {
-    assert.ok(r.materialM2 > r.linerAreaM2 && r.linerAreaM2 > 0 && r.volumeKl > 0, r.id);
-  }
-  const faq = guideFaqs()[0];
-  const r20 = GUIDE_ROWS.find((r) => r.id === "20x20x3")!;
-  assert.match(faq.answer, new RegExp(`${r20.linerAreaM2} m²`));
+test("the FAQs quote the table", () => {
+  const [faq20, faq10] = guideFaqs();
+  assert.match(faq20.answer, /456 m²/);
+  assert.match(faq20.answer, /601 m²/);
+  assert.match(faq10.answer, /119 m²/);
 });
 
-test("no prices are published until approved", () => {
-  assert.equal(PUBLISHED_LINER_PRICES, null);
+test("published prices are the owner-approved PVC figures only", () => {
+  assert.ok(PUBLISHED_LINER_PRICES);
+  assert.deepEqual(Object.keys(PUBLISHED_LINER_PRICES.perM2).sort(), ["pvc_550", "pvc_850"]);
+  assert.deepEqual(PUBLISHED_LINER_PRICES.perM2.pvc_550, { supply: [125, 140], installed: [130, 160] });
   assert.equal(formatRange([1200, 1500]), "R 1 200 – R 1 500");
+  // Worked examples sit inside the per-m² ranges on the dam surface.
+  for (const r of GUIDE_ROWS) {
+    const ex = PUBLISHED_LINER_PRICES.examples?.[r.id]?.pvc_550;
+    assert.ok(ex?.supply && ex.installed);
+    assert.ok(ex.supply / r.surfaceM2 >= 125 && ex.supply / r.surfaceM2 <= 141, `${r.id} supply`);
+    assert.ok(ex.installed / r.surfaceM2 >= 130 && ex.installed / r.surfaceM2 <= 160, `${r.id} installed`);
+  }
 });

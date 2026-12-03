@@ -30,34 +30,28 @@ function fieldErrors(out: CalculatorOutput): string[] {
 }
 
 describe("dam lining area", () => {
-  const base = {
-    topLength: 42, topWidth: 32, bottomLength: 30, bottomWidth: 20, depth: 3,
-    sideSlope: 2, freeboard: 0, overlap: 0, anchorTrench: 0, wastage: 0,
-  };
-
-  it("matches trapezoidal-face geometry for a consistent 1:2 basin", () => {
-    const r = ok(calculateCalculator("dam-lining-area", base)).values;
-    assert.equal(num(r["Base area"]), 600);
-    assert.equal(num(r["Side slope area"]), 831.8); // 2·(36+26)·√45
-    assert.equal(num(r["Total liner area"]), 1431.8);
+  // Damtech's quoting method (operations PVC calculator, pvc_2026-11-13_r7).
+  it("matches the quoting calculator for typical farm dams", () => {
+    const small = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2, sideSlope: 2 })).values;
+    assert.equal(Math.round(num(small["Dam surface (floor + walls)"])), 119);
+    assert.equal(Math.round(num(small["Liner to order (3 m rolls)"])), 157);
+    const big = ok(calculateCalculator("dam-lining-area", { topLength: 20, topWidth: 20, depth: 3, sideSlope: 2 })).values;
+    assert.ok(Math.abs(num(big["Dam surface (floor + walls)"]) - 456.5) < 0.1); // 456.46
+    assert.equal(Math.round(num(big["Liner to order (3 m rolls)"])), 601);
   });
 
-  it("adds overlap, anchor trench and wastage on the top perimeter", () => {
-    const r = ok(calculateCalculator("dam-lining-area", { ...base, overlap: 0.5, anchorTrench: 1, wastage: 10 })).values;
-    assert.equal(num(r["Estimated material area (incl. overlap & wastage)"]), 1819.2);
+  it("handles straight walls (slope 0) and defaults the slope to 2:1", () => {
+    const r = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2, sideSlope: 0 })).values;
+    assert.equal(num(r["Dam surface (floor + walls)"]), 192); // 100 + 40 x 2.3
+    const d = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2 })).values;
+    assert.equal(Math.round(num(d["Dam surface (floor + walls)"])), 119);
   });
 
-  it("handles vertical walls (slope 0)", () => {
-    const r = ok(calculateCalculator("dam-lining-area", { ...base, topLength: 10, topWidth: 10, bottomLength: 10, bottomWidth: 10, depth: 2, sideSlope: 0 })).values;
-    assert.equal(num(r["Total liner area"]), 180);
-  });
-
-  it("rejects negatives, zero depth, wastage above 40 % and bottom wider than top", () => {
-    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { ...base, depth: 0 })), ["depth"]);
-    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { ...base, overlap: -1 })), ["overlap"]);
-    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { ...base, wastage: 41 })), ["wastage"]);
-    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { ...base, bottomWidth: 40 })), ["bottomWidth"]);
-    assert.ok(fieldErrors(calculateCalculator("dam-lining-area", { ...base, topLength: "abc" })).includes("topLength"));
+  it("rejects bad input and a floor smaller than 1 m", () => {
+    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 0, sideSlope: 2 })), ["depth"]);
+    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2, sideSlope: -1 })), ["sideSlope"]);
+    assert.deepEqual(fieldErrors(calculateCalculator("dam-lining-area", { topLength: 8, topWidth: 8, depth: 2, sideSlope: 2 })), ["depth"]);
+    assert.ok(fieldErrors(calculateCalculator("dam-lining-area", { topLength: "abc", topWidth: 10, depth: 2 })).includes("topLength"));
   });
 });
 

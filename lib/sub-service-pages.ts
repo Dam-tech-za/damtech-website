@@ -1,5 +1,6 @@
 import type { ServiceFaqItem, ServiceSection } from "@/lib/service-pages-content";
 import { IMAGE_PATHS } from "@/lib/images";
+import { pvcRateSentence } from "./dam-liner-guide";
 
 export type SubServiceSpec = {
   label: string;
@@ -35,14 +36,14 @@ export type SubServicePageConfig = {
   ctaTitle: string;
   ctaDescription: string;
   /** Show the dam liner size guide (and, once approved, price ranges) for these liners. */
-  linerSizeGuide?: readonly string[];
+  linerSizeGuide?: readonly import("./dam-liner-guide").LinerKey[];
   /** Additional crawlable images shown below the overview image. */
   supportImages?: readonly { path: string; alt: string; caption?: string }[];
 };
 
 export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "hdpe-dam-lining",
-  linerSizeGuide: ["hdpe_1_0", "hdpe_1_5", "hdpe_2_0"],
+  linerSizeGuide: ["hdpe_1_0", "hdpe_1_5", "hdpe_2_0"] as const,
   title: "HDPE Dam Lining & Geomembrane Liners South Africa | Damtech",
   description:
     "HDPE dam lining supplied and installed: UV-resistant 1 mm–2 mm geomembrane liners for farm dams, reservoirs and mining ponds. Welded seams. Free quote.",
@@ -150,7 +151,7 @@ export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
 
 export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "pvc-dam-lining",
-  linerSizeGuide: ["pvc_550", "pvc_850"],
+  linerSizeGuide: ["pvc_550", "pvc_850"] as const,
   title: "PVC Dam Lining & Pond Liners South Africa | Damtech",
   description:
     "Flexible PVC dam liners for ponds, steel tanks and small reservoirs. Supply and installation across South Africa, with practical advice on liner choice.",
@@ -599,7 +600,7 @@ export const RESERVOIR_LINING_PAGE: SubServicePageConfig = {
 
 export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
   slug: "dam-lining-cost-south-africa",
-  linerSizeGuide: ["pvc_550", "hdpe_1_5"],
+  linerSizeGuide: ["pvc_550", "hdpe_1_5"] as const,
   title: "Dam Lining Cost South Africa | What Affects Price",
   description:
     "What drives dam lining cost in South Africa: liner type and thickness, dam size, site preparation, access and installation. Request a tailored quote.",
@@ -616,7 +617,7 @@ export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
   parent: { href: "/dam-liners", label: "Dam Linings" },
   heroEyebrow: "Transparent quoting · No hidden shortcuts",
   heroDescription:
-    "Dam lining cost depends on liner type, dam size, site access and preparation — not a single price per square metre. Here is what drives your quote.",
+    "PVC dam lining from R125 per m² of dam surface supplied, incl. VAT. The final price depends on liner type, dam size, site access and preparation. Here is what drives your quote.",
   intro:
     "Clients often ask for a ballpark dam lining price before sharing dam dimensions or photos. An accurate quote requires an understanding of surface area, liner grade, subgrade condition, access for equipment and whether outlets and anchor trenches need rework. Damtech provides tailored quotes after assessment; this page explains the factors so you know what to prepare.",
   benefits: [
@@ -625,7 +626,7 @@ export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
     "Preparation scope included in writing",
     "Thickness options explained (1–2 mm HDPE)",
     "Travel and mobilisation quoted upfront",
-    "No generic price-per-m² figures that can mislead budgets",
+    "Published PVC rates per m², confirmed for your dam in writing",
   ],
   specs: [
     { label: "Primary drivers", value: "Area, liner type, thickness, access" },
@@ -680,9 +681,9 @@ export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
   ],
   faqs: [
     {
-      question: "Can you give a price per square metre over the phone?",
+      question: "What does dam lining cost per square metre?",
       answer:
-        "We avoid published m² rates because they mislead without thickness, access and preparation context. Share dimensions and photos for a tailored quote.",
+        `${pvcRateSentence() ?? ""} HDPE is priced per job for now. Earthworks, an anchor trench and transport are quoted separately. Share dimensions and photos for a written quote.`.trim(),
     },
     {
       question: "Is HDPE always more expensive than PVC?",

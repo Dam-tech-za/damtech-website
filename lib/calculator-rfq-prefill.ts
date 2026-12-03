@@ -134,7 +134,7 @@ function buildProjectSize(
     case "dam-lining-area": {
       const estimated = resultValue(
         result,
-        "Estimated material area (incl. overlap & wastage)",
+        "Dam surface (floor + walls)",
       );
       if (estimated) return estimated;
       const topL = clean(formValues.topLength);
