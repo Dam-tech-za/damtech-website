@@ -6000,3 +6000,104 @@ a.acct-card--link:focus-visible { outline: 2px solid var(--admin-focus-ring, #2b
     font-weight: 600;
   }
 }
+
+/* Reservoir calculator (/admin/pricing/reservoir-calculator/) */
+.reservoir-calc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--admin-space-3);
+  align-items: end;
+}
+
+.reservoir-calc__choice {
+  display: flex;
+  gap: var(--admin-space-3);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.reservoir-calc__choice legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: var(--admin-space-1);
+}
+
+.reservoir-calc__lines td:nth-child(n + 2),
+.reservoir-calc__lines th:nth-child(n + 2),
+.reservoir-calc__lines tfoot td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reservoir-calc__lines tfoot th {
+  text-align: right;
+}
+
+.reservoir-calc__notes {
+  margin: var(--admin-space-2) 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+.reservoir-calc__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--admin-space-2);
+  margin: var(--admin-space-3) 0 0;
+}
+
+.reservoir-calc__facts dt {
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
+.reservoir-calc__facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.reservoir-anchors {
+  display: grid;
+  gap: var(--admin-space-3);
+}
+
+.reservoir-anchor {
+  border-bottom: 1px solid var(--admin-border);
+  padding-bottom: var(--admin-space-3);
+}
+
+.reservoir-anchor__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--admin-space-2);
+  align-items: baseline;
+  margin-bottom: var(--admin-space-2);
+  font-size: 0.875rem;
+}
+
+.reservoir-anchor__head span {
+  color: var(--admin-text-muted);
+}
+
+.reservoir-anchor__head .reservoir-anchor__expired {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.reservoir-anchor__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--admin-space-2);
+  align-items: end;
+}
+
+.reservoir-anchor__note-field {
+  grid-column: span 2;
+}
+
+.reservoir-anchor__note {
+  font-size: 0.8125rem;
+  color: var(--admin-text-muted);
+}
