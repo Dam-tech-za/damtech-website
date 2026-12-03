@@ -95,6 +95,12 @@ export default async function AdminPricingHubPage() {
           metrics={[{ label: "Catalogue", value: "View models" }]}
         />
         <PricingSummaryCard
+          title="Price Bands"
+          description="List and floor prices per size band, and the pricing rules quotes are checked against."
+          href="/admin/pricing/bands/"
+          metrics={[{ label: "Bands and rules", value: "View and edit" }]}
+        />
+        <PricingSummaryCard
           title="Estimating Rules"
           description="VAT, markup, allowances and global estimating defaults."
           href="/admin/settings/estimating/"

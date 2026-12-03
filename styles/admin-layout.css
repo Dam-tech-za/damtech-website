@@ -5914,3 +5914,89 @@ a.acct-card--link:focus-visible { outline: 2px solid var(--admin-focus-ring, #2b
   padding: 6px 12px;
   cursor: pointer;
 }
+
+/* Price bands and pricing rules (/admin/pricing/bands/) */
+.pricing-bands + .pricing-bands {
+  margin-top: var(--admin-space-4);
+}
+
+.pricing-bands__scope {
+  font-size: 0.9375rem;
+  margin: 0 0 var(--admin-space-2);
+}
+
+.pricing-band,
+.pricing-rule {
+  display: grid;
+  gap: var(--admin-space-2);
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.pricing-band {
+  grid-template-columns: minmax(7rem, 1.2fr) repeat(3, minmax(5.5rem, 1fr)) 5.5rem minmax(6rem, 1.2fr) 4rem 5.5rem;
+}
+
+.pricing-rule {
+  grid-template-columns: minmax(10rem, 1.4fr) minmax(6rem, 0.8fr) minmax(6rem, 1fr) minmax(10rem, 2fr) 5.5rem;
+}
+
+.pricing-band--head,
+.pricing-rule--head {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--admin-text-muted);
+}
+
+.pricing-band--inactive {
+  opacity: 0.6;
+}
+
+.pricing-band .admin-input,
+.pricing-rule .admin-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.pricing-band__check {
+  display: flex;
+  justify-content: center;
+}
+
+.pricing-band .admin-action-message,
+.pricing-rule .admin-action-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.pricing-band .admin-action-message--idle,
+.pricing-rule .admin-action-message--idle {
+  display: none;
+}
+
+.pricing-rule__note,
+.pricing-rule__unit {
+  font-size: 0.8125rem;
+  color: var(--admin-text-muted);
+}
+
+@media (max-width: 900px) {
+  .pricing-band,
+  .pricing-rule {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pricing-band--head,
+  .pricing-rule--head {
+    display: none;
+  }
+
+  .pricing-band__size,
+  .pricing-rule__key {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+}
