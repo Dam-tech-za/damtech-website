@@ -95,6 +95,18 @@ export default async function AdminPricingHubPage() {
           metrics={[{ label: "Catalogue", value: "View models" }]}
         />
         <PricingSummaryCard
+          title="Price Bands"
+          description="List and floor prices per size band, and the pricing rules quotes are checked against."
+          href="/admin/pricing/bands/"
+          metrics={[{ label: "Bands and rules", value: "View and edit" }]}
+        />
+        <PricingSummaryCard
+          title="Reservoir Calculator"
+          description="Reservoir prices from the price grid, and the supplier costs behind it."
+          href="/admin/pricing/reservoir-calculator/"
+          metrics={[{ label: "Kit or installed", value: "Price a size" }]}
+        />
+        <PricingSummaryCard
           title="Estimating Rules"
           description="VAT, markup, allowances and global estimating defaults."
           href="/admin/settings/estimating/"

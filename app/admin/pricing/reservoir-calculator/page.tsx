@@ -1,0 +1,161 @@
+import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { canPerform } from "@/lib/auth/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { AdminEmptyState, AdminErrorState, AdminInfoBanner, AdminPageHeader, AdminPanel } from "@/components/admin/ui";
+import { ReservoirAnchorRow } from "@/components/admin/pricing/ReservoirAnchorRow";
+import {
+  DIAMETERS,
+  HEIGHTS,
+  flagList,
+  gridIsStale,
+  parseCalcInput,
+  priceFromGrid,
+  unconfirmedAnchors,
+  type CalcRules,
+  type CostAnchor,
+  type GridRow,
+} from "@/lib/pricing/reservoir-grid";
+
+export const metadata: Metadata = { title: "Reservoir calculator" };
+
+const money = (n: number) => `R ${Number(n).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const qty = (n: number) => Number(n).toLocaleString("en-ZA", { maximumFractionDigits: 3 });
+const when = (t: string) => new Date(t).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium", timeStyle: "short" });
+
+export default async function ReservoirCalculatorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const admin = await requireAdmin({ permission: "viewCostPrices" });
+  const canEdit = canPerform(admin.profile.role, "managePricing");
+  const input = parseCalcInput(await searchParams);
+  const db = await createClient();
+
+  const [anchorsRes, rulesRes, gridTimesRes, rowRes] = await Promise.all([
+    db.from("reservoir_cost_anchors").select("*").order("key"),
+    db.from("pricing_rules").select("key, value").in("key", ["crew_travel_per_return_km", "far_site_km", "site_day_rate"]),
+    db.from("reservoir_price_grid").select("computed_at").order("computed_at", { ascending: true }).limit(1),
+    input
+      ? db.from("reservoir_price_grid").select("*").eq("diameter_m", input.diameter_m).eq("rows", input.rows).eq("installed", input.installed).eq("roof", input.roof).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  if (anchorsRes.error || rulesRes.error || gridTimesRes.error || rowRes.error) {
+    return <AdminErrorState title="Could not load the reservoir calculator" message="Try again. If it keeps failing, check that your role may view internal costs." />;
+  }
+  const anchors = (anchorsRes.data ?? []) as CostAnchor[];
+  const ruleMap = Object.fromEntries((rulesRes.data ?? []).map((r) => [r.key, Number(r.value)]));
+  const missingRules = ["crew_travel_per_return_km", "far_site_km", "site_day_rate"].filter((k) => !Number.isFinite(ruleMap[k]));
+  const rules = ruleMap as CalcRules;
+  const oldestGrid = (gridTimesRes.data ?? []).map((r) => r.computed_at as string);
+  const stale = gridIsStale(anchors.map((a) => a.updated_at), oldestGrid);
+  const row = rowRes.data as GridRow | null;
+  const result = row && input && !missingRules.length ? priceFromGrid(row, input, rules) : null;
+  const flags = row ? flagList(row.flags) : [];
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+  const unconfirmed = unconfirmedAnchors(anchors, row?.anchors_version);
+  const sel = input ?? { diameter_m: 6, rows: 3, installed: true, roof: false, one_way_km: 0 };
+
+  return (
+    <div className="admin-stack--page">
+      <AdminPageHeader
+        title="Reservoir calculator"
+        description="Corrugated reservoir prices from the price grid the operations session computes from supplier costs. Installed prices add transport from the yard."
+        secondaryAction={{ href: "/admin/pricing/", label: "Pricing", variant: "secondary" }}
+      />
+      {stale ? <AdminInfoBanner tone="warning">Prices out of date: ask the operations session to recompute</AdminInfoBanner> : null}
+      {unconfirmed.length ? (
+        <AdminInfoBanner tone="warning">
+          <span className="reservoir-calc__badge">Placeholder prices</span>{" "}
+          {`Not yet confirmed by a supplier quote: ${unconfirmed.join(", ")}. Prices that use them may change.`}
+        </AdminInfoBanner>
+      ) : null}
+      {missingRules.length ? <AdminInfoBanner tone="warning">{`Pricing rules missing: ${missingRules.join(", ")}.`}</AdminInfoBanner> : null}
+
+      <AdminPanel title="Price a reservoir">
+        <form method="get" className="reservoir-calc">
+          <label className="admin-field">
+            <span>Diameter</span>
+            <select name="d" className="admin-input" defaultValue={String(sel.diameter_m)}>
+              {DIAMETERS.map((d) => <option key={d} value={String(d)}>{d.toFixed(1)} m</option>)}
+            </select>
+          </label>
+          <label className="admin-field">
+            <span>Height</span>
+            <select name="rows" className="admin-input" defaultValue={String(sel.rows)}>
+              {HEIGHTS.map((h) => <option key={h.rows} value={String(h.rows)}>{h.height_m} m ({h.rows} rows)</option>)}
+            </select>
+          </label>
+          <fieldset className="reservoir-calc__choice">
+            <legend>Supply</legend>
+            <label><input type="radio" name="type" value="kit" defaultChecked={!sel.installed} /> Kit</label>
+            <label><input type="radio" name="type" value="installed" defaultChecked={sel.installed} /> Installed</label>
+          </fieldset>
+          <fieldset className="reservoir-calc__choice">
+            <legend>Roof</legend>
+            <label><input type="radio" name="roof" value="no" defaultChecked={!sel.roof} /> No</label>
+            <label><input type="radio" name="roof" value="yes" defaultChecked={sel.roof} /> Yes</label>
+          </fieldset>
+          <label className="admin-field">
+            <span>One-way km (installed only)</span>
+            <input name="km" className="admin-input" inputMode="decimal" defaultValue={sel.one_way_km ? String(sel.one_way_km) : ""} />
+          </label>
+          <button type="submit" className="admin-btn admin-btn--primary">Show price</button>
+        </form>
+      </AdminPanel>
+
+      {input && !row ? (
+        <AdminEmptyState title="No price for this size yet" description="The price grid has no row for this diameter, height, supply and roof. Ask the operations session to compute it." />
+      ) : null}
+
+      {row && result ? (
+        <AdminPanel title={`${Number(row.diameter_m).toFixed(1)} m × ${Number(row.height_m)} m · ${row.installed ? "Installed" : "Kit"} · ${row.roof ? "with roof" : "no roof"}`}>
+          <p className="admin-help-text">
+            {row.capacity_kl !== null ? `${qty(row.capacity_kl)} kL` : ""}
+            {row.installed && row.site_days !== null ? ` · ${qty(row.site_days)} site days` : ""}
+            {row.installed && row.crew !== null ? ` · crew of ${row.crew}` : ""}
+          </p>
+          <div className="admin-table-shell">
+            <table className="admin-table reservoir-calc__lines">
+              <thead>
+                <tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr>
+              </thead>
+              <tbody>
+                {result.lines.map((l, i) => (
+                  <tr key={`${i}-${l.description}`}>
+                    <td>{l.description}</td>
+                    <td>{qty(l.quantity)}</td>
+                    <td>{money(l.unit_price)}</td>
+                    <td>{money(l.line_amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr><th scope="row" colSpan={3}>Total excl. VAT</th><td>{money(result.total_excl_vat)}</td></tr>
+                <tr><th scope="row" colSpan={3}>VAT 15%</th><td>{money(result.vat)}</td></tr>
+                <tr><th scope="row" colSpan={3}>Total incl. VAT</th><td><strong>{money(result.total_incl_vat)}</strong></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          {result.notes.length ? <ul className="reservoir-calc__notes">{result.notes.map((n) => <li key={n}>{n}</li>)}</ul> : null}
+          {result.grid_total_mismatch ? (
+            <AdminInfoBanner tone="warning">The stored lines do not add up to the grid total for this row. Ask the operations session to check it.</AdminInfoBanner>
+          ) : null}
+          <dl className="reservoir-calc__facts">
+            <div><dt>GP (grid row)</dt><dd>{row.gp_pct !== null ? `${qty(row.gp_pct)}%` : "—"}</dd></div>
+            <div><dt>Flags</dt><dd>{flags.length ? flags.join(", ") : "None"}</dd></div>
+            <div><dt>Cost version</dt><dd>{row.anchors_version}</dd></div>
+            <div><dt>Computed</dt><dd>{when(row.computed_at)}</dd></div>
+          </dl>
+        </AdminPanel>
+      ) : null}
+
+      <AdminPanel title="Supplier costs" description="The costs the price grid is computed from. After a change, the operations session recomputes the grid.">
+        {anchors.length ? (
+          <div className="reservoir-anchors">
+            {anchors.map((a) => <ReservoirAnchorRow key={a.key} anchor={a} canEdit={canEdit} today={today} />)}
+          </div>
+        ) : (
+          <AdminEmptyState title="No supplier costs yet" description="They appear here once the operations session has loaded them." />
+        )}
+      </AdminPanel>
+    </div>
+  );
+}
