@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/client-uuid";
 import { checkRequiredFields } from "@/lib/form-required";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -136,7 +137,7 @@ export function SimpleQuoteForm({
   const [error, setError] = useState<string | null>(null);
   const [service, setService] = useState(catalogueLine?.rfqService ?? defaultService);
   const [formStartedAt] = useState(() => Date.now());
-  const [submissionId] = useState(() => crypto.randomUUID());
+  const [submissionId] = useState(() => clientUuid());
   const isInvoiceRequest = Boolean(catalogueLine);
 
   const serviceHints = useMemo(() => {

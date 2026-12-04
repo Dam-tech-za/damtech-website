@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/client-uuid";
 import { checkRequiredFields } from "@/lib/form-required";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
@@ -65,7 +66,7 @@ export function FormSection({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [submissionId] = useState(() => crypto.randomUUID());
+  const [submissionId] = useState(() => clientUuid());
   const [formStartedAt] = useState(() => Date.now());
   const [prefill] = useState<QuotePrefill | null>(() =>
     loadPrefill(applyCalculatorPrefill),

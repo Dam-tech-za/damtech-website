@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/client-uuid";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { trackLeadSubmitted } from "@/lib/analytics/events";
@@ -68,7 +69,7 @@ type DraftState = {
 function newAsset(partial?: Partial<PublicRfqAssetInput>): PublicRfqAssetInput {
   const assetType = (partial?.assetType || "earth_dam") as RfqAssetType;
   return {
-    localId: partial?.localId || crypto.randomUUID(),
+    localId: partial?.localId || clientUuid(),
     assetName: partial?.assetName || "Dam 1",
     assetType,
     quantity: partial?.quantity || 1,
@@ -100,7 +101,7 @@ function emptyDraft(): DraftState {
   return {
     stage: 0,
     formStartedAt: Date.now(),
-    submissionId: crypto.randomUUID(),
+    submissionId: clientUuid(),
     name: "",
     company: "",
     email: "",
@@ -198,7 +199,7 @@ export function PublicRfqWizard({
       try {
         next = { ...emptyDraft(), ...(JSON.parse(saved) as DraftState) };
         if (!next.submissionId) {
-          next.submissionId = crypto.randomUUID();
+          next.submissionId = clientUuid();
         }
       } catch {
         /* ignore */
