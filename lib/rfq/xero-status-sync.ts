@@ -8,14 +8,17 @@
  *   Xero status;
  * - other quotes on the enquiry: their own status is tracked; a sent one can
  *   move the enquiry to quote_sent, but a declined option never closes it;
- * - a quote with no enquiry is attached to the enquiry whose notes or
- *   description name its number, else to the same customer's open enquiry
- *   from the last 30 days; only then does it get a new enquiry ("xero_import");
+ * - a quote with no enquiry is attached, in this order, to: the enquiry whose
+ *   RFQ number is in the quote's title or reference; the enquiry whose notes
+ *   or description name the quote number; the open enquiry with the same
+ *   customer email; the same customer's open enquiry (by name) from the last
+ *   30 days. Only then does it get a new enquiry ("xero_import");
  * - test contacts are skipped.
  * Never moves an enquiry out of closed, spam, archived or converted.
  */
 import type { XeroBridgeClient, XeroQuoteSummary } from "../operations/xero-bridge.ts";
 import { readAllPages } from "../operations/xero-bridge.ts";
+import { mapXeroContact } from "../operations/xero-contact.ts";
 
 export const SYNCED_XERO_STATUSES = ["SENT", "ACCEPTED", "DECLINED", "INVOICED"] as const;
 
@@ -25,6 +28,8 @@ const BEFORE_QUOTE = new Set(["new", "reviewing", "site_measurement_required", "
 const FINAL = new Set(["closed", "spam", "archived", "converted"]);
 /** A quote for the same customer attaches to an open enquiry created this many days before it. */
 export const SAME_CUSTOMER_DAYS = 30;
+/** Xero detail lookups (quote + contact) per run, for quotes the cheap matches could not place. */
+export const MAX_DETAIL_LOOKUPS = 10;
 
 export type RfqLink = {
   id: string;
@@ -33,6 +38,8 @@ export type RfqLink = {
   xero_quote_number: string | null;
   xero_quote_status: string | null;
   created_at?: string | null;
+  rfq_number?: string | null;
+  email?: string | null;
   company_name?: string | null;
   contact_name?: string | null;
   internal_notes?: string | null;
@@ -40,7 +47,21 @@ export type RfqLink = {
 };
 
 export type QuoteLink = { rfq_id: string; xero_quote_id: string; quote_number: string | null; status: string | null; is_primary: boolean };
-export type LinkUpsert = QuoteLink & { linked_by: "main" | "number_in_notes" | "same_customer" | "status" };
+export type LinkUpsert = QuoteLink & { linked_by: "main" | "rfq_number" | "number_in_notes" | "same_email" | "same_customer" | "status" };
+
+/** Extra facts read from Xero for quotes the cheap matches could not place. */
+export type QuoteDetails = Map<string, { reference?: string | null; email?: string | null }>;
+
+const RFQ_NUMBER = /RFQ-\d{4}-\d{5}/i;
+
+/** First enquiry number written in a quote's title or reference, if any. */
+export function rfqNumberIn(...texts: (string | null | undefined)[]): string | null {
+  for (const t of texts) {
+    const m = RFQ_NUMBER.exec(t ?? "");
+    if (m) return m[0].toUpperCase();
+  }
+  return null;
+}
 
 export type RfqPatch = { xero_quote_id?: string; xero_quote_number?: string; xero_quote_status?: string; status?: string };
 export type PlannedUpdate = { rfq_id: string; quote_number: string; patch: RfqPatch; from_status: string | null; to_status: string; note?: string };
@@ -73,7 +94,13 @@ function daysBetween(from: string, to: string): number {
   return (Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86_400_000;
 }
 
-export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], links: QuoteLink[], importFrom: string): StatusPlan {
+export function planStatusSync(
+  quotes: XeroQuoteSummary[],
+  rfqs: RfqLink[],
+  links: QuoteLink[],
+  importFrom: string,
+  details: QuoteDetails = new Map(),
+): StatusPlan {
   const rfqById = new Map(rfqs.map((r) => [r.id, r]));
   const linkByQuote = new Map(links.map((l) => [l.xero_quote_id, l]));
   const byMainId = new Map(rfqs.filter((r) => r.xero_quote_id).map((r) => [r.xero_quote_id!, r]));
@@ -82,6 +109,7 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], link
   const open = rfqs.filter((r) => !FINAL.has(r.status));
   // A revision can follow an accepted or closed enquiry too; never archived or spam rows.
   const nameable = rfqs.filter((r) => r.status !== "archived" && r.status !== "spam");
+  const byRfqNumber = new Map(nameable.filter((r) => r.rfq_number).map((r) => [r.rfq_number!.toUpperCase(), r]));
   const plan: StatusPlan = { updates: [], links: [], imports: [], skipped: [] };
   const pendingStatus = new Map<string, PlannedUpdate>();
   const seen = new Set<string>();
@@ -151,13 +179,30 @@ export function planStatusSync(quotes: XeroQuoteSummary[], rfqs: RfqLink[], link
       plan.skipped.push({ number: q.number, reason: "test contact" });
       continue;
     }
+    const detail = details.get(q.id);
+    // The enquiry number written on the quote (old quotes carry "RFQ-2026-000xx").
+    const ref = rfqNumberIn(q.title, detail?.reference);
+    const byRef = ref ? byRfqNumber.get(ref) : undefined;
+    if (byRef) {
+      otherQuote(byRef, q, undefined, "rfq_number");
+      continue;
+    }
     // Named in an enquiry's notes or description (operations backfill groups options there).
     const named = nameable.find((r) => mentions(r, number));
     if (named) {
       otherQuote(named, q, undefined, "number_in_notes");
       continue;
     }
-    // Same customer, open enquiry from the last 30 days before the quote.
+    // Same customer email (from the Xero contact), most recent open enquiry.
+    const email = detail?.email?.trim().toLowerCase();
+    const sameEmail = email
+      ? open.filter((r) => r.email?.trim().toLowerCase() === email).sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0]
+      : undefined;
+    if (sameEmail) {
+      otherQuote(sameEmail, q, undefined, "same_email");
+      continue;
+    }
+    // Same customer name, open enquiry from the last 30 days before the quote.
     const customer = normName(q.contact);
     const quoteDate = q.date ?? "";
     const sameCustomer = customer && quoteDate
@@ -202,7 +247,9 @@ export type StatusSyncResult = { quotes_seen: number; updated: number; linked: n
 
 const LINK_REASON: Record<LinkUpsert["linked_by"], string> = {
   main: "main quote",
+  rfq_number: "the quote carries this enquiry's number",
   number_in_notes: "quote number is in the enquiry notes",
+  same_email: "same customer email",
   same_customer: `same customer, open enquiry from the last ${SAME_CUSTOMER_DAYS} days`,
   status: "status",
 };
@@ -220,7 +267,29 @@ export async function runRfqQuoteStatusSync(
     quotes.push(...pages.rows);
   }
   const [rfqs, links] = await Promise.all([store.linkedRfqs(), store.quoteLinks()]);
-  const plan = planStatusSync(quotes, rfqs, links, options.importFrom);
+  // Dry run (on copies: planning updates the rows it is given) to find quotes the
+  // cheap matches could not place, or placed by name only. For those, read the
+  // quote's reference and the contact's email from Xero, a few per run.
+  const firstPass = planStatusSync(quotes, structuredClone(rfqs), links, options.importFrom);
+  const weak = [
+    ...firstPass.imports,
+    ...firstPass.links.filter((l) => l.linked_by === "same_customer").map((l) => quotes.find((q) => q.id === l.xero_quote_id)!),
+  ].filter((q, i, all) => q && all.findIndex((x) => x.id === q.id) === i);
+  const details: QuoteDetails = new Map();
+  for (const q of weak.slice(0, MAX_DETAIL_LOOKUPS)) {
+    try {
+      const detail = await bridge.call<{ reference?: string | null; contact_id?: string | null }>("get_quote", { quote_id: q.id });
+      let email: string | null = null;
+      const contactId = detail?.contact_id ?? q.contact_id;
+      if (contactId) {
+        email = mapXeroContact(await bridge.call<unknown>("get_contact", { contact_id: contactId })).email;
+      }
+      details.set(q.id, { reference: detail?.reference ?? null, email });
+    } catch {
+      // Not fatal: the quote falls back to the name match or an import.
+    }
+  }
+  const plan = planStatusSync(quotes, rfqs, links, options.importFrom, details);
   const errors: string[] = [];
   let updated = 0;
   for (const u of plan.updates) {
@@ -244,7 +313,7 @@ export async function runRfqQuoteStatusSync(
   for (const l of plan.links) {
     try {
       await store.upsertLink(l);
-      if (l.linked_by === "number_in_notes" || l.linked_by === "same_customer") {
+      if (l.linked_by === "rfq_number" || l.linked_by === "number_in_notes" || l.linked_by === "same_email" || l.linked_by === "same_customer") {
         linked += 1;
         await store.logEvent(l.rfq_id, `Xero quote ${l.quote_number} (${l.status}) added to this enquiry: ${LINK_REASON[l.linked_by]}`, {
           xero_quote_id: l.xero_quote_id,

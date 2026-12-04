@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isTestContact, isTestQuoteTitle, planStatusSync, runRfqQuoteStatusSync, type QuoteLink, type RfqLink, type StatusSyncStore } from "./xero-status-sync.ts";
+import { isTestContact, isTestQuoteTitle, planStatusSync, rfqNumberIn, runRfqQuoteStatusSync, type QuoteLink, type RfqLink, type StatusSyncStore } from "./xero-status-sync.ts";
 import type { XeroQuoteSummary } from "../operations/xero-bridge.ts";
 
 const quote = (over: Partial<XeroQuoteSummary>): XeroQuoteSummary =>
@@ -82,7 +82,8 @@ test("a declined option never closes the enquiry; archived duplicates stay put",
 test("the run reads every status and reports updates, links and imports", async () => {
   const calls: unknown[] = [];
   const bridge = {
-    call: async <T,>(_tool: string, args: Record<string, unknown>) => {
+    call: async <T,>(tool: string, args: Record<string, unknown>) => {
+      if (tool !== "get_quotes") return null as T;
       calls.push(args.status);
       return (args.status === "SENT" && args.page === 1 ? [quote({}), quote({ id: "new", number: "QU-9", contact: "Other" })] : []) as T;
     },
@@ -130,4 +131,56 @@ test("example, test and spam-test quotes are never imported", () => {
   );
   assert.deepEqual(plan.imports.map((q) => q.id), ["d"]);
   assert.equal(isTestQuoteTitle("Latest test results"), false);
+});
+
+test("a quote carrying an enquiry number joins that enquiry first", () => {
+  const target = rfq({ id: "t", rfq_number: "RFQ-2026-00030", status: "reviewing" });
+  const other = rfq({ id: "o", status: "reviewing", company_name: "Tribross", created_at: "2026-11-15T08:00:00Z" });
+  const plan = planStatusSync([quote({ id: "q", number: "QU0255", contact: "Tribross", title: "RFQ-2026-00030 6 m reservoir" })], [target, other], [], FROM);
+  assert.deepEqual(plan.links.map((l) => [l.rfq_id, l.linked_by]), [["t", "rfq_number"]]);
+  assert.equal(rfqNumberIn(null, "ref rfq-2026-00044 v2"), "RFQ-2026-00044");
+});
+
+test("reference and email from Xero details place a quote before the name match", () => {
+  const byRef = rfq({ id: "r", rfq_number: "RFQ-2026-00044", status: "quote_sent", xero_quote_id: "m", xero_quote_number: "QU1" });
+  const byMail = rfq({ id: "e", status: "reviewing", email: "Leon@Example.co.za", created_at: "2026-10-01T08:00:00Z" });
+  const byName = rfq({ id: "n", status: "reviewing", company_name: "Leon G", created_at: "2026-11-15T08:00:00Z" });
+  const details = new Map([
+    ["a", { reference: "RFQ-2026-00044", email: null }],
+    ["b", { reference: null, email: "leon@example.co.za" }],
+  ]);
+  const plan = planStatusSync(
+    [quote({ id: "a", number: "QU300", contact: "Leon G" }), quote({ id: "b", number: "QU301", contact: "Leon G" })],
+    [byRef, byMail, byName],
+    [],
+    FROM,
+    details,
+  );
+  assert.deepEqual(plan.links.map((l) => [l.xero_quote_id, l.rfq_id, l.linked_by]), [["a", "r", "rfq_number"], ["b", "e", "same_email"]]);
+});
+
+test("the run looks up Xero details only for quotes it could not place", async () => {
+  const called: string[] = [];
+  const bridge = {
+    call: async <T,>(tool: string, args: Record<string, unknown>) => {
+      called.push(tool);
+      if (tool === "get_quotes") return (args.status === "SENT" && args.page === 1 ? [quote({ id: "x", number: "QU9", contact: "Nobody", contact_id: "c9" })] : []) as T;
+      if (tool === "get_quote") return { reference: "RFQ-2026-00077", contact_id: "c9" } as T;
+      if (tool === "get_contact") return { email: "x@y.za" } as T;
+      return null as T;
+    },
+  };
+  const upserts: string[] = [];
+  const store: StatusSyncStore = {
+    linkedRfqs: async () => [rfq({ id: "z", rfq_number: "RFQ-2026-00077", status: "reviewing" })],
+    quoteLinks: async () => [],
+    updateRfq: async () => {},
+    upsertLink: async (l) => void upserts.push(`${l.rfq_id}:${l.linked_by}`),
+    importQuote: async () => "RFQ-NEW",
+    logEvent: async () => {},
+  };
+  const result = await runRfqQuoteStatusSync(bridge as never, store, { dateFrom: "2026-08-01", importFrom: FROM });
+  assert.equal(called.filter((t) => t === "get_quote").length, 1);
+  assert.equal(result.imported, 0);
+  assert.deepEqual(upserts, ["z:rfq_number"]);
 });
