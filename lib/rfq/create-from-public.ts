@@ -187,10 +187,22 @@ export async function createRfqFromPublicSubmission(input: {
     const sizeText = input.data.projectSize || null;
     const hasCalculator = Boolean(input.calculator);
 
-    const { data: rfq, error } = await client
+    // Retry with a fresh number if another writer already used this one
+    // (unique rfqs_rfq_number_key). next_rfq_number() skips used numbers, so
+    // this only matters in a race; it never retries other errors.
+    let rfqNumber: string = numberData;
+    let rfq: { id: string; rfq_number: string } | null = null;
+    let error: { code?: string; message?: string } | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) {
+        const { data: retryNumber, error: retryError } = await client.rpc("next_rfq_number");
+        if (retryError || typeof retryNumber !== "string") break;
+        rfqNumber = retryNumber;
+      }
+      const result = await client
       .from("rfqs")
       .insert({
-        rfq_number: numberData,
+        rfq_number: rfqNumber,
         status: input.markSpam ? "spam" : "new",
         source: "website",
         source_page: input.data.sourcePage,
@@ -228,6 +240,11 @@ export async function createRfqFromPublicSubmission(input: {
       })
       .select("id, rfq_number")
       .single();
+      rfq = result.data;
+      error = result.error;
+      if (!(error?.code === "23505" && /rfq_number/.test(error.message ?? ""))) break;
+      console.error("[rfq] number already used, retrying:", rfqNumber);
+    }
 
     if (error || !rfq) {
       // Unique violation on public_submission_id → return original
