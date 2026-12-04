@@ -160,6 +160,28 @@ export function flagList(flags: unknown): string[] {
   return [String(flags)];
 }
 
+/** Plain-language labels for the calculator's flag codes. */
+const FLAG_LABELS: Record<string, string> = {
+  EXPIRED_RATE: "A supplier quote has expired",
+  UNVERIFIED_RATE: "Some costs are estimates",
+  GP_BELOW_MIN: "Margin below target",
+  SCALE_DRIFT: "Price off the usual scale",
+};
+
+/** "SOME_CODE" -> "Some code"; known codes get a plain label. */
+export function flagLabel(flag: string): string {
+  const code = flag.split(":")[0].trim();
+  if (FLAG_LABELS[code]) return FLAG_LABELS[code];
+  if (/^[A-Z0-9_]+$/.test(code)) return code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ");
+  return flag;
+}
+
+/** Short display label for a supplier cost: drops the bracketed detail. */
+export function shortCostLabel(label: string): string {
+  const cut = label.indexOf(" (");
+  return cut > 0 ? label.slice(0, cut) : label;
+}
+
 /** Supplier costs that are not yet a real quote or invoice (placeholder or estimate), for the warning badge. */
 export function unconfirmedAnchors(anchors: Pick<CostAnchor, "label" | "status">[], anchorsVersion?: string | null): string[] {
   const fromTable = anchors.filter((a) => a.status === "placeholder" || a.status === "estimate").map((a) => `${a.label} (${a.status})`);

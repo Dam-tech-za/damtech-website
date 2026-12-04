@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIAMETERS, unconfirmedAnchors, parseOverrides, priceDifference, quoteAsGridRow, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
+import { DIAMETERS, flagLabel, shortCostLabel, unconfirmedAnchors, parseOverrides, priceDifference, quoteAsGridRow, FAR_SITE_DESCRIPTION, anchorValidUntil, flagList, gridIsStale, parseCalcInput, priceFromGrid, type GridRow } from "./reservoir-grid.ts";
 
 // Made-up rates for the tests; the real ones live in pricing_rules.
 const rules = { crew_travel_per_return_km: 10, far_site_km: 300, site_day_rate: 1000 };
@@ -75,4 +75,13 @@ test("what if: only changed, valid costs are overrides; difference in R and %", 
   assert.equal(q.total_excl_vat, 31000);
   assert.equal(q.lines.length, 1);
   assert.equal(q.installed, true);
+});
+
+test("flag codes and long cost labels read plainly", () => {
+  assert.equal(flagLabel("EXPIRED_RATE"), "A supplier quote has expired");
+  assert.equal(flagLabel("NEW_THING"), "New thing");
+  assert.equal(flagLabel("odd: text"), "odd: text");
+  assert.equal(shortCostLabel("Angle 40x40x2 (rim / top ring / roof chords), 6 m bar R106.74"), "Angle 40x40x2");
+  assert.equal(shortCostLabel("Sealant, liner clips, top trim"), "Sealant, liner clips, top trim");
+  assert.equal(shortCostLabel("PVC liner 550 gsm"), "PVC liner 550 gsm");
 });
