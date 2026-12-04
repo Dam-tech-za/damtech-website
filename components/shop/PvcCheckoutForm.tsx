@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/client-uuid";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
@@ -94,7 +95,7 @@ export function PvcCheckoutForm({
   const [collection, setCollection] = useState<CollectionPointId | "">("");
   const [payfast, setPayfast] = useState<PayfastForm | null>(null);
   const [liveQuote, setLiveQuote] = useState<{ feeInclVatCents: number; serviceName: string; debugReason?: string; debugOptions?: string } | null>(null);
-  const [submissionId] = useState(() => crypto.randomUUID());
+  const [submissionId] = useState(() => clientUuid());
   const [formStartedAt] = useState(() => Date.now());
   const payfastFormRef = useRef<HTMLFormElement>(null);
   const maxQuantity = pvcLinerMaxOnlineQuantity(liner);

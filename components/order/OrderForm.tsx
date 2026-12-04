@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/client-uuid";
 import { checkRequiredFields } from "@/lib/form-required";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,7 +59,7 @@ export function OrderForm({ snapshot }: { snapshot: OrderPriceSnapshot }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(snapshot.quantity);
-  const [submissionId] = useState(() => crypto.randomUUID());
+  const [submissionId] = useState(() => clientUuid());
   const [formStartedAt] = useState(() => Date.now());
   const liveSnapshot = useMemo(() => {
     const breakdown = breakdownVatInclusive(
