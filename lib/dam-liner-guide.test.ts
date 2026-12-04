@@ -2,18 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GUIDE_ROWS, PUBLISHED_LINER_PRICES, formatRange, guideFaqs } from "./dam-liner-guide.ts";
 
-test("guide rows use the quoting method (119/157 and 456/601 m²)", () => {
+test("guide rows use the quoting method (135/163 and 496/601 m²)", () => {
   assert.deepEqual(GUIDE_ROWS.map((r) => [r.id, r.floor, r.surfaceM2, r.orderM2]), [
-    ["10x10x2", "2 × 2 m", 119, 157],
-    ["20x20x3", "8 × 8 m", 456, 601],
+    ["10x10x2", "2 × 2 m", 135, 163],
+    ["20x20x3", "8 × 8 m", 496, 601],
   ]);
 });
 
 test("the FAQs quote the table", () => {
   const [faq20, faq10] = guideFaqs();
-  assert.match(faq20.answer, /456 m²/);
+  assert.match(faq20.answer, /496 m²/);
   assert.match(faq20.answer, /601 m²/);
-  assert.match(faq10.answer, /119 m²/);
+  assert.match(faq10.answer, /135 m²/);
 });
 
 test("published prices are the owner-approved PVC figures only", () => {

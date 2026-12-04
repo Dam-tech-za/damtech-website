@@ -33,18 +33,18 @@ describe("dam lining area", () => {
   // Damtech's quoting method (operations PVC calculator, pvc_2026-11-13_r7).
   it("matches the quoting calculator for typical farm dams", () => {
     const small = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2, sideSlope: 2 })).values;
-    assert.equal(Math.round(num(small["Dam surface (floor + walls)"])), 119);
-    assert.equal(Math.round(num(small["Liner to order (3 m rolls)"])), 157);
+    assert.equal(Math.round(num(small["Dam surface (floor + walls)"])), 135);
+    assert.equal(Math.round(num(small["Liner to order (3 m rolls)"])), 163);
     const big = ok(calculateCalculator("dam-lining-area", { topLength: 20, topWidth: 20, depth: 3, sideSlope: 2 })).values;
-    assert.ok(Math.abs(num(big["Dam surface (floor + walls)"]) - 456.5) < 0.1); // 456.46
+    assert.equal(Math.round(num(big["Dam surface (floor + walls)"])), 496);
     assert.equal(Math.round(num(big["Liner to order (3 m rolls)"])), 601);
   });
 
   it("handles straight walls (slope 0) and defaults the slope to 2:1", () => {
     const r = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2, sideSlope: 0 })).values;
-    assert.equal(num(r["Dam surface (floor + walls)"]), 192); // 100 + 40 x 2.3
+    assert.equal(num(r["Dam surface (floor + walls)"]), 220); // 100 + 40 x (2 + 1 m anchor trench)
     const d = ok(calculateCalculator("dam-lining-area", { topLength: 10, topWidth: 10, depth: 2 })).values;
-    assert.equal(Math.round(num(d["Dam surface (floor + walls)"])), 119);
+    assert.equal(Math.round(num(d["Dam surface (floor + walls)"])), 135);
   });
 
   it("rejects bad input and a floor smaller than 1 m", () => {

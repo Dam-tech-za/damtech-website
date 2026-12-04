@@ -856,12 +856,12 @@ export const CALCULATOR_FAQS = [
   {
     question: "Can I use the dam lining calculator for a final quote?",
     answer:
-      "No. It provides a preliminary estimate only. Final material quantities depend on site dimensions, slopes, anchor trenches, overlap, wastage, access and material specifications.",
+      "No. It provides a planning estimate using the same area method as our quotes. The final area is confirmed after we measure the dam, and earthworks, access and transport are quoted per site.",
   },
   {
     question: "What measurements do I need for a dam lining estimate?",
     answer:
-      "Collect the top length and width, bottom length and width, depth and side slope. Freeboard can be adjusted if needed. Overlap, anchor trench and wastage allowances are applied automatically as Damtech planning defaults.",
+      "Measure the top length and width (bank top to bank top), the depth from the floor to the top of the bank, and the side slope (2 for a 2:1 bank). Roll overlaps, offcuts and 1 m of liner into the anchor trench are added automatically.",
   },
   {
     question: "Can the calculator estimate water requirements for a farm?",

@@ -2,14 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LinerAreaError, linerArea } from "./dam-liner-area.ts";
 
-// Check figures from the operations PVC calculator (pvc_2026-11-13_r7).
+// Check figures from the operations PVC calculator (r8: 1 m anchor trench on earth dams).
 test("earth dams match the quoting calculator", () => {
   const a = linerArea({ shape: "earth", topLength: 10, topWidth: 10, depth: 2, sideSlope: 2 });
-  assert.equal(Math.round(a.surfaceArea), 119);
-  assert.equal(Math.round(a.orderArea), 157);
+  assert.equal(Math.round(a.surfaceArea), 135);
+  assert.equal(Math.round(a.orderArea), 163);
   const b = linerArea({ shape: "earth", topLength: 20, topWidth: 20, depth: 3, sideSlope: 2 });
-  assert.equal(Math.round(b.surfaceArea), 456);
+  assert.equal(Math.round(b.surfaceArea), 496);
   assert.equal(Math.round(b.orderArea), 601);
+  const c = linerArea({ shape: "earth", topLength: 20, topWidth: 20, depth: 2, sideSlope: 1 });
+  assert.ok(Math.abs(c.surfaceArea - 531.65) < 0.01, String(c.surfaceArea));
 });
 
 test("round and rectangular dams, and a floor that is too small", () => {
