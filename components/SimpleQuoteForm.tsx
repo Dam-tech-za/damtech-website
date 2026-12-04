@@ -451,7 +451,8 @@ export function SimpleQuoteForm({
                   defaultValue=""
                 >
                   <option value="">Not sure yet</option>
-                  {MATERIAL_PREFERENCE_OPTIONS.map((option) => (
+                  {/* "Not sure yet" above covers "Unsure"; the server still accepts it. */}
+                  {MATERIAL_PREFERENCE_OPTIONS.filter((option) => option !== "Unsure").map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>

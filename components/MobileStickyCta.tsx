@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { phoneTel, whatsAppUrl } from "@/lib/site";
 
 /** Fixed mobile action bar — call, WhatsApp, quote. */
 export function MobileStickyCta() {
+  const pathname = usePathname();
   const [footerVisible, setFooterVisible] = useState(false);
   // Stay out of the way of the hero's own CTAs until the visitor scrolls on.
   const [pastIntro, setPastIntro] = useState(false);
@@ -31,6 +33,9 @@ export function MobileStickyCta() {
     observer.observe(footer);
     return () => observer.disconnect();
   }, []);
+
+  // The shareable quote link (/rq/) is itself the quote form: the bar would only cover it.
+  if (pathname?.startsWith("/rq")) return null;
 
   return (
     <div data-track-location="mobile_sticky_bar"

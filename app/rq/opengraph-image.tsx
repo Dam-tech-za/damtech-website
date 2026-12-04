@@ -57,7 +57,7 @@ export default function Image() {
             <div style={{ fontSize: 76, lineHeight: 1.02, color: "#FFFFFF" }}>Request a Quote</div>
             <div style={{ display: "flex", width: 120, height: 8, background: BLUE }} />
             <div style={{ fontSize: 28, lineHeight: 1.35, color: "#B9C3CC" }}>
-              Dam liners, steel water tanks, waterproofing and repairs. Pick a service, add your email and location, and we'll quote.
+              Dam liners, steel water tanks, waterproofing and repairs. Pick a service, add your email and location, and we&apos;ll quote.
             </div>
           </div>
           <div style={{ fontSize: 24, color: "#2B9FF3" }}>dam-tech.co.za/rq</div>
