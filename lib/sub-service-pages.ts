@@ -683,7 +683,7 @@ export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
     {
       question: "What does dam lining cost per square metre?",
       answer:
-        `${pvcRateSentence() ?? ""} HDPE is priced per job for now. Earthworks, an anchor trench and transport are quoted separately. Share dimensions and photos for a written quote.`.trim(),
+        `${pvcRateSentence() ?? ""} HDPE is priced per job for now. The PVC area includes 1 m of liner into an anchor trench; earthworks (including digging the trench) and transport are quoted separately. Share dimensions and photos for a written quote.`.trim(),
     },
     {
       question: "Is HDPE always more expensive than PVC?",

@@ -297,7 +297,7 @@ export function calculateDamLiningArea(inputs: CalculatorInputs): CalculatorOutp
   if (area.orderArea > 10_000) warnings.push("Large projects should be verified from survey dimensions or drone measurements.");
 
   const nextStep =
-    "Use this as a planning estimate. Damtech confirms the final area after measuring the dam, and quotes any anchor trench and earthworks per site.";
+    "Use this as a planning estimate. The dam surface includes 1 m of liner into an anchor trench around the top. Damtech confirms the final area after measuring the dam; earthworks, including digging the trench, are quoted per site.";
 
   return success(
     {

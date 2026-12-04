@@ -76,11 +76,11 @@ export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
     pvc_850: { supply: [175, 200] },
   },
   examples: {
-    "10x10x2": { pvc_550: { supply: 16_500, installed: 19_000 } },
+    "10x10x2": { pvc_550: { supply: 17_500, installed: 19_500 } },
     "20x20x3": { pvc_550: { supply: 64_000, installed: 66_000 } },
   },
   notes: [
-    "Excludes earthworks, anchor trench and transport; transport is quoted by distance.",
+    "Includes a 1 m anchor trench strip around the top; digging the trench is part of earthworks, which are excluded, as is transport (quoted by distance).",
     "Lead time is usually 4 to 7 business days, and our crew installs about 1 000 m² of lining a day.",
   ],
 };
@@ -120,7 +120,7 @@ export function guideFaqs(): { question: string; answer: string }[] {
   return [
     {
       question: "How much dam liner do I need for a 20 x 20 m dam that is 3 m deep?",
-      answer: `A 20 × 20 m dam (measured at the top), 3 m deep with 2:1 side slopes, has a floor of ${r20.floor} and about ${r20.surfaceM2} m² of dam surface to line, including a 0.3 m fold-over at the top of the walls. It holds roughly ${groupThousands(r20.volumeKl)} kL. Because PVC comes in 3 m rolls that overlap, about ${r20.orderM2} m² of liner is used. Damtech confirms the final area after measuring the dam.`,
+      answer: `A 20 × 20 m dam (measured at the top), 3 m deep with 2:1 side slopes, has a floor of ${r20.floor} and about ${r20.surfaceM2} m² of dam surface to line, including 1 m of liner into an anchor trench around the top. It holds roughly ${groupThousands(r20.volumeKl)} kL. Because PVC comes in 3 m rolls that overlap, about ${r20.orderM2} m² of liner is used. Damtech confirms the final area after measuring the dam.`,
     },
     {
       question: "How much liner does a small 10 x 10 m dam need?",

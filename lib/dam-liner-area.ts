@@ -1,15 +1,17 @@
 /**
  * Dam liner area: the method Damtech quotes with (operations pricing/pvc_pricing.py,
- * parameters pvc_2026-11-13_r7, owner-approved). Shared by the public Dam Lining
+ * parameters r8, owner-approved; earth-dam anchor trench from 4 Dec 2026). Shared by the public Dam Lining
  * Area calculator and the dam liner size guide so the website matches quotes.
  *
- * - Dam surface (what a per-m² rate applies to) = floor + perimeter x (wall length + 0.3 m fold-over).
+ * - Dam surface (what a per-m² rate applies to) = floor + perimeter x (wall length + top allowance).
+ *   Top allowance: earth dams run 1 m into an anchor trench around the top; round and
+ *   straight-walled dams have a 0.3 m fold-over.
  *   Earth dam: depth is the lined depth (no extra freeboard); walls measured along the slope;
  *   perimeter taken half way up the slope.
  * - Liner to order: 3.0 m rolls, 2.7 m effective after overlaps. Floor strips cut to the floor
  *   length (cheaper direction); wall ring = perimeter + 5% waste, one ring per strip of wall;
  *   a narrow leftover top strip (leftover + 0.15 m lap <= 1.35 m) is cut several pieces across one roll.
- * - No anchor trench strip: an anchor trench is quoted per job.
+ * - Digging the anchor trench is earthworks and is quoted per job.
  */
 
 export const LINER_AREA_RULES = {
@@ -17,6 +19,8 @@ export const LINER_AREA_RULES = {
   overlapFactor: 0.9,
   ringWaste: 0.05,
   wallOverhangM: 0.3,
+  /** Earth dams: liner runs this far into an anchor trench around the top (owner, 4 Dec 2026). */
+  earthAnchorTrenchM: 1.0,
   partialStrip: { lapM: 0.15, maxWidthM: 1.35 },
 } as const;
 
@@ -51,7 +55,8 @@ function floorStrips(length: number, width: number, w: number, eff: number): num
 }
 
 export function linerArea(dam: DamShape): LinerArea {
-  const { rollWidthM: w, overlapFactor, ringWaste, wallOverhangM: over, partialStrip } = LINER_AREA_RULES;
+  const { rollWidthM: w, overlapFactor, ringWaste, wallOverhangM, earthAnchorTrenchM, partialStrip } = LINER_AREA_RULES;
+  const over = dam.shape === "earth" ? earthAnchorTrenchM : wallOverhangM;
   const eff = w * overlapFactor;
   let floorLength: number, floorWidth: number, floorArea: number, floorBought: number, perimeter: number, wallLength: number;
 
