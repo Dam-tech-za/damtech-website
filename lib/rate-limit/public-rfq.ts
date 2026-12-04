@@ -16,7 +16,9 @@ export const PUBLIC_RFQ_HOURLY_POLICY: RateLimitPolicy = {
 /** Short burst protection. */
 export const PUBLIC_RFQ_BURST_POLICY: RateLimitPolicy = {
   name: "public-rfq-submit-burst",
-  limit: 3,
+  // 5 in 5 minutes: a customer sending a few enquiries in a row (e.g. one per
+  // service from the /rq/ link) should not be blocked; the hourly cap stays 10.
+  limit: 5,
   windowMs: 5 * 60 * 1000,
   onProviderError: "fail_open_public",
 };
