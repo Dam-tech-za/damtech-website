@@ -5,7 +5,8 @@ import { quickQuoteServiceById } from "@/lib/rfq/quick-quote";
 
 /** Shareable link for WhatsApp etc. Not for search: the full quote page is /quote/. */
 export const metadata: Metadata = {
-  title: "Request Quote | Damtech",
+  // The root layout adds " | Damtech".
+  title: "Request Quote",
   description: "Request a quote from Damtech for dam liners, steel water tanks, waterproofing or repairs.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/quote/" },
