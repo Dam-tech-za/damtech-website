@@ -15,7 +15,7 @@ export function createRfqStatusStore(db: SupabaseClient): StatusSyncStore {
     async linkedRfqs() {
       const { data, error } = await db
         .from("rfqs")
-        .select("id, status, xero_quote_id, xero_quote_number, xero_quote_status, created_at, company_name, contact_name, internal_notes, project_description")
+        .select("id, status, xero_quote_id, xero_quote_number, xero_quote_status, created_at, rfq_number, email, company_name, contact_name, internal_notes, project_description")
         .neq("status", "spam");
       if (error) throw new Error(error.message);
       return (data ?? []) as RfqLink[];
