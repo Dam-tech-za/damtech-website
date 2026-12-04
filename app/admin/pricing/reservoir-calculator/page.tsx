@@ -9,7 +9,9 @@ import type { PricingRule } from "@/lib/pricing/bands";
 import {
   DIAMETERS,
   HEIGHTS,
+  flagLabel,
   flagList,
+  shortCostLabel,
   gridIsStale,
   parseCalcInput,
   priceFromGrid,
@@ -166,16 +168,21 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
             <AdminInfoBanner tone="warning">The stored lines do not add up to the grid total for this row. Ask the operations session to check it.</AdminInfoBanner>
           ) : null}
           <dl className="reservoir-calc__facts">
-            <div><dt>GP (grid row)</dt><dd>{row.gp_pct !== null ? `${qty(row.gp_pct)}%` : "—"}</dd></div>
-            <div><dt>Flags</dt><dd>{flags.length ? flags.join(", ") : "None"}</dd></div>
-            <div><dt>Cost version</dt><dd>{row.anchors_version}</dd></div>
-            <div><dt>Computed</dt><dd>{when(row.computed_at)}</dd></div>
+            <div><dt>GP</dt><dd>{row.gp_pct !== null ? `${qty(row.gp_pct)}%` : "—"}</dd></div>
+            <div title={row.anchors_version}><dt>Priced on costs of</dt><dd>{when(row.computed_at)}</dd></div>
           </dl>
+          {flags.length ? (
+            <ul className="reservoir-calc__flags" aria-label="Checks">
+              {[...new Set(flags.map(flagLabel))].map((f) => <li key={f}>{f}</li>)}
+            </ul>
+          ) : null}
         </AdminPanel>
       ) : null}
 
       {row && result ? (
-        <AdminPanel title="What if" description="Change one or more costs to see this reservoir's price at those costs. Not saved — preview only.">
+        <details className="admin-panel reservoir-whatif-panel" open={Object.keys(overrides).length > 0}>
+          <summary>What if the costs change?</summary>
+          <p className="admin-help-text">Try different supplier costs to see this reservoir&apos;s price. Not saved — preview only.</p>
           <form method="get" className="reservoir-whatif">
             <input type="hidden" name="d" value={String(sel.diameter_m)} />
             <input type="hidden" name="rows" value={String(sel.rows)} />
@@ -184,8 +191,9 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
             {sel.one_way_km ? <input type="hidden" name="km" value={String(sel.one_way_km)} /> : null}
             <div className="reservoir-whatif__fields">
               {anchors.map((a) => (
-                <label key={a.key} className={`admin-field${overrides[a.key] !== undefined ? " reservoir-whatif__changed" : ""}`}>
-                  <span>{a.label} ({a.unit})</span>
+                <label key={a.key} title={a.label} className={`reservoir-whatif__field${overrides[a.key] !== undefined ? " reservoir-whatif__changed" : ""}`}>
+                  <span className="reservoir-whatif__name">{shortCostLabel(a.label)}</span>
+                  <span className="reservoir-whatif__unit">{a.unit}</span>
                   <input
                     name={`${OVERRIDE_PREFIX}${a.key}`}
                     className="admin-input"
@@ -233,7 +241,7 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
               </div>
             </div>
           ) : null}
-        </AdminPanel>
+        </details>
       ) : null}
 
       <AdminPanel title="Supplier costs" description="The costs reservoir prices are built from. Saving a cost re-prices every size straight away.">
