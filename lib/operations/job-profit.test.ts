@@ -60,7 +60,7 @@ test("a cancelled order and voided invoices are left out", () => {
 });
 
 test("a completed project with no costs shows costs missing; open projects without costs are not listed", () => {
-  const rows = buildJobProfit([project({ id: "done", stage: "completed", completed_at: "2026-12-01T10:00:00Z" }), project({ id: "open" })], [], [], [], RATES);
+  const rows = buildJobProfit([project({ id: "done", stage: "completed", completed_at: "2026-12-01T10:00:00Z" }), project({ id: "open" }), project({ id: "draftonly" })], [], [{ project_id: "draftonly", total_incl_vat: "100", xero_status: "DRAFT", kind: null }], [], RATES);
   assert.deepEqual(rows.map((r) => [r.projectId, r.costsMissing, r.provisional]), [["done", true, true]]);
 });
 
@@ -87,7 +87,7 @@ test("customer subtotal across two quotes for one site", () => {
       project({ id: "a", title: "QT0001", customer_name: "Example Farm", xero_quote_numbers: ["QU0001"] }),
       project({ id: "b", title: "QT0002", customer_name: "Example Farm", xero_quote_numbers: ["QU0002"] }),
     ],
-    [{ project_id: "b", cost_excl_vat: "21111.11", status: "paid" }, { project_id: "a", cost_excl_vat: "0", status: "paid" }],
+    [{ project_id: "b", cost_excl_vat: "21111.11", status: "paid" }], // "a" is invoiced but has no costs yet
     [
       { project_id: "a", total_incl_vat: "23000.00", xero_status: "PAID", kind: "unclassified" },
       { project_id: "b", total_incl_vat: "34500.00", xero_status: "PAID", kind: "unclassified" },
@@ -100,6 +100,7 @@ test("customer subtotal across two quotes for one site", () => {
   assert.equal(group.total?.costCents, 2_111_111);
   assert.equal(group.total?.gpCents, 2_888_889);
   assert.equal(group.total?.gpPct, 57.8);
+  assert.equal(group.rows.length, 2);
   assert.equal(rows[0].surplusCents, null); // no rates set: no surplus
 });
 
