@@ -16,15 +16,11 @@ export async function loadJobProfit(db: SupabaseClient): Promise<{ rows: JobProf
   if (projects.error || orders.error) {
     return { rows: [], rates: null, error: (projects.error ?? orders.error)!.message };
   }
-  const ids = [...new Set((orders.data ?? []).map((o) => o.project_id as string))];
-  const completedIds = (projects.data ?? []).filter((p) => p.completed_at || p.stage === "completed").map((p) => p.id as string);
-  const wanted = [...new Set([...ids, ...completedIds])];
-  const [invoices, bookings] = wanted.length
-    ? await Promise.all([
-        db.from("ops_xero_invoice_links").select("project_id, total_incl_vat, xero_status, kind").in("project_id", wanted),
-        db.from("ops_bookings").select("project_id, kind, status, start_at, end_at").in("project_id", wanted),
-      ])
-    : [{ data: [], error: null }, { data: [], error: null }];
+  // Invoices for every project: a project can be invoiced before any supplier cost is recorded.
+  const [invoices, bookings] = await Promise.all([
+    db.from("ops_xero_invoice_links").select("project_id, total_incl_vat, xero_status, kind").not("project_id", "is", null).limit(5000),
+    db.from("ops_bookings").select("project_id, kind, status, start_at, end_at").eq("kind", "project").not("project_id", "is", null).limit(5000),
+  ]);
   if (invoices.error || bookings.error) {
     return { rows: [], rates: null, error: (invoices.error ?? bookings.error)!.message };
   }

@@ -107,11 +107,12 @@ export function buildJobProfit(
   for (const p of projects) {
     const own = orders.filter((o) => o.project_id === p.id && o.status !== "cancelled");
     const completed = Boolean(p.completed_at) || p.stage === "completed";
-    if (!own.length && !completed) continue; // only projects with costs, or completed ones (to flag missing costs)
+    const ownInvoices = invoices.filter((i) => i.project_id === p.id && !VOID_INVOICE.has((i.xero_status ?? "").toUpperCase()));
+    // Listed when it has costs, a live invoice, or is completed (to flag missing costs).
+    if (!own.length && !ownInvoices.length && !completed) continue;
 
     const costCents = own.reduce((s, o) => s + toCents(o.cost_excl_vat), 0);
-    const inclCents = invoices
-      .filter((i) => i.project_id === p.id && !VOID_INVOICE.has((i.xero_status ?? "").toUpperCase()))
+    const inclCents = ownInvoices
       .reduce((s, i) => s + (/(credit)/i.test(i.kind ?? "") ? -1 : 1) * toCents(i.total_incl_vat), 0);
     const invoicedExVatCents = exVatCents(inclCents);
     const gpCents = invoicedExVatCents - costCents;
