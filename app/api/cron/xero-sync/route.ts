@@ -9,36 +9,42 @@ export const revalidate = 0;
 export const maxDuration = 60;
 
 /**
- * Xero → Operations sync. Protected by CRON_SECRET.
+ * Daily Xero job (Vercel cron 04:45 UTC). Protected by CRON_SECRET.
  *
- * Vercel Hobby crons run once a day, so the frequent trigger is Supabase
- * pg_cron (net.http_post with the same Bearer secret), every 15 minutes in
- * working hours. Does nothing until OPS_XERO_SYNC_ENABLED=true, so deploying
- * this code cannot start syncing before the database migration is applied.
+ * 1. Financials refresh: read-only reports for Operations → Financials
+ *    (about 7 Xero calls, skipped if a refresh ran in the last 3 hours).
+ *    Always runs: it was gated behind OPS_XERO_SYNC_ENABLED until 8 Dec 2026,
+ *    which left the Financials page stale with no cron run ever recorded.
+ * 2. Quote/invoice → project sync: only when OPS_XERO_SYNC_ENABLED=true.
+ *
+ * Every run that gets past auth leaves an ops_sync_runs row (the financials
+ * run, and the project sync when enabled). Unauthorised calls are logged
+ * but never write rows, so the public endpoint cannot be used to fill the table.
  */
 async function handle(request: Request) {
+  const noStore = { "Cache-Control": "no-store" };
   const auth = authorizeCronRequest(request);
   if (!auth.ok) {
-    return NextResponse.json({ ok: false, error: "Unauthorised" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  }
-  if (process.env.OPS_XERO_SYNC_ENABLED !== "true") {
-    return NextResponse.json({ ok: true, skipped: "disabled" }, { headers: { "Cache-Control": "no-store" } });
+    console.error("[cron/xero-sync] unauthorised:", auth.reason);
+    return NextResponse.json({ ok: false, error: "Unauthorised" }, { status: 401, headers: noStore });
   }
 
-  const result = await runConfiguredXeroSync("cron");
-  // Financial reports change slowly; refresh at most every three hours (about 7 Xero calls).
   const financials = await refreshFinancials("cron", { maxAgeMinutes: 180 });
-  const status = result.status === "failed" ? 502 : 200;
+  if (!financials.ok) console.error("[cron/xero-sync] financials:", financials.reason, financials.message);
+
+  const projectSyncEnabled = process.env.OPS_XERO_SYNC_ENABLED === "true";
+  const result = projectSyncEnabled ? await runConfiguredXeroSync("cron") : null;
+
+  const failed = (!financials.ok && financials.reason !== "already_running") || result?.status === "failed";
   return NextResponse.json(
     {
-      ok: result.status === "ok" || result.status === "partial" || result.status === "skipped",
-      status: result.status,
-      reason: result.reason,
-      counts: result.counts,
-      errors: result.errors.length,
-      financials: financials.ok ? "ok" : financials.reason,
+      ok: !failed,
+      financials: financials.ok ? { status: "ok", fetchedAt: financials.fetchedAt } : { status: financials.reason, message: financials.message },
+      projects: result
+        ? { status: result.status, reason: result.reason, counts: result.counts, errors: result.errors.length }
+        : { status: "skipped", reason: "OPS_XERO_SYNC_ENABLED is not true" },
     },
-    { status, headers: { "Cache-Control": "no-store" } },
+    { status: failed ? 502 : 200, headers: noStore },
   );
 }
 
