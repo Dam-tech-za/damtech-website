@@ -6200,3 +6200,15 @@ a.acct-card--link:focus-visible { outline: 2px solid var(--admin-focus-ring, #2b
   grid-column: 1 / -1;
   padding-block: 6px;
 }
+
+/* Job profit table (Operations → Financials) */
+.job-profit td, .job-profit th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.job-profit td:first-child { white-space: normal; min-width: 12rem; }
+.job-profit__title { font-size: 0.8rem; color: var(--admin-muted, #5b6470); }
+.job-profit__flags { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.25rem; }
+.job-profit__note { font-size: 0.75rem; color: var(--admin-muted, #5b6470); }
+.job-profit__customer th { text-align: left; background: var(--admin-surface-2, #f3f5f7); font-weight: 600; }
+.job-profit__total th, .job-profit__total td { font-weight: 600; border-top: 2px solid var(--admin-border, #d6dbe1); }
+.job-profit__gp--ok { color: #1f7a3a; font-weight: 600; }
+.job-profit__gp--amber { color: #a15c00; font-weight: 600; }
+.job-profit__gp--red { color: #b42318; font-weight: 600; }
