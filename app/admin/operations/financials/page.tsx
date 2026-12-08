@@ -24,6 +24,8 @@ import { buildAccountingDashboard } from "@/lib/operations/financial-metrics";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { OpsSetupBanners } from "@/components/admin/operations/OpsParts";
 import { formatOpsDate, formatOpsDateTime, formatOpsMoney } from "@/components/admin/operations/ops-format";
+import { JobProfitTable } from "@/components/admin/operations/JobProfitTable";
+import { loadJobProfit } from "@/lib/operations/job-profit-store";
 
 export const metadata: Metadata = { title: "Accounting" };
 
@@ -102,7 +104,7 @@ export default async function FinancialsPage() {
   }
 
   const s = load.snapshot;
-  const sales = await loadSalesInputs(db, s.today);
+  const [sales, jobProfit] = await Promise.all([loadSalesInputs(db, s.today), loadJobProfit(db)]);
   const dashboard = buildAccountingDashboard(s, sales.enquiryDates, { crewTracked: sales.crewTracked });
   return (
     <div className="admin-stack--page ops">
@@ -255,11 +257,14 @@ export default async function FinancialsPage() {
 
       </details>
 
-      <AdminPanel title="Profit per project" compact>
-        <p className="ops-table__meta">
-          Not shown yet. Real job profit needs each job&apos;s costs coded to it in Xero, for example with a tracking
-          category per project. Until then any per-project figure would be a guess, so the page leaves it out.
-        </p>
+      <AdminPanel title="Job profit (provisional)" compact>
+        {jobProfit.error ? (
+          <AdminErrorState title="Job profit could not be loaded." message={jobProfit.error} />
+        ) : jobProfit.rows.length ? (
+          <JobProfitTable rows={jobProfit.rows} rates={jobProfit.rates} />
+        ) : (
+          <AdminEmptyState compact title="No job costs yet." description="Projects appear here once supplier costs are recorded against them." />
+        )}
       </AdminPanel>
     </div>
   );
