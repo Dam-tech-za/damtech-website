@@ -12,6 +12,16 @@
  */
 import fs from "node:fs";
 import { chromium } from "@playwright/test";
+import { existsSync } from "node:fs";
+/**
+ * Browser to launch: PW_CHROMIUM if set, else the cloud container's preinstalled
+ * Chromium when present, else Playwright's own (local machines).
+ */
+function chromiumLaunchOptions() {
+  const path = process.env.PW_CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : "");
+  return path ? { executablePath: path } : {};
+}
+
 
 const args = process.argv.slice(2);
 
@@ -29,7 +39,7 @@ async function snapshot(baseUrl, outFile) {
     .filter((p, i, all) => all.indexOf(p) === i)
     .sort();
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(chromiumLaunchOptions());
   const desktop = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
   // Never send analytics hits from audit runs (keeps production GA4/Meta clean).

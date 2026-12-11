@@ -5,6 +5,16 @@
  */
 import fs from "node:fs";
 import { chromium } from "@playwright/test";
+import { existsSync } from "node:fs";
+/**
+ * Browser to launch: PW_CHROMIUM if set, else the cloud container's preinstalled
+ * Chromium when present, else Playwright's own (local machines).
+ */
+function chromiumLaunchOptions() {
+  const path = process.env.PW_CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : "");
+  return path ? { executablePath: path } : {};
+}
+
 
 const [base = "http://127.0.0.1:3100", outDir = "screenshots", ...routeArgs] = process.argv.slice(2);
 const routes = routeArgs.length
@@ -30,7 +40,7 @@ const viewports = [
 ];
 
 fs.mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(chromiumLaunchOptions());
 for (const vp of viewports) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
   // Never send analytics hits from audit runs (keeps production GA4/Meta clean).
