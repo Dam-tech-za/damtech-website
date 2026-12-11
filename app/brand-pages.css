@@ -57,10 +57,29 @@
   background: currentColor;
 }
 
+/* Stand-in for the expanded ("wdth" 112) ExtraBold page-hero title while
+   Archivo loads. next/font's own "Archivo Fallback" is tuned to regular-width
+   Archivo, so long titles wrapped one line short and grew when the web font
+   swapped in (CLS on project/service pages). Bold Arial at 116% matches the
+   line length; line-height is fixed, so only the wrap point matters. */
+@font-face {
+  font-family: "Archivo Wide Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold"), local("Arial");
+  font-weight: 100 900;
+  size-adjust: 116%;
+  ascent-override: 75%;
+  descent-override: 18%;
+  line-gap-override: 0%;
+}
+
 .dt-page-hero__title {
   margin: 0;
-  max-width: 18ch;
-  font-family: var(--font-display);
+  /* 18ch of Archivo "wdth" 112, in em so the box doesn't change width when
+     the font swaps (ch follows whichever face is showing). */
+  max-width: 12.635em;
+  /* "Archivo" is the next/font family name; see the fallback note above. */
+  font-family: "Archivo", "Archivo Wide Fallback", var(--font-main-fallback);
   font-weight: 800;
   font-variation-settings: "wdth" 112;
   font-size: var(--dt-size-xl);
@@ -513,8 +532,11 @@
 
 .home-final-cta__title--inline {
   position: relative;
-  max-width: 22ch;
-  font-family: var(--font-display);
+  /* 22ch of Archivo "wdth" 112 in em, plus the wide stand-in face (see
+     .dt-page-hero__title), so the title wraps the same before and after the
+     font swap. */
+  max-width: 15.443em;
+  font-family: "Archivo", "Archivo Wide Fallback", var(--font-main-fallback);
   font-weight: 800;
   font-variation-settings: "wdth" 112;
   font-size: var(--dt-size-lg);
