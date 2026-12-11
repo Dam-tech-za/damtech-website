@@ -15,6 +15,10 @@ import {
 import { submitSimpleQuote } from "@/app/actions/submit-simple-quote";
 import { createRfqUploadUrlAction } from "@/app/actions/rfq-upload";
 import {
+  PROJECT_SCOPE_OPTIONS,
+  PROJECT_SCOPE_REQUIRED_MESSAGE,
+} from "@/lib/rfq/project-scope";
+import {
   clearQuotePrefill,
   peekQuotePrefill,
   type QuotePrefill,
@@ -211,6 +215,8 @@ export function SimpleQuoteForm({
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [prefill, setPrefill] = useState<QuotePrefill | null>(null);
+  const [scope, setScope] = useState("");
+  const [scopeInvalid, setScopeInvalid] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isInvoiceRequest = Boolean(catalogueLine);
@@ -293,6 +299,14 @@ export function SimpleQuoteForm({
     const missing = checkRequiredFields(form);
     if (missing) {
       setError(missing);
+      return;
+    }
+    // Radios are checked here rather than with `required`, so the shared
+    // checker does not list each option as a separate missing field.
+    if (!isInvoiceRequest && !scope) {
+      setScopeInvalid(true);
+      setError(PROJECT_SCOPE_REQUIRED_MESSAGE);
+      form.querySelector<HTMLInputElement>('input[name="projectScope"]')?.focus();
       return;
     }
     const formData = new FormData(form);
@@ -473,6 +487,40 @@ export function SimpleQuoteForm({
           )}
         </Field>
 
+        {isInvoiceRequest ? null : (
+          <fieldset
+            className="dt-quote-scope"
+            aria-required="true"
+            aria-invalid={scopeInvalid || undefined}
+          >
+            <legend className="form-label">
+              Supply or supply and install?
+              <span className="text-red-600"> *</span>
+            </legend>
+            <div className="dt-quote-scope__options">
+              {PROJECT_SCOPE_OPTIONS.map((option) => (
+                <label key={option} className="dt-quote-scope__option">
+                  <input
+                    type="radio"
+                    name="projectScope"
+                    value={option}
+                    checked={scope === option}
+                    onChange={() => {
+                      setScope(option);
+                      setScopeInvalid(false);
+                    }}
+                    disabled={isPending}
+                  />
+                  <span>{option}</span>
+                </label>
+              ))}
+            </div>
+            {scopeInvalid ? (
+              <p className="dt-quote-scope__error">{PROJECT_SCOPE_REQUIRED_MESSAGE}</p>
+            ) : null}
+          </fieldset>
+        )}
+
         {isInvoiceRequest ? (
           <>
             <div className="grid gap-6 sm:grid-cols-2">
@@ -540,6 +588,25 @@ export function SimpleQuoteForm({
                   disabled={isPending}
                 />
               </Field>
+              <Field id={`${id}-material`} label="Material preference">
+                <select
+                  id={`${id}-material`}
+                  name="materialPreference"
+                  className="form-input"
+                  disabled={isPending}
+                  defaultValue=""
+                >
+                  <option value="">Not sure yet</option>
+                  {/* "Not sure yet" above covers "Unsure"; the server still accepts it. */}
+                  {MATERIAL_PREFERENCE_OPTIONS.filter((option) => option !== "Unsure").map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2">
               <Field id={`${id}-timeframe`} label="Preferred timeframe">
                 <select
                   id={`${id}-timeframe`}
@@ -555,6 +622,18 @@ export function SimpleQuoteForm({
                     </option>
                   ))}
                 </select>
+              </Field>
+              <Field id={`${id}-assets`} label="Approximate number of dams / tanks">
+                <input
+                  id={`${id}-assets`}
+                  name="numberOfAssetsEstimate"
+                  type="number"
+                  min={1}
+                  max={999}
+                  step={1}
+                  className="form-input"
+                  disabled={isPending}
+                />
               </Field>
             </div>
           </>
@@ -703,7 +782,7 @@ export function SimpleQuoteForm({
           <summary className="dt-quote-more__summary">
             <span>More details (optional)</span>
             <span className="dt-quote-more__meta">
-              {isInvoiceRequest ? "Company, material, timeframe" : "Company, material, number of dams or tanks"}
+              {isInvoiceRequest ? "Company, material, timeframe" : "Company, farm or organisation"}
             </span>
           </summary>
           <div className="dt-quote-more__body">
@@ -718,25 +797,25 @@ export function SimpleQuoteForm({
               />
             </Field>
 
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field id={`${id}-material`} label="Material preference">
-                <select
-                  id={`${id}-material`}
-                  name="materialPreference"
-                  className="form-input"
-                  disabled={isPending}
-                  defaultValue=""
-                >
-                  <option value="">Not sure yet</option>
-                  {/* "Not sure yet" above covers "Unsure"; the server still accepts it. */}
-                  {MATERIAL_PREFERENCE_OPTIONS.filter((option) => option !== "Unsure").map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {isInvoiceRequest ? (
+            {isInvoiceRequest ? (
+              <div className="grid gap-6 sm:grid-cols-2">
+                <Field id={`${id}-material`} label="Material preference">
+                  <select
+                    id={`${id}-material`}
+                    name="materialPreference"
+                    className="form-input"
+                    disabled={isPending}
+                    defaultValue=""
+                  >
+                    <option value="">Not sure yet</option>
+                    {/* "Not sure yet" above covers "Unsure"; the server still accepts it. */}
+                    {MATERIAL_PREFERENCE_OPTIONS.filter((option) => option !== "Unsure").map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
                 <Field id={`${id}-timeframe`} label="Preferred timeframe">
                   <select
                     id={`${id}-timeframe`}
@@ -753,21 +832,8 @@ export function SimpleQuoteForm({
                     ))}
                   </select>
                 </Field>
-              ) : (
-                <Field id={`${id}-assets`} label="Approximate number of dams / tanks">
-                  <input
-                    id={`${id}-assets`}
-                    name="numberOfAssetsEstimate"
-                    type="number"
-                    min={1}
-                    max={999}
-                    step={1}
-                    className="form-input"
-                    disabled={isPending}
-                  />
-                </Field>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         </details>
 

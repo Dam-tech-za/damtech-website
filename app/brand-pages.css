@@ -1810,6 +1810,77 @@
 }
 
 /* Quote form: "More details" disclosure */
+/* Supply / supply-and-install / not-sure selector on the quote form (P2-7). */
+.dt-quote-scope {
+  min-width: 0;
+  /* Inline margins only: the form's space-y-* sets the block gap. */
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Match the other field labels (a legend doesn't pick up label styles). */
+.dt-quote-scope legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+.dt-quote-scope__error {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #b42318;
+}
+
+.dt-quote-scope__options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .dt-quote-scope__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dt-quote-scope__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid #b8bfc6;
+  border-radius: var(--dt-radius);
+  background: var(--dt-white);
+  font-weight: 600;
+  color: var(--dt-ink);
+  cursor: pointer;
+}
+
+.dt-quote-scope__option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--dt-blue);
+}
+
+.dt-quote-scope__option:has(input:checked) {
+  border-color: var(--dt-blue);
+  background: var(--dt-blue-soft);
+}
+
+.dt-quote-scope__option:has(input:focus-visible) {
+  outline: 2px solid var(--dt-blue);
+  outline-offset: 2px;
+}
+
+.dt-quote-scope[aria-invalid="true"] .dt-quote-scope__option {
+  border-color: #b42318;
+}
+
 .dt-quote-more {
   border-top: 1px solid var(--dt-line);
   border-bottom: 1px solid var(--dt-line);

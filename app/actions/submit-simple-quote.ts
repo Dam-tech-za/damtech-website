@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { limitPublicRfqSubmit } from "@/lib/rate-limit/public-rfq";
 import { createRfqFromPublicSubmission } from "@/lib/rfq/create-from-public";
 import { parsePublicRfqFormData } from "@/lib/rfq/schema";
+import { checkProjectScope } from "@/lib/rfq/project-scope";
 import { notifyNewPublicRfq } from "@/lib/rfq/notify-public-rfq";
 import {
   customerMessageForCode,
@@ -52,6 +53,19 @@ export async function submitSimpleQuote(
     };
   }
 
+  const scopeProblem = checkProjectScope({
+    projectScope: parsed.data.projectScope,
+    isCatalogueRequest: Boolean(parsed.catalogueLine),
+  });
+  if (scopeProblem) {
+    return {
+      success: false,
+      error: scopeProblem,
+      code: "VALIDATION_ERROR",
+      incidentId,
+    };
+  }
+
   const submissionParsed = parseSubmissionIdFromFormData(formData);
   if (!submissionParsed.ok) {
     return {
@@ -84,7 +98,7 @@ export async function submitSimpleQuote(
         deliveryMode: "normal",
         rfqNumber: "RFQ-RECEIVED",
         rfqId: "",
-      uploadToken: "spam",
+        uploadToken: "spam",
         notificationStatus: "sent",
       };
     }

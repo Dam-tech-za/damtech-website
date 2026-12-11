@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normaliseProjectScope } from "@/lib/rfq/project-scope";
 import {
   MATERIAL_PREFERENCE_OPTIONS,
   SERVICE_OPTIONS,
@@ -62,6 +63,8 @@ export const publicRfqSubmissionSchema = z.object({
   surfaceType: z.string().max(80).optional().default(""),
   town: z.string().max(120).optional().default(""),
   deliveryAddress: z.string().max(500).optional().default(""),
+  /** "Supply only" | "Supply and install" | "Not sure" (lib/rfq/project-scope.ts). */
+  projectScope: z.string().max(40).optional().default(""),
 });
 
 export type PublicRfqSubmission = z.infer<typeof publicRfqSubmissionSchema>;
@@ -73,6 +76,8 @@ export type ParsedSimpleServiceFields = {
   tankCapacityKl?: string;
   waterproofingAreaM2?: string;
   surfaceType?: string;
+  /** Supply only / Supply and install / Not sure, from the /quote/ form. */
+  projectScope?: string;
   catalogueLine?: CatalogueLineSnapshot;
   /** First-touch landing page, referrer and campaign tags (see lib/analytics/attribution.ts). */
   attribution?: LeadAttribution;
@@ -90,6 +95,7 @@ export function buildSimpleServiceFields(
     fields.waterproofingAreaM2 = data.waterproofingAreaM2;
   }
   if (data.surfaceType) fields.surfaceType = data.surfaceType;
+  if (data.projectScope) fields.projectScope = data.projectScope;
   return fields;
 }
 
@@ -137,6 +143,7 @@ export function parsePublicRfqFormData(
     website: sanitizeString(formData.get("website"), 200),
     calculatorJson: sanitizeString(formData.get("calculatorJson"), 20000),
     materialPreference: sanitizeString(formData.get("materialPreference"), 80),
+    projectScope: normaliseProjectScope(formData.get("projectScope")),
     numberOfAssetsEstimate: sanitizeString(
       formData.get("numberOfAssetsEstimate"),
       10,
