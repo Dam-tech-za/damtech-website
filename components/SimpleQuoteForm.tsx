@@ -18,7 +18,7 @@ import {
   clearQuotePrefill,
   peekQuotePrefill,
   type QuotePrefill,
-} from "@/lib/calculator-rfq-prefill";
+} from "@/lib/quote-prefill-storage";
 import { BeginInvoiceRequestAnalytics } from "@/components/catalogue/CatalogueAnalytics";
 import { RfqProductSummary } from "@/components/catalogue/RfqProductSummary";
 import { pushCatalogueAnalytics } from "@/components/catalogue/pushCatalogueAnalytics";

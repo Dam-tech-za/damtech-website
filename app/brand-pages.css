@@ -1715,11 +1715,18 @@
 /* Quote form: site photos */
 .dt-quote-files {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding: 1.1rem 1.1rem 1.2rem;
   border: 1.5px dashed #b8bfc6;
   border-radius: var(--dt-radius);
   background: var(--dt-white);
+}
+
+/* A grid item defaults to min-width: auto, so a wide child (the file input)
+   could push the form card past its column on phones. */
+.site-quote-grid > * {
+  min-width: 0;
 }
 
 .dt-quote-files__optional {
@@ -1742,6 +1749,9 @@
 }
 
 .dt-quote-files__input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 2.75rem;
   font-size: 0.9rem;
 }

@@ -19,7 +19,7 @@ import { calculateRfqAsset, PUBLIC_QUANTITY_DISCLAIMER } from "@/lib/rfq/calcula
 import {
   clearQuotePrefill,
   peekQuotePrefill,
-} from "@/lib/calculator-rfq-prefill";
+} from "@/lib/quote-prefill-storage";
 
 const STAGES = [
   "Contact",
