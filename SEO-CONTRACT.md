@@ -107,12 +107,14 @@ Lab baseline 11 Dec 2026 (`perf-lab.mjs`, 3 runs, median; GTM and Meta Pixel blo
 
 | Route | Mobile LCP | Mobile CLS | Mobile TBT | Desktop LCP |
 |---|---|---|---|---|
-| `/` | 2.15 s | 0 | 99 ms | 1.07 s |
+| `/` | 2.21 s | 0.002\* | 89 ms | 0.89 s |
 | `/dam-liners/` | 2.03 s | 0.034 | 126 ms | 1.64 s |
 | `/steel-water-storage-tanks/` | 2.08 s | 0.027 | 128 ms | 1.61 s |
 | `/pvc-tank-liners/` | 2.06 s | 0.014 | 119 ms | 0.45 s |
 | PVC SKU page | 2.04 s | 0.003 | 116 ms | 0.46 s |
 | Blog post | 2.03 s | 0.003 | 113 ms | 0.48 s |
+
+\* Re-measured after PR #90 (hero entrance fade removed, 11 Dec 2026). The 0.002 is the Archivo font swap nudging the hero H1, which the old fade had hidden. It is accepted as the baseline; the SEO chat will remove it with a metric-matched fallback font. Other rows are from the original 11 Dec run.
 
 **Budgets for any design or animation change:**
 
