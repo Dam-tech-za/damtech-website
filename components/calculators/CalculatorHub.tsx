@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
   InfoCircleIcon,
 } from "@/components/icons/StrokeIcons";
 import { PageSectionHeader } from "@/components/PageSectionHeader";
+import { useTabIndicator } from "@/components/calculators/useTabIndicator";
 import { PublicRfqWizard } from "@/components/PublicRfqWizard";
 import {
   CALCULATOR_FAQS,
@@ -217,6 +218,8 @@ export function CalculatorHub({
       ? initialCalculatorId
       : DEFAULT_CALCULATOR_ID;
   const [selectedId, setSelectedId] = useState(startingId);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabIndicatorRef = useTabIndicator(tabListRef, selectedId);
   const [formValues, setFormValues] = useState<Record<string, string>>(() =>
     buildDefaultValues(
       CALCULATORS.find((calc) => calc.id === startingId) ?? CALCULATORS[0]!,
@@ -452,10 +455,12 @@ export function CalculatorHub({
         </div>
 
         <div
+          ref={tabListRef}
           className="calc-selector-grid calc-tabs mt-8 hidden lg:grid"
           role="tablist"
           aria-label="Calculator selection"
         >
+          <span ref={tabIndicatorRef} className="calc-tabs__indicator" aria-hidden />
           {CALCULATORS.map((calc) => {
             const Icon = calc.icon;
             const isActive = calc.id === selectedId;
