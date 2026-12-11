@@ -2224,3 +2224,90 @@
 .calc-tabs {
   position: relative;
 }
+
+/* ------------------------------------------------------------------ */
+/* Earth-dam liner cross-section (MOTION-SPEC M24, /hdpe-dam-lining/).  */
+/* Space reserved by aspect-ratio; labels and caption never animate.    */
+/* ------------------------------------------------------------------ */
+
+.dt-xsection {
+  margin: 0;
+  max-width: 56rem;
+}
+.dt-xsection__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 260;
+}
+.dt-xsection__earth {
+  fill: color-mix(in srgb, var(--dt-ink) 7%, var(--dt-cream));
+}
+.dt-xsection__trench {
+  fill: none;
+  stroke: var(--dt-ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+.dt-xsection__water {
+  fill: color-mix(in srgb, var(--dt-blue) 18%, #fff);
+}
+.dt-xsection__geo {
+  fill: none;
+  stroke: var(--dt-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.dt-xsection__liner {
+  fill: none;
+  stroke: var(--dt-blue);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dt-xsection__lead {
+  fill: none;
+  stroke: var(--dt-ink);
+  stroke-width: 1;
+}
+.dt-xsection__label {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--dt-ink);
+}
+@media (max-width: 640px) {
+  .dt-xsection__label {
+    font-size: 22px;
+  }
+}
+.dt-xsection__caption {
+  margin-top: 1rem;
+  max-width: 40rem;
+  color: var(--dt-ink-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .dt-xsection__svg {
+      view-timeline-name: --dt-xsection;
+    }
+    .dt-xsection__liner,
+    .dt-xsection__lead {
+      stroke-dasharray: 1;
+      animation: dt-draw linear both;
+      animation-timing-function: var(--dt-ease-in-out);
+      animation-timeline: --dt-xsection;
+      animation-range: entry 10% entry 80%;
+    }
+    .dt-xsection__lead {
+      animation-range: entry 60% entry 100%;
+    }
+    .dt-xsection__water,
+    .dt-xsection__geo {
+      animation: dt-fill-in linear both;
+      animation-timeline: --dt-xsection;
+      animation-range: entry 30% entry 90%;
+    }
+  }
+}
