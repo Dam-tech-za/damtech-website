@@ -7,7 +7,6 @@ import {
   createMerchantReturnPolicySchema,
   createOfferMerchantReturnPolicy,
   createOfferShippingDetails,
-  createShippingServiceSchema,
 } from "./catalogue/merchant-policies.ts";
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_ALT, IMAGE_PATHS, altForImagePath } from "./images";
 import { OG_IMAGE_DERIVATIVES } from "./og-images.generated";
@@ -376,7 +375,6 @@ export function createOrganizationSchema() {
       url: absoluteUrl(BLOG_AUTHOR.path),
     },
     hasMerchantReturnPolicy: createMerchantReturnPolicySchema(),
-    hasShippingService: createShippingServiceSchema(),
   };
 }
 

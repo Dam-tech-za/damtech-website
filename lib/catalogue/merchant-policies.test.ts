@@ -66,10 +66,12 @@ describe("Merchant shipping policy schema", () => {
       "ZA",
     );
     assert.equal(offerShipping["@type"], "OfferShippingDetails");
-    assert.equal(
-      (offerShipping.hasShippingService as Record<string, unknown>)["@id"],
-      merchantShippingServiceId(),
-    );
+    const offerService = offerShipping.hasShippingService as Record<string, unknown>;
+    assert.equal(offerService["@id"], merchantShippingServiceId());
+    assert.equal(offerService["@type"], "ShippingService");
+    // Business days are Monday to Friday.
+    const days = (service.handlingTime as Record<string, unknown>).businessDays as string[];
+    assert.deepEqual(days.map((d) => d.replace("https://schema.org/", "")), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
     assert.doesNotMatch(json, /"shippingRate"/);
     assert.doesNotMatch(json, /"value":\s*0/);
     assert.match(MERCHANT_SHIPPING_POLICY_COPY.description, /kilograms/i);
@@ -111,7 +113,8 @@ describe("JSON-LD wiring", () => {
   it("attaches return and shipping fields to Organization and Product offers", () => {
     const seo = readFileSync(join(root, "lib/seo.ts"), "utf8");
     assert.match(seo, /hasMerchantReturnPolicy: createMerchantReturnPolicySchema\(\)/);
-    assert.match(seo, /hasShippingService: createShippingServiceSchema\(\)/);
+    // The 5–10 day catalogue ShippingService is on catalogue offers only, never the Organization.
+    assert.doesNotMatch(seo, /hasShippingService/);
     assert.match(seo, /hasMerchantReturnPolicy: createOfferMerchantReturnPolicy\(\)/);
     assert.match(seo, /shippingDetails: createOfferShippingDetails\(\)/);
     assert.match(seo, /validFrom: PRODUCT_PRICE_VALID_FROM/);

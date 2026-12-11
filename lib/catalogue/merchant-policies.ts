@@ -25,8 +25,6 @@ const BUSINESS_DAYS = [
   "https://schema.org/Wednesday",
   "https://schema.org/Thursday",
   "https://schema.org/Friday",
-  "https://schema.org/Saturday",
-  "https://schema.org/Sunday",
 ] as const;
 
 function origin(): string {
@@ -183,9 +181,10 @@ export function createOfferShippingDetails(): Record<string, unknown> {
         unitCode: "DAY",
       },
     },
-    hasShippingService: {
-      "@id": merchantShippingServiceId(),
-    },
+    // The reservoir catalogue's ShippingService (5–10 + 3–5 business days) sits on
+    // catalogue offers only, not on the sitewide Organization, so pages without
+    // catalogue products (home, PVC tank liners) carry no 5–10 day lead time.
+    hasShippingService: createShippingServiceSchema(),
   };
 }
 
