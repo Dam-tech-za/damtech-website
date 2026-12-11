@@ -34,8 +34,9 @@ export function MobileStickyCta() {
     return () => observer.disconnect();
   }, []);
 
-  // The shareable quote link (/rq/) is itself the quote form: the bar would only cover it.
-  if (pathname?.startsWith("/rq")) return null;
+  // The shareable quote link (/rq/) and the quote pages are themselves the quote form:
+  // the bar would only cover the field being typed into.
+  if (pathname?.startsWith("/rq") || pathname?.startsWith("/quote")) return null;
 
   return (
     <div data-track-location="mobile_sticky_bar"

@@ -7,11 +7,18 @@ import { useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
   type ReactNode,
 } from "react";
 import { submitSimpleQuote } from "@/app/actions/submit-simple-quote";
+import { createRfqUploadUrlAction } from "@/app/actions/rfq-upload";
+import {
+  clearQuotePrefill,
+  peekQuotePrefill,
+  type QuotePrefill,
+} from "@/lib/quote-prefill-storage";
 import { BeginInvoiceRequestAnalytics } from "@/components/catalogue/CatalogueAnalytics";
 import { RfqProductSummary } from "@/components/catalogue/RfqProductSummary";
 import { pushCatalogueAnalytics } from "@/components/catalogue/pushCatalogueAnalytics";
@@ -94,6 +101,68 @@ function ProvinceSelect({ id, disabled }: { id: string; disabled: boolean }) {
   );
 }
 
+/** Same limits as the public upload page (`app/actions/rfq-upload.ts`). */
+const MAX_SITE_FILES = 5;
+const MAX_SITE_FILE_BYTES = 20 * 1024 * 1024;
+const SITE_FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
+function formatBytes(bytes: number) {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** Upload site photos to the new RFQ. Never throws: returns how many failed. */
+async function uploadSiteFiles(
+  rfqId: string,
+  token: string,
+  files: File[],
+  onProgress: (done: number) => void,
+): Promise<number> {
+  let failed = 0;
+  // Loaded only when someone actually attaches files, so the form page stays light.
+  const { createClient } = await import("@/lib/supabase/client");
+  const supabase = createClient();
+  for (const [index, file] of files.entries()) {
+    onProgress(index);
+    try {
+      const prepared = await createRfqUploadUrlAction({
+        rfqId,
+        token,
+        fileName: file.name,
+        mimeType: file.type,
+        fileSize: file.size,
+        category: "site_photographs",
+      });
+      if (!prepared.ok) {
+        failed += 1;
+        continue;
+      }
+      const { error } = await supabase.storage
+        .from("rfq-attachments")
+        .uploadToSignedUrl(prepared.path, prepared.token, file);
+      if (error) failed += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+  onProgress(files.length);
+  return failed;
+}
+
+function setFieldValue(form: HTMLFormElement, name: string, value?: string) {
+  if (!value) return;
+  const field = form.elements.namedItem(name);
+  if (
+    (field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement ||
+      field instanceof HTMLSelectElement) &&
+    !field.value
+  ) {
+    field.value = value;
+  }
+}
+
 function pushQuoteAnalytics(
   rfqNumber: string,
   catalogueLine?: CatalogueLineSnapshot | null,
@@ -138,6 +207,12 @@ export function SimpleQuoteForm({
   const [service, setService] = useState(catalogueLine?.rfqService ?? defaultService);
   const [formStartedAt] = useState(() => Date.now());
   const [submissionId] = useState(() => clientUuid());
+  const [siteFiles, setSiteFiles] = useState<File[]>([]);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [prefill, setPrefill] = useState<QuotePrefill | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const isInvoiceRequest = Boolean(catalogueLine);
 
   const serviceHints = useMemo(() => {
@@ -152,10 +227,64 @@ export function SimpleQuoteForm({
     return { lining, tank, waterproof };
   }, [service]);
 
+  // Calculator → quote handoff: the calculator stores its inputs and results in
+  // sessionStorage (never the URL); fill the matching fields once, then forget them.
   useEffect(() => {
-    // Soft timing signal for bots completing instantly — checked server-side optionally later.
-    void formStartedAt;
-  }, [formStartedAt]);
+    if (isInvoiceRequest) return;
+    const stored = peekQuotePrefill();
+    if (!stored) return;
+    clearQuotePrefill();
+    const form = formRef.current;
+    if (!form) return;
+    // Reading browser storage after hydration is the point of this effect.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setPrefill(stored);
+    if (stored.serviceRequired) setService((current) => current || stored.serviceRequired!);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    setFieldValue(form, "projectSize", stored.projectSize);
+    setFieldValue(form, "projectLocation", stored.projectLocation);
+    setFieldValue(form, "province", stored.province);
+    setFieldValue(form, "company", stored.company);
+    setFieldValue(form, "message", stored.message);
+  }, [isInvoiceRequest]);
+
+  function clearPrefill() {
+    const form = formRef.current;
+    if (form && prefill) {
+      for (const name of ["projectSize", "projectLocation", "message"] as const) {
+        const field = form.elements.namedItem(name);
+        const expected =
+          name === "message" ? prefill.message : name === "projectSize" ? prefill.projectSize : prefill.projectLocation;
+        if (
+          (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
+          field.value === expected
+        ) {
+          field.value = "";
+        }
+      }
+    }
+    setPrefill(null);
+  }
+
+  function handleFilesChosen(list: FileList | null) {
+    if (!list) return;
+    const picked = [...siteFiles];
+    const skipped: string[] = [];
+    for (const file of Array.from(list)) {
+      if (!SITE_FILE_TYPES.includes(file.type)) {
+        skipped.push(`${file.name} (use JPG, PNG, WebP or PDF)`);
+      } else if (file.size > MAX_SITE_FILE_BYTES) {
+        skipped.push(`${file.name} (over 20 MB)`);
+      } else if (picked.length >= MAX_SITE_FILES) {
+        skipped.push(`${file.name} (5 files maximum)`);
+      } else {
+        picked.push(file);
+      }
+    }
+    setSiteFiles(picked);
+    setFileNote(skipped.length ? `Not added: ${skipped.join(", ")}.` : null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -197,6 +326,11 @@ export function SimpleQuoteForm({
         submittedLine,
         String(formData.get("serviceRequired") ?? ""),
       );
+      // Site photos go up before the success page, using the same signed-upload
+      // path as the upload page. A failed upload never blocks the enquiry.
+      if (siteFiles.length > 0 && result.rfqId && result.uploadToken !== "spam") {
+        await uploadSiteFiles(result.rfqId, result.uploadToken, siteFiles, setUploadProgress);
+      }
       // Upload token travels via sessionStorage, never the URL (analytics records URLs).
       rememberRfqSuccess(result.rfqNumber, result.uploadToken);
       const params = new URLSearchParams({ ref: result.rfqNumber });
@@ -225,7 +359,22 @@ export function SimpleQuoteForm({
         </p>
       )}
 
+      {prefill ? (
+        <div className="dt-quote-prefill" role="status">
+          <p className="dt-quote-prefill__label">From your {prefill.sourceCalculatorName}</p>
+          <p className="dt-quote-prefill__text">
+            {[prefill.projectSize, prefill.projectLocation].filter(Boolean).join(" · ") ||
+              "Your calculator inputs and results are in the message below."}
+            {" "}Check the fields below and add anything else.
+          </p>
+          <button type="button" className="dt-quote-prefill__clear" onClick={clearPrefill}>
+            Clear
+          </button>
+        </div>
+      ) : null}
+
       <form
+        ref={formRef}
         id={id}
         onSubmit={handleSubmit}
         className="mt-6 space-y-6"
@@ -324,48 +473,164 @@ export function SimpleQuoteForm({
           )}
         </Field>
 
-        {isInvoiceRequest ? null : (
-          <Field id={`${id}-province`} label="Province" required>
-            <ProvinceSelect id={`${id}-province`} disabled={isPending} />
-          </Field>
+        {isInvoiceRequest ? (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field id={`${id}-province`} label="Province" required>
+                <ProvinceSelect id={`${id}-province`} disabled={isPending} />
+              </Field>
+              <Field id={`${id}-town`} label="Town / project location" required>
+                <input
+                  id={`${id}-town`}
+                  name="town"
+                  type="text"
+                  required
+                  placeholder="Town or nearest town"
+                  className="form-input"
+                  disabled={isPending}
+                />
+              </Field>
+            </div>
+            <Field
+              id={`${id}-delivery`}
+              label="Delivery address or delivery location"
+              required
+              hint="Needed so Damtech can calculate transport. Transport is excluded from the kit price."
+            >
+              <textarea
+                id={`${id}-delivery`}
+                name="deliveryAddress"
+                required
+                rows={3}
+                placeholder="Farm name, street, GPS or site access notes"
+                className="form-input"
+                disabled={isPending}
+              />
+            </Field>
+          </>
+        ) : (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field id={`${id}-province`} label="Province" required>
+                <ProvinceSelect id={`${id}-province`} disabled={isPending} />
+              </Field>
+              <Field id={`${id}-location`} label="Town / site location">
+                <input
+                  id={`${id}-location`}
+                  name="projectLocation"
+                  type="text"
+                  placeholder="Town, district or farm name"
+                  className="form-input"
+                  disabled={isPending}
+                />
+              </Field>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                id={`${id}-size`}
+                label="Approximate size"
+                hint="A rough figure is fine."
+              >
+                <input
+                  id={`${id}-size`}
+                  name="projectSize"
+                  type="text"
+                  placeholder="e.g. 5 000 m² liner or 250 kL tank"
+                  className="form-input"
+                  disabled={isPending}
+                />
+              </Field>
+              <Field id={`${id}-timeframe`} label="Preferred timeframe">
+                <select
+                  id={`${id}-timeframe`}
+                  name="preferredTimeframe"
+                  className="form-input"
+                  disabled={isPending}
+                  defaultValue=""
+                >
+                  <option value="">Select timeframe</option>
+                  {TIMEFRAME_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </>
         )}
 
-        {isInvoiceRequest ? (
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field id={`${id}-province`} label="Province" required>
-              <ProvinceSelect id={`${id}-province`} disabled={isPending} />
-            </Field>
-            <Field id={`${id}-town`} label="Town / project location" required>
+        {serviceHints.lining ? (
+          <div className="grid gap-6 sm:grid-cols-3">
+            <Field id={`${id}-dam-type`} label="Dam / reservoir type">
               <input
-                id={`${id}-town`}
-                name="town"
+                id={`${id}-dam-type`}
+                name="damType"
                 type="text"
-                required
-                placeholder="Town or nearest town"
+                placeholder="Earth dam, concrete, etc."
+                className="form-input"
+                disabled={isPending}
+              />
+            </Field>
+            <Field id={`${id}-lining-area`} label="Approx lining area">
+              <input
+                id={`${id}-lining-area`}
+                name="liningAreaValue"
+                type="text"
+                className="form-input"
+                disabled={isPending}
+              />
+            </Field>
+            <Field id={`${id}-lining-unit`} label="Area unit">
+              <select
+                id={`${id}-lining-unit`}
+                name="liningAreaUnit"
+                className="form-input"
+                disabled={isPending}
+                defaultValue="m2"
+              >
+                <option value="m2">m²</option>
+                <option value="ha">ha</option>
+              </select>
+            </Field>
+          </div>
+        ) : null}
+
+        {serviceHints.tank ? (
+          <Field id={`${id}-tank-kl`} label="Approx tank capacity (kL)">
+            <input
+              id={`${id}-tank-kl`}
+              name="tankCapacityKl"
+              type="text"
+              placeholder="e.g. 250"
+              className="form-input"
+              disabled={isPending}
+            />
+          </Field>
+        ) : null}
+
+        {serviceHints.waterproof ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field id={`${id}-wp-area`} label="Approx waterproofing area (m²)">
+              <input
+                id={`${id}-wp-area`}
+                name="waterproofingAreaM2"
+                type="text"
+                className="form-input"
+                disabled={isPending}
+              />
+            </Field>
+            <Field id={`${id}-surface`} label="Surface type">
+              <input
+                id={`${id}-surface`}
+                name="surfaceType"
+                type="text"
+                placeholder="Roof, foundation, podium…"
                 className="form-input"
                 disabled={isPending}
               />
             </Field>
           </div>
-        ) : null}
-
-        {isInvoiceRequest ? (
-          <Field
-            id={`${id}-delivery`}
-            label="Delivery address or delivery location"
-            required
-            hint="Needed so Damtech can calculate transport. Transport is excluded from the kit price."
-          >
-            <textarea
-              id={`${id}-delivery`}
-              name="deliveryAddress"
-              required
-              rows={3}
-              placeholder="Farm name, street, GPS or site access notes"
-              className="form-input"
-              disabled={isPending}
-            />
-          </Field>
         ) : null}
 
         <Field
@@ -390,19 +655,58 @@ export function SimpleQuoteForm({
           />
         </Field>
 
-        <details className="group rounded-2xl border border-slate-200 bg-slate-50 open:bg-white open:shadow-sm">
-          <summary className="cursor-pointer list-none px-5 py-4 font-semibold text-navy marker:content-none [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center justify-between gap-3">
-              <span>Optional project details</span>
-              <span className="text-sm font-normal text-subtle group-open:hidden">
-                Company, size, location, timeframe
-              </span>
-              <span className="hidden text-sm font-normal text-subtle group-open:inline">
-                Hide details
-              </span>
+        <div className="dt-quote-files">
+          <label htmlFor={`${id}-files`} className="form-label">
+            Site photos or drawings <span className="dt-quote-files__optional">optional</span>
+          </label>
+          <p className="dt-quote-files__hint">
+            Up to 5 files: JPG, PNG, WebP or PDF, 20 MB each. Photos of the dam,
+            tank or roof help us quote faster.
+          </p>
+          <input
+            ref={fileInputRef}
+            id={`${id}-files`}
+            type="file"
+            multiple
+            accept={SITE_FILE_TYPES.join(",")}
+            className="dt-quote-files__input"
+            disabled={isPending || siteFiles.length >= MAX_SITE_FILES}
+            onChange={(event) => handleFilesChosen(event.target.files)}
+          />
+          {siteFiles.length > 0 ? (
+            <ul className="dt-quote-files__list">
+              {siteFiles.map((file, index) => (
+                <li key={`${file.name}-${index}`}>
+                  <span className="dt-quote-files__name">{file.name}</span>
+                  <span className="dt-quote-files__size">{formatBytes(file.size)}</span>
+                  <button
+                    type="button"
+                    className="dt-quote-files__remove"
+                    disabled={isPending}
+                    onClick={() => setSiteFiles((files) => files.filter((_, i) => i !== index))}
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {fileNote ? (
+            <p className="dt-quote-files__note" role="status">
+              {fileNote}
+            </p>
+          ) : null}
+        </div>
+
+        <details className="dt-quote-more">
+          <summary className="dt-quote-more__summary">
+            <span>More details (optional)</span>
+            <span className="dt-quote-more__meta">
+              {isInvoiceRequest ? "Company, material, timeframe" : "Company, material, number of dams or tanks"}
             </span>
           </summary>
-          <div className="space-y-6 border-t border-slate-200 px-5 py-5">
+          <div className="dt-quote-more__body">
             <Field id={`${id}-company`} label="Company / farm / organisation">
               <input
                 id={`${id}-company`}
@@ -413,34 +717,6 @@ export function SimpleQuoteForm({
                 disabled={isPending}
               />
             </Field>
-
-            {isInvoiceRequest ? null : (
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field
-                id={`${id}-size`}
-                label="Approximate dam / tank / project size"
-              >
-                <input
-                  id={`${id}-size`}
-                  name="projectSize"
-                  type="text"
-                  placeholder="e.g. 5 000 m² liner or 250 kL tank"
-                  className="form-input"
-                  disabled={isPending}
-                />
-              </Field>
-              <Field id={`${id}-location`} label="Project location">
-                <input
-                  id={`${id}-location`}
-                  name="projectLocation"
-                  type="text"
-                  placeholder="Town, district or farm name"
-                  className="form-input"
-                  disabled={isPending}
-                />
-              </Field>
-            </div>
-            )}
 
             <div className="grid gap-6 sm:grid-cols-2">
               <Field id={`${id}-material`} label="Material preference">
@@ -460,116 +736,38 @@ export function SimpleQuoteForm({
                   ))}
                 </select>
               </Field>
-              {isInvoiceRequest ? null : (
-              <Field id={`${id}-assets`} label="Approximate number of dams / tanks">
-                <input
-                  id={`${id}-assets`}
-                  name="numberOfAssetsEstimate"
-                  type="number"
-                  min={1}
-                  max={999}
-                  step={1}
-                  className="form-input"
-                  disabled={isPending}
-                />
-              </Field>
-              )}
-            </div>
-
-            <Field id={`${id}-timeframe`} label="Preferred timeframe">
-              <select
-                id={`${id}-timeframe`}
-                name="preferredTimeframe"
-                className="form-input"
-                disabled={isPending}
-                defaultValue=""
-              >
-                <option value="">Select timeframe</option>
-                {TIMEFRAME_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            {serviceHints.lining ? (
-              <div className="grid gap-6 sm:grid-cols-3">
-                <Field id={`${id}-dam-type`} label="Dam / reservoir type">
-                  <input
-                    id={`${id}-dam-type`}
-                    name="damType"
-                    type="text"
-                    placeholder="Earth dam, concrete, etc."
-                    className="form-input"
-                    disabled={isPending}
-                  />
-                </Field>
-                <Field id={`${id}-lining-area`} label="Approx lining area">
-                  <input
-                    id={`${id}-lining-area`}
-                    name="liningAreaValue"
-                    type="text"
-                    className="form-input"
-                    disabled={isPending}
-                  />
-                </Field>
-                <Field id={`${id}-lining-unit`} label="Area unit">
+              {isInvoiceRequest ? (
+                <Field id={`${id}-timeframe`} label="Preferred timeframe">
                   <select
-                    id={`${id}-lining-unit`}
-                    name="liningAreaUnit"
+                    id={`${id}-timeframe`}
+                    name="preferredTimeframe"
                     className="form-input"
                     disabled={isPending}
-                    defaultValue="m2"
+                    defaultValue=""
                   >
-                    <option value="m2">m²</option>
-                    <option value="ha">ha</option>
+                    <option value="">Select timeframe</option>
+                    {TIMEFRAME_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
                   </select>
                 </Field>
-              </div>
-            ) : null}
-
-            {serviceHints.tank ? (
-              <Field id={`${id}-tank-kl`} label="Approx tank capacity (kL)">
-                <input
-                  id={`${id}-tank-kl`}
-                  name="tankCapacityKl"
-                  type="text"
-                  placeholder="e.g. 250"
-                  className="form-input"
-                  disabled={isPending}
-                />
-              </Field>
-            ) : null}
-
-            {serviceHints.waterproof ? (
-              <div className="grid gap-6 sm:grid-cols-2">
-                <Field id={`${id}-wp-area`} label="Approx waterproofing area (m²)">
+              ) : (
+                <Field id={`${id}-assets`} label="Approximate number of dams / tanks">
                   <input
-                    id={`${id}-wp-area`}
-                    name="waterproofingAreaM2"
-                    type="text"
+                    id={`${id}-assets`}
+                    name="numberOfAssetsEstimate"
+                    type="number"
+                    min={1}
+                    max={999}
+                    step={1}
                     className="form-input"
                     disabled={isPending}
                   />
                 </Field>
-                <Field id={`${id}-surface`} label="Surface type">
-                  <input
-                    id={`${id}-surface`}
-                    name="surfaceType"
-                    type="text"
-                    placeholder="Roof, foundation, podium…"
-                    className="form-input"
-                    disabled={isPending}
-                  />
-                </Field>
-              </div>
-            ) : null}
-
-            <p className="text-xs text-subtle">
-              After you submit, you can optionally upload photos or drawings from
-              the confirmation page.
-            </p>
+              )}
+            </div>
           </div>
         </details>
 
@@ -598,7 +796,9 @@ export function SimpleQuoteForm({
             className="btn-primary min-h-11 w-full sm:w-auto disabled:opacity-60"
             disabled={isPending}
           >
-            {isPending
+            {uploadProgress !== null && uploadProgress < siteFiles.length
+              ? `Uploading ${uploadProgress + 1} of ${siteFiles.length}…`
+              : isPending
               ? "Submitting..."
               : isInvoiceRequest
                 ? "Submit invoice request"

@@ -23,6 +23,8 @@ export type SubmitSimpleQuoteResult =
       success: true;
       deliveryMode: "normal";
       rfqNumber: string;
+      /** Lets the form upload site photos before the success page. Empty for spam. */
+      rfqId: string;
       uploadToken: string;
       notificationStatus: PublicRfqNotificationStatus;
     }
@@ -81,7 +83,8 @@ export async function submitSimpleQuote(
         success: true,
         deliveryMode: "normal",
         rfqNumber: "RFQ-RECEIVED",
-        uploadToken: "spam",
+        rfqId: "",
+      uploadToken: "spam",
         notificationStatus: "sent",
       };
     }
@@ -100,6 +103,7 @@ export async function submitSimpleQuote(
       success: true,
       deliveryMode: "normal",
       rfqNumber: "RFQ-RECEIVED",
+      rfqId: "",
       uploadToken: "spam",
       notificationStatus: "sent",
     };
@@ -183,6 +187,7 @@ export async function submitSimpleQuote(
       success: true,
       deliveryMode: "normal",
       rfqNumber: created.rfqNumber,
+      rfqId: created.rfqId,
       uploadToken: created.uploadToken,
       notificationStatus: "sent",
     };
@@ -198,6 +203,7 @@ export async function submitSimpleQuote(
     success: true,
     deliveryMode: "normal",
     rfqNumber: created.rfqNumber,
+    rfqId: created.rfqId,
     uploadToken: created.uploadToken,
     notificationStatus,
   };
