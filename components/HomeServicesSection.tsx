@@ -151,7 +151,7 @@ export function HomeServicesSection() {
       <VerseBanner />
 
       <div className="site-shell">
-        <div className="dt-maintenance">
+        <div className="dt-maintenance" data-reveal>
           <div className="dt-maintenance__copy">
             <p className="dt-eyebrow">MAINTENANCE</p>
             <h3 className="dt-display dt-display--lg">Maintenance &amp; Aftercare</h3>

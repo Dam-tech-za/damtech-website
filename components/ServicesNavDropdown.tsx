@@ -11,7 +11,7 @@ function ChevronIcon({ open }: { open: boolean }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+      className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
       aria-hidden
     >
       <path strokeLinecap="round" d="m6 9 6 6 6-6" />

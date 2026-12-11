@@ -452,7 +452,7 @@ export function CalculatorHub({
         </div>
 
         <div
-          className="calc-selector-grid mt-8 hidden lg:grid"
+          className="calc-selector-grid calc-tabs mt-8 hidden lg:grid"
           role="tablist"
           aria-label="Calculator selection"
         >
@@ -722,7 +722,7 @@ export function CalculatorHub({
 
         <div className="calc-use-cases__grid mt-8">
           {CALCULATOR_USE_CASES.map((useCase) => (
-            <article key={useCase.id} className="calc-use-case-card">
+            <article key={useCase.id} className="calc-use-case-card" data-reveal>
               <h3 className="calc-use-case-card__title">{useCase.title}</h3>
               <p className="calc-use-case-card__desc">{useCase.description}</p>
               <p className="calc-use-case-card__recommended">
