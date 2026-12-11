@@ -72,12 +72,13 @@ export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
   approvedBy: "André de Lange (owner)",
   approvedOn: "2026-12-03",
   perM2: {
-    pvc_550: { supply: [125, 140], installed: [130, 160] },
+    // Installation is quoted per site (owner, 11 Dec 2026).
+    pvc_550: { supply: [125, 140] },
     pvc_850: { supply: [175, 200] },
   },
   examples: {
-    "10x10x2": { pvc_550: { supply: 17_500, installed: 19_500 } },
-    "20x20x3": { pvc_550: { supply: 64_000, installed: 66_000 } },
+    "10x10x2": { pvc_550: { supply: 17_500 } },
+    "20x20x3": { pvc_550: { supply: 64_000 } },
   },
   notes: [
     "Includes a 1 m anchor trench strip around the top; digging the trench is part of earthworks, which are excluded, as is transport (quoted by distance).",
@@ -88,8 +89,8 @@ export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
 /** One sentence on the published PVC rates, or null when none are published. */
 export function pvcRateSentence(): string | null {
   const p = PUBLISHED_LINER_PRICES?.perM2.pvc_550;
-  if (!p?.supply || !p.installed) return null;
-  return `PVC 550 gsm dam lining costs ${formatRange(p.supply)} per m² of dam surface supplied, or ${formatRange(p.installed)} per m² installed, incl. VAT. Smaller dams sit at the top of the range and large dams at the bottom.`;
+  if (!p?.supply) return null;
+  return `PVC 550 gsm dam lining costs ${formatRange(p.supply)} per m² of dam surface supplied, incl. VAT; installation is quoted per site. Smaller dams sit at the top of the range and large dams at the bottom.`;
 }
 
 export const LINER_LABELS: Record<LinerKey, string> = {
@@ -113,18 +114,32 @@ export function formatRange([a, b]: PriceRange): string {
   return a === b ? formatRand(a) : `${formatRand(a)} – ${formatRand(b)}`;
 }
 
+/** Liner to order uses Damtech's PVC method (3 m rolls); HDPE (rolls about 7 m wide) is laid out per dam. */
+export function guideIncludesPvc(liners: readonly LinerKey[]): boolean {
+  return liners.some((l) => l.startsWith("pvc"));
+}
+
 /** FAQ entries built from the guide, so the numbers on the page and in the schema match. */
-export function guideFaqs(): { question: string; answer: string }[] {
+export function guideFaqs(liners: readonly LinerKey[] = ["pvc_550"]): { question: string; answer: string }[] {
+  const pvc = guideIncludesPvc(liners);
   const r20 = GUIDE_ROWS.find((r) => r.id === "20x20x3")!;
   const r10 = GUIDE_ROWS.find((r) => r.id === "10x10x2")!;
   return [
     {
       question: "How much dam liner do I need for a 20 x 20 m dam that is 3 m deep?",
-      answer: `A 20 × 20 m dam (measured at the top), 3 m deep with 2:1 side slopes, has a floor of ${r20.floor} and about ${r20.surfaceM2} m² of dam surface to line, including 1 m of liner into an anchor trench around the top. It holds roughly ${groupThousands(r20.volumeKl)} kL. Because PVC comes in 3 m rolls that overlap, about ${r20.orderM2} m² of liner is used. Damtech confirms the final area after measuring the dam.`,
+      answer: `A 20 × 20 m dam (measured at the top), 3 m deep with 2:1 side slopes, has a floor of ${r20.floor} and about ${r20.surfaceM2} m² of dam surface to line, including 1 m of liner into an anchor trench around the top. It holds roughly ${groupThousands(r20.volumeKl)} kL. ${
+        pvc
+          ? `Because PVC comes in 3 m rolls that overlap, about ${r20.orderM2} m² of PVC liner is used.`
+          : "HDPE comes in rolls about 7 m wide that are welded on site, so the liner to order is worked out from the dam's layout when we quote."
+      } Damtech confirms the final area after measuring the dam.`,
     },
     {
       question: "How much liner does a small 10 x 10 m dam need?",
-      answer: `A 10 × 10 m dam, 2 m deep with 2:1 slopes, has about ${r10.surfaceM2} m² of dam surface (floor and walls). With roll overlaps and offcuts, about ${r10.orderM2} m² of liner is used.`,
+      answer: `A 10 × 10 m dam, 2 m deep with 2:1 slopes, has about ${r10.surfaceM2} m² of dam surface (floor and walls). ${
+        pvc
+          ? `With PVC roll overlaps and offcuts, about ${r10.orderM2} m² of liner is used.`
+          : "The HDPE liner to order depends on the roll layout and is confirmed when we quote."
+      }`,
     },
   ];
 }

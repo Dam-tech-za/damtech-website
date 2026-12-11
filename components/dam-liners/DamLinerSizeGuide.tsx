@@ -9,6 +9,7 @@ import {
   formatRand,
   formatRange,
   groupThousands,
+  guideIncludesPvc,
   type LinerKey,
 } from "@/lib/dam-liner-guide";
 
@@ -25,6 +26,11 @@ type Props = {
  */
 export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "liner-size-guide" }: Props) {
   const prices = PUBLISHED_LINER_PRICES;
+  const showOrder = guideIncludesPvc(liners);
+  const hasHdpe = liners.some((l) => l.startsWith("hdpe"));
+  const rollNote = showOrder
+    ? `Liner to order allows for PVC's 3 m rolls overlapping and offcuts${hasHdpe ? "; HDPE comes in rolls about 7 m wide and is laid out per dam" : ""}.`
+    : "HDPE comes in rolls about 7 m wide that are welded on site, so the liner to order is worked out from your dam's layout when we quote.";
   const perM2 = prices ? liners.filter((l) => prices.perM2[l]).map((l) => [l, prices.perM2[l]!] as const) : [];
   const exampleCols = prices?.examples
     ? liners.flatMap((l) =>
@@ -41,7 +47,9 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
           id={id}
           eyebrow="SIZE GUIDE"
           title="How Much Dam Liner Do You Need?"
-          intro="Dam surface is the floor plus the walls, measured the way we quote. Liner to order adds the roll overlaps and offcuts. Two typical farm dams as worked examples."
+          intro={`Dam surface is the floor plus the walls, measured the way we quote.${
+            showOrder ? " Liner to order adds the roll overlaps and offcuts." : ""
+          } Two typical farm dams as worked examples.`}
         />
       </SiteSection>
       <SiteSection tone="muted">
@@ -62,7 +70,7 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
                     <tr key={key}>
                       <td>{LINER_LABELS[key]}</td>
                       <td>{v.supply ? formatRange(v.supply) : "Not offered"}</td>
-                      <td>{v.installed ? formatRange(v.installed) : "Not offered"}</td>
+                      <td>{v.installed ? formatRange(v.installed) : "Installation quoted per site"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -80,7 +88,7 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
                   <th scope="col">Floor</th>
                   <th scope="col">Holds about</th>
                   <th scope="col">Dam surface</th>
-                  <th scope="col">Liner to order</th>
+                  {showOrder ? <th scope="col">Liner to order</th> : null}
                   {exampleCols.map(({ l, scope }) => (
                     <th key={`${l}-${scope}`} scope="col">{`${LINER_LABELS[l]} ${scope === "supply" ? "supplied" : "installed"}, incl. VAT`}</th>
                   ))}
@@ -93,7 +101,7 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
                     <td>{r.floor}</td>
                     <td>{groupThousands(r.volumeKl)} kL</td>
                     <td>{groupThousands(r.surfaceM2)} m²</td>
-                    <td>{groupThousands(r.orderM2)} m²</td>
+                    {showOrder ? <td>{groupThousands(r.orderM2)} m²</td> : null}
                     {exampleCols.map(({ l, scope }) => {
                       const v = prices?.examples?.[r.id]?.[l]?.[scope];
                       return <td key={`${l}-${scope}`}>{v ? `about ${formatRand(v)}` : "On request"}</td>;
@@ -104,7 +112,7 @@ export function DamLinerSizeGuide({ liners = ["pvc_550", "hdpe_1_5"], id = "line
             </table>
           </div>
           <p className="text-sm text-subtle">
-            {`Top size measured at the top of the bank, ${GUIDE_SIDE_SLOPE}:1 side slopes, walls lined to the top and 1 m into an anchor trench around it. Liner to order allows for 3 m rolls overlapping and offcuts. ${
+            {`Top size measured at the top of the bank, ${GUIDE_SIDE_SLOPE}:1 side slopes, walls lined to the top and 1 m into an anchor trench around it. ${rollNote} ${
               perM2.length && prices?.notes?.length
                 ? prices.notes.join(" ")
                 : "Prices for these liners are on request. Earthworks, including digging the anchor trench, are quoted per site."
