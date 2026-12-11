@@ -82,14 +82,12 @@ export default async function CalculatorsPage({ searchParams }: PageProps) {
       </Hero>
 
       <SiteSection>
-        <CalculatorsSeoIntro />
-        <div className="mt-12">
-          <CalculatorHub
-            initialCalculatorId={initialCalculatorId}
-            initialCalculatorSource={calculatorSource}
-            draftError={draftError}
-          />
-        </div>
+        <CalculatorHub
+          initialCalculatorId={initialCalculatorId}
+          initialCalculatorSource={calculatorSource}
+          draftError={draftError}
+          afterWorkspace={<CalculatorsSeoIntro />}
+        />
       </SiteSection>
 
       <SiteSection tone="muted">
