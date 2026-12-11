@@ -15,6 +15,12 @@ export type QuotePrefill = {
   message: string;
   sourceCalculatorId: string;
   sourceCalculatorName: string;
+  /** One of MATERIAL_PREFERENCE_OPTIONS, only when the calculator chose or implies it. */
+  materialPreference?: string;
+  /** Plain numbers (no units, "." decimal) for the service-specific inputs. */
+  liningAreaM2?: string;
+  tankCapacityKl?: string;
+  waterproofingAreaM2?: string;
   /** Structured calculator data for RFQ import (JSON string for form hidden field). */
   calculatorJson?: string;
 };
