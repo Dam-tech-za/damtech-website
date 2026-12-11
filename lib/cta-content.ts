@@ -26,7 +26,7 @@ export const CTA_REASSURANCE_ITEMS = [
 export const CTA_TRUST_STRIP_ITEMS = [
   {
     id: "warranty",
-    text: "Supplier-backed material warranty (up to 10 years where stated) and 12 months workmanship warranty",
+    text: "Up to 10-year supplier-backed material warranty where stated in the quotation; 12-month workmanship warranty",
   },
   {
     id: "clients",
