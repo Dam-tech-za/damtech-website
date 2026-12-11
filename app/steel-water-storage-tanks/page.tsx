@@ -220,8 +220,11 @@ export default function SteelTanksPage() {
         variant="tanks"
       >
         <div className="catalogue-secondary-actions">
-          <Link className="btn-secondary catalogue-cta" href="/shop/#fish-ponds-aquaculture">
-            Fish pond kits
+          <Link className="btn-secondary catalogue-cta" href="/steel-water-storage-tanks/10000-litre-fish-pond/">
+            10 000 L fish pond
+          </Link>
+          <Link className="btn-secondary catalogue-cta" href="/steel-water-storage-tanks/15000-litre-fish-pond/">
+            15 000 L fish pond
           </Link>
           <Link
             className="btn-secondary catalogue-cta"

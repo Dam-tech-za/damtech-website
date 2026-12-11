@@ -60,7 +60,16 @@ export const PROVINCE_LANDING_PAGES: LocalLandingPage[] = [
           "Yes. Damtech quotes and installs across South Africa, including KwaZulu-Natal. Send the dam location, approximate size and a few photos, and we will advise on material and the next steps for a site quote.",
       },
     ],
-    relatedProjects: [],
+    relatedProjects: [
+      {
+        href: "/projects/barberton-pecan-farm-hdpe-dam-lining",
+        label: "Barberton pecan farm HDPE dam lining, Mpumalanga",
+      },
+      {
+        href: "/projects/hoedspruit-bitumen-dam-lining",
+        label: "Hoedspruit torch-on dam waterproofing, Limpopo",
+      },
+    ],
     relatedLocations: [
       { href: "/mpumalanga-dam-liners", label: "Mpumalanga" },
       { href: "/free-state-dam-liners", label: "Free State" },
@@ -195,7 +204,16 @@ export const PROVINCE_LANDING_PAGES: LocalLandingPage[] = [
           "Yes. Damtech quotes across South Africa, including remote Northern Cape sites. Include the location, road access and dam dimensions so delivery and installation can be planned.",
       },
     ],
-    relatedProjects: [],
+    relatedProjects: [
+      {
+        href: "/projects/worcester-bitumen-earth-dam-lining",
+        label: "Worcester bitumen earth dam lining, Western Cape",
+      },
+      {
+        href: "/projects/western-cape-steel-reservoir-12m",
+        label: "12 m corrugated steel reservoir, Western Cape",
+      },
+    ],
     relatedLocations: [
       { href: "/north-west-dam-liners", label: "North West" },
       { href: "/free-state-dam-liners", label: "Free State" },
@@ -260,7 +278,16 @@ export const PROVINCE_LANDING_PAGES: LocalLandingPage[] = [
           "Yes. HDPE is commonly used for runoff and effluent containment. Share the pond size, what drains into it and any conditions set by your environmental consultant so the specification fits the site.",
       },
     ],
-    relatedProjects: [],
+    relatedProjects: [
+      {
+        href: "/projects/north-west-game-lodge-hdpe-dam-lining",
+        label: "North West game lodge HDPE dam lining",
+      },
+      {
+        href: "/projects/centurion-hdpe-dam-liner",
+        label: "Centurion HDPE dam lining, Gauteng",
+      },
+    ],
     relatedLocations: [
       { href: "/kwazulu-natal-dam-liners", label: "KwaZulu-Natal" },
       { href: "/north-west-dam-liners", label: "North West" },
@@ -325,7 +352,16 @@ export const PROVINCE_LANDING_PAGES: LocalLandingPage[] = [
           "Lining does not create water, but it keeps more of what you capture or are allocated in storage. During restrictions, that retained volume can make the difference between finishing an irrigation season and cutting back.",
       },
     ],
-    relatedProjects: [],
+    relatedProjects: [
+      {
+        href: "/projects/villiersdorp-hdpe-dam-lining",
+        label: "Villiersdorp HDPE dam lining, Western Cape",
+      },
+      {
+        href: "/projects/worcester-bitumen-earth-dam-lining",
+        label: "Worcester bitumen earth dam lining, Western Cape",
+      },
+    ],
     relatedLocations: [
       { href: "/kwazulu-natal-dam-liners", label: "KwaZulu-Natal" },
       { href: "/western-cape-dam-liners", label: "Western Cape" },
