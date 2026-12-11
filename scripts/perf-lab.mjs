@@ -12,6 +12,16 @@
  *   desktop — 1366×768, no CPU slowdown, 40 ms RTT, 10 Mbps down
  */
 import { chromium } from "@playwright/test";
+import { existsSync } from "node:fs";
+/**
+ * Browser to launch: PW_CHROMIUM if set, else the cloud container's preinstalled
+ * Chromium when present, else Playwright's own (local machines).
+ */
+function chromiumLaunchOptions() {
+  const path = process.env.PW_CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : "");
+  return path ? { executablePath: path } : {};
+}
+
 
 const [base = "http://127.0.0.1:3100", runsArg = "3", ...routeArgs] = process.argv.slice(2);
 const runs = Number(runsArg);
@@ -29,7 +39,7 @@ const median = (xs) => {
   return s[Math.floor(s.length / 2)];
 };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(chromiumLaunchOptions());
 const results = [];
 
 for (const [profileName, p] of Object.entries(PROFILES)) {
