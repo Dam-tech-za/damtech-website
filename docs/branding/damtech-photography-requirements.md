@@ -57,3 +57,12 @@ These five pages launched with generic Damtech installation photos (neutral alt 
 | `/northern-cape-dam-liners/` | Irrigation or mine dam along the Orange River | `<town>-northern-cape-hdpe-dam.jpg` | "HDPE dam lining near <town>, Northern Cape" |
 | `/free-state-dam-liners/` | Farm earth dam or stock dam, lined | `<town>-free-state-farm-dam-lining.jpg` | "Lined farm dam near <town>, Free State" |
 | `/eastern-cape-dam-liners/` | Citrus or dairy irrigation dam, lined | `<town>-eastern-cape-hdpe-dam.jpg` | "HDPE-lined irrigation dam near <town>, Eastern Cape" |
+### Recent jobs that could become case studies (added 11 Dec 2026, SEO)
+
+Real jobs from the operations board. Each needs before/after and finished photos, the size, and the owner's OK before a `/projects/` page is written. Until then only the town and service are named on the area page (no client names).
+
+| Job | Status | Area page that would link it | Photos needed |
+|---|---|---|---|
+| Steel reservoir and HDPE dam lining, Piet Retief, Mpumalanga | Completed Nov 2026 | `/mpumalanga-dam-liners/` (named in "Recent work") | Finished reservoir, lined dam, crew at work |
+| HDPE reservoir lining, Lindley, Free State | Scheduled | `/free-state-dam-liners/` (no Free State project yet) | Before, during, finished |
+| Steel reservoirs, Milnerton, Western Cape | Scheduled | `/western-cape-dam-liners/` | Finished reservoirs, base, roof |

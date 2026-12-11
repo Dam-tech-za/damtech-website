@@ -1,4 +1,5 @@
 import { CANONICAL_ORIGIN } from "../site-url.ts";
+import { createOfferMerchantReturnPolicy } from "../catalogue/merchant-policies.ts";
 import {
   isPvcLinerSoldOnline,
   PVC_LINERS,
@@ -29,6 +30,34 @@ export const PVC_LINER_SHIPPING_LABEL = "pvc-tank-liner";
 
 export const PVC_LINER_HANDLING_DAYS = { min: 3, max: 5 } as const;
 export const PVC_LINER_TRANSIT_DAYS = { min: 3, max: 5 } as const;
+
+/**
+ * PVC liners have their own lead time (made in 3–5 business days, then 3–5 to
+ * deliver), shorter than the Organization-level ShippingService used for the
+ * reservoir catalogue, so each liner offer carries its own shipping details.
+ * No shippingRate: the rand amount depends on the province (Merchant Center label).
+ */
+export function pvcLinerOfferShippingDetails(): Record<string, unknown> {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "ZA" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: PVC_LINER_HANDLING_DAYS.min,
+        maxValue: PVC_LINER_HANDLING_DAYS.max,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: PVC_LINER_TRANSIT_DAYS.min,
+        maxValue: PVC_LINER_TRANSIT_DAYS.max,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
 
 /** Google product taxonomy 1910: Hardware > Storage Tanks (closest verified fit). */
 const GOOGLE_CATEGORY_STORAGE_TANKS = "1910";
@@ -68,6 +97,8 @@ function productNode(liner: PvcLiner): Record<string, unknown> {
       price: liner.priceInclVatZar.toFixed(2),
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
+      shippingDetails: pvcLinerOfferShippingDetails(),
+      hasMerchantReturnPolicy: createOfferMerchantReturnPolicy(),
     },
   };
 }

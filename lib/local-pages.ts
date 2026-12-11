@@ -32,6 +32,8 @@ export type LocalLandingPage = {
   services: string[];
   faqs: LocalFaqItem[];
   relatedProjects: Array<{ href: string; label: string }>;
+  /** One sentence on recent completed jobs in the area (town and service only, no client names). */
+  recentWork?: string;
   relatedLocations: Array<{ href: string; label: string }>;
 };
 
@@ -298,6 +300,8 @@ export const LOCAL_LANDING_PAGES: LocalLandingPage[] = [
         label: "Steel water tanks",
       },
     ],
+    recentWork:
+      "Recent work in Mpumalanga: a corrugated steel reservoir and an HDPE dam lining near Piet Retief, completed in November 2026.",
     relatedLocations: [
       { href: "/mining-dam-liners", label: "Mining dam linings" },
       { href: "/johannesburg-dam-liners", label: "Johannesburg" },
@@ -375,6 +379,10 @@ export const LOCAL_LANDING_PAGES: LocalLandingPage[] = [
       {
         href: "/projects/tulbagh-steel-water-tank",
         label: "Tulbagh steel water tank",
+      },
+      {
+        href: "/projects/western-cape-steel-reservoir-12m",
+        label: "12 m corrugated steel reservoir, Western Cape",
       },
       {
         href: "/steel-water-storage-tanks",

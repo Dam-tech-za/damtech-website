@@ -50,6 +50,9 @@ export async function generateMetadata({ params }: Props) {
       ? `Buy a ${liner.gsm} gsm PVC liner for a ${liner.diameterM} m, ${liner.rows}-row steel tank (about ${Math.round(liner.volumeKl)} kL). ${formatZarExactAmount(liner.priceInclVatZar)} incl. VAT, blue or black.`
       : `Made-to-order ${liner.gsm} gsm PVC liner for a ${liner.diameterM} m, ${liner.rows}-row steel tank (about ${Math.round(liner.volumeKl)} kL), blue or black. Request a quote with delivery.`,
     path: pvcLinerProductPath(liner),
+    // Quote-only sizes have no price or Product schema and near-identical copy:
+    // kept live for visitors and links, but out of the index (owner, 11 Dec 2026).
+    noIndex: !online,
     image: PVC_LINER_COLOUR_IMAGES.blue.src,
     imageAlt: PVC_LINER_COLOUR_IMAGES.blue.alt,
   });
