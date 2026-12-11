@@ -515,6 +515,9 @@ export function SimpleQuoteForm({
                 </label>
               ))}
             </div>
+            {scopeInvalid ? (
+              <p className="dt-quote-scope__error">{PROJECT_SCOPE_REQUIRED_MESSAGE}</p>
+            ) : null}
           </fieldset>
         )}
 
