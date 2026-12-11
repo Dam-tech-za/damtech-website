@@ -188,6 +188,77 @@ function buildProjectSize(
   }
 }
 
+/** "1 234,5 m²" / "12 000 litres" → 1234.5 / 12000 (en-ZA grouping and decimal comma). */
+function parseFormattedNumber(text: string): number | null {
+  const match = text.replace(/[\s\u00a0\u202f]/g, "").match(/-?\d+(?:[.,]\d+)?/);
+  if (!match) return null;
+  const n = Number(match[0].replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function plainNumber(n: number | null, decimals = 1): string {
+  if (n == null) return "";
+  const rounded = Number(n.toFixed(decimals));
+  // Leave the field empty rather than prefill a misleading 0.
+  return rounded > 0 ? String(rounded) : "";
+}
+
+/** Material only where the calculator asked for it or the product implies it. */
+function mapMaterialFromCalculator(
+  calculator: CalculatorConfig,
+  formValues: Record<string, string>,
+): string {
+  switch (calculator.id) {
+    case "hdpe-pvc-material":
+      return formValues.materialType === "pvc" ? "PVC" : formValues.materialType === "hdpe" ? "HDPE" : "";
+    case "leaking-dam-repair": {
+      const liner = clean(formValues.existingLiner);
+      if (liner === "hdpe") return "HDPE";
+      if (liner === "pvc") return "PVC";
+      if (liner === "bitumen") return "Bitumen / torch-on";
+      return "";
+    }
+    case "steel-tank-size":
+    case "rainwater-harvesting":
+      return "Steel";
+    default:
+      return "";
+  }
+}
+
+/** Numbers for the lining-area / tank-capacity / waterproofing-area inputs on /quote/. */
+function buildServiceMeasurements(
+  calculator: CalculatorConfig,
+  result: CalculatorResult | null | undefined,
+): Pick<QuotePrefill, "liningAreaM2" | "tankCapacityKl" | "waterproofingAreaM2"> {
+  switch (calculator.id) {
+    case "dam-lining-area":
+      return {
+        liningAreaM2: plainNumber(
+          parseFormattedNumber(resultValue(result, "Dam surface (floor + walls)")),
+        ),
+      };
+    case "hdpe-pvc-material":
+      return {
+        liningAreaM2: plainNumber(parseFormattedNumber(resultValue(result, "Total area (m²)"))),
+      };
+    case "steel-tank-size": {
+      const litres = parseFormattedNumber(
+        resultValue(result, "Recommended storage volume (litres)"),
+      );
+      return { tankCapacityKl: plainNumber(litres == null ? null : litres / 1000, 2) };
+    }
+    case "waterproofing-area":
+      return {
+        waterproofingAreaM2: plainNumber(
+          parseFormattedNumber(resultValue(result, "Waterproofing area")),
+        ),
+      };
+    default:
+      return {};
+  }
+}
+
 /** Fields that map onto dedicated RFQ inputs and should not be duplicated in the message. */
 function isMappedToFormField(
   calculatorId: string,
@@ -300,6 +371,10 @@ export function buildQuotePrefill({
     projectLocation: projectLocation || undefined,
     province,
     message: messageParts.join(" "),
+    materialPreference: mapMaterialFromCalculator(calculator, formValues) || undefined,
+    ...Object.fromEntries(
+      Object.entries(buildServiceMeasurements(calculator, result)).filter(([, v]) => Boolean(v)),
+    ),
     sourceCalculatorId: calculator.id,
     sourceCalculatorName: calculator.name,
     calculatorJson: JSON.stringify(calculatorPayload),

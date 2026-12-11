@@ -252,17 +252,41 @@ export function SimpleQuoteForm({
     setFieldValue(form, "province", stored.province);
     setFieldValue(form, "company", stored.company);
     setFieldValue(form, "message", stored.message);
+    setFieldValue(form, "materialPreference", stored.materialPreference);
   }, [isInvoiceRequest]);
+
+  // The lining / tank / waterproofing inputs only render once the prefilled
+  // service is set, so fill them on the render after that.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !prefill) return;
+    if (serviceHints.lining) setFieldValue(form, "liningAreaValue", prefill.liningAreaM2);
+    if (serviceHints.tank) setFieldValue(form, "tankCapacityKl", prefill.tankCapacityKl);
+    if (serviceHints.waterproof) {
+      setFieldValue(form, "waterproofingAreaM2", prefill.waterproofingAreaM2);
+    }
+  }, [prefill, serviceHints]);
 
   function clearPrefill() {
     const form = formRef.current;
     if (form && prefill) {
-      for (const name of ["projectSize", "projectLocation", "message"] as const) {
+      // Only empty fields that still hold the prefilled value (not the user's edits).
+      const filled: Record<string, string | undefined> = {
+        projectSize: prefill.projectSize,
+        projectLocation: prefill.projectLocation,
+        message: prefill.message,
+        materialPreference: prefill.materialPreference,
+        liningAreaValue: prefill.liningAreaM2,
+        tankCapacityKl: prefill.tankCapacityKl,
+        waterproofingAreaM2: prefill.waterproofingAreaM2,
+      };
+      for (const [name, expected] of Object.entries(filled)) {
+        if (!expected) continue;
         const field = form.elements.namedItem(name);
-        const expected =
-          name === "message" ? prefill.message : name === "projectSize" ? prefill.projectSize : prefill.projectLocation;
         if (
-          (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
+          (field instanceof HTMLInputElement ||
+            field instanceof HTMLTextAreaElement ||
+            field instanceof HTMLSelectElement) &&
           field.value === expected
         ) {
           field.value = "";
