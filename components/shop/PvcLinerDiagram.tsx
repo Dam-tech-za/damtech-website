@@ -21,23 +21,23 @@ export function PvcLinerDiagram({
         className="pvc-diagram__svg"
       >
         {/* tank wall */}
-        <path d="M50 84 V204 A150 36 0 0 0 350 204 V84" className="pvc-diagram__steel" />
+        <path d="M50 84 V204 A150 36 0 0 0 350 204 V84" pathLength={1} className="pvc-diagram__steel" />
         {ribs.map((y) => (
-          <path key={y} d={`M50 ${y} A150 36 0 0 0 350 ${y}`} className="pvc-diagram__rib" />
+          <path key={y} d={`M50 ${y} A150 36 0 0 0 350 ${y}`} pathLength={1} className="pvc-diagram__rib" />
         ))}
         {/* liner: fold-over band, inside wall and floor */}
         <path d="M50 84 A150 36 0 0 0 350 84 V96 A150 36 0 0 1 50 96 Z" className="pvc-diagram__fold" />
         <ellipse cx="200" cy="84" rx="150" ry="36" className="pvc-diagram__liner" />
         <ellipse cx="200" cy="96" rx="132" ry="27" className="pvc-diagram__floor" />
         {/* diameter */}
-        <path d="M50 30 H350 M50 22 V46 M350 22 V46" className="pvc-diagram__dim" />
-        <path d="M58 25 L50 30 L58 35 M342 25 L350 30 L342 35" className="pvc-diagram__dim" />
+        <path d="M50 30 H350 M50 22 V46 M350 22 V46" pathLength={1} className="pvc-diagram__dim" />
+        <path d="M58 25 L50 30 L58 35 M342 25 L350 30 L342 35" pathLength={1} className="pvc-diagram__dim" />
         <text x="200" y="20" textAnchor="middle" className="pvc-diagram__label">
           {diameterLabel}
         </text>
         {/* height */}
-        <path d="M384 84 V204 M376 84 H392 M376 204 H392" className="pvc-diagram__dim" />
-        <path d="M379 92 L384 84 L389 92 M379 196 L384 204 L389 196" className="pvc-diagram__dim" />
+        <path d="M384 84 V204 M376 84 H392 M376 204 H392" pathLength={1} className="pvc-diagram__dim" />
+        <path d="M379 92 L384 84 L389 92 M379 196 L384 204 L389 196" pathLength={1} className="pvc-diagram__dim" />
         <text x="398" y="148" className="pvc-diagram__label" transform="rotate(90 398 148)" textAnchor="middle">
           {heightLabel}
         </text>

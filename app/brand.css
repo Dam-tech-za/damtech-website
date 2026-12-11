@@ -41,6 +41,11 @@
   --dt-radius: 4px;
   --dt-radius-lg: 10px;
   --dt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dt-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dt-dur-1: 150ms;
+  --dt-dur-2: 240ms;
+  --dt-dur-3: 400ms;
+  --dt-rise: 16px;
   --dt-section-y: clamp(4.5rem, 9vw, 8.5rem);
 
   /* Re-point legacy tokens so every existing template inherits the palette. */
@@ -209,6 +214,11 @@ h3 {
 
 .dt-btn:hover {
   transform: translateY(-2px);
+}
+
+.dt-btn:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: var(--dt-dur-1);
 }
 
 .dt-btn:focus-visible {
@@ -512,16 +522,6 @@ body:has(.dt-hero) .site-header-spacer {
   object-fit: cover;
   object-position: 42% 50%;
   transform: scale(1.04);
-  animation: dt-hero-settle 1.6s var(--dt-ease) both;
-}
-
-@keyframes dt-hero-settle {
-  from {
-    transform: scale(1.12);
-  }
-  to {
-    transform: scale(1.04);
-  }
 }
 
 .dt-hero__scrim {
@@ -535,7 +535,6 @@ body:has(.dt-hero) .site-header-spacer {
 .dt-hero__headline {
   position: relative;
   padding-bottom: 2.25rem;
-  animation: dt-rise 0.9s var(--dt-ease) 0.25s both;
 }
 
 .dt-hero__eyebrow {
@@ -706,7 +705,6 @@ body:has(.dt-hero) .site-header-spacer {
     margin: 0 clamp(3rem, 4vw, 4rem) clamp(3rem, 6vh, 5rem) 0;
     background: transparent;
     color: var(--dt-white);
-    animation: dt-rise 0.9s var(--dt-ease) 0.4s both;
   }
 
   .dt-hero__details-inner {
@@ -763,17 +761,6 @@ body:has(.dt-hero) .site-header-spacer {
 
   .dt-hero__trust-title {
     font-size: 0.95rem;
-  }
-}
-
-@keyframes dt-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -1804,15 +1791,18 @@ body:has(.dt-hero) .site-header-spacer {
 /* ------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
-  .dt-hero__image,
-  .dt-hero__headline,
-  .dt-hero__details {
-    animation: none;
-  }
   .dt-btn,
+  .dt-btn__icon,
+  .dt-arrow-link__icon,
+  .dt-band__icon,
   .dt-tile__image,
   .dt-project__image,
-  .dt-index__link {
+  .dt-index__link,
+  .site-header,
+  .site-header__cta,
+  .site-header__dropdown-panel,
+  .calc-selector-card,
+  .calc-field-info__popup {
     transition: none;
   }
 }
@@ -1965,5 +1955,50 @@ summary:focus-visible,
 @media (min-width: 1024px) and (max-width: 1099.98px) {
   .site-header__nav-link {
     font-size: 0.78rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: scroll reveal (MOTION-SPEC M5, M6)                           */
+/* CSS scroll-driven only: no JS, no IntersectionObserver. Text is never */
+/* hidden (opacity floor 0.6). Browsers without view timelines, and     */
+/* reduced-motion users, get the static layout. Never applied to heroes.*/
+/* ------------------------------------------------------------------ */
+
+@keyframes dt-reveal {
+  from {
+    opacity: 0.6;
+    transform: translateY(var(--dt-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :where(.dt-split-header, .dt-proof__item, .dt-process__step, .dt-tile, .dt-project, .site-faq-item, [data-reveal]) {
+      animation: dt-reveal linear both;
+      animation-timing-function: var(--dt-ease);
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
+    }
+
+    /* Items that enter side by side: offset 2nd and 3rd columns slightly. */
+    :where(.dt-tile, .dt-project, .dt-process__step):nth-child(3n + 2) {
+      animation-range: entry 20% entry 70%;
+    }
+    :where(.dt-tile, .dt-project, .dt-process__step):nth-child(3n + 3) {
+      animation-range: entry 30% entry 80%;
+    }
+
+    /* Process numerals lead their step (decorative, aria-hidden). */
+    .dt-process__number {
+      animation: dt-reveal linear both;
+      animation-timing-function: var(--dt-ease);
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
   }
 }
