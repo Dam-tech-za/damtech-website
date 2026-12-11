@@ -214,6 +214,7 @@ export function LocalSeoPage({ page }: LocalSeoPageProps) {
               </li>
             ))}
           </ul>
+          {page.recentWork ? <p className="local-recent-work">{page.recentWork}</p> : null}
         </SiteSection>
       ) : null}
 

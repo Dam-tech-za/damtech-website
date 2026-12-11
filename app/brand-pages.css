@@ -1656,3 +1656,9 @@
   stroke: var(--dt-charcoal);
   stroke-width: 1.5;
 }
+
+/* Local landing pages: one line on recent completed jobs under Related Projects */
+.local-recent-work {
+  margin-top: 1.25rem;
+  max-width: 60ch;
+}

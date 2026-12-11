@@ -85,6 +85,18 @@ describe("Google visibility", () => {
     assert.equal(v?.offers.url, "https://www.dam-tech.co.za/pvc-tank-liners/dmt-pvc-550-05m-3r/");
   });
 
+  it("gives each liner offer its own 3–5 day make and 3–5 day delivery times and the returns policy", () => {
+    const product = buildPvcLinerProductSchema(getPvcLinerBySku("DMT-PVC-550-05M-3R")!) as {
+      offers: {
+        shippingDetails: { deliveryTime: { handlingTime: { minValue: number; maxValue: number }; transitTime: { minValue: number; maxValue: number } } };
+        hasMerchantReturnPolicy: { "@type": string };
+      };
+    };
+    const { handlingTime, transitTime } = product.offers.shippingDetails.deliveryTime;
+    assert.deepEqual([handlingTime.minValue, handlingTime.maxValue, transitTime.minValue, transitTime.maxValue], [3, 5, 3, 5]);
+    assert.equal(product.offers.hasMerchantReturnPolicy["@type"], "MerchantReturnPolicy");
+  });
+
   it("lists the liners in the Merchant feed with the tagged illustration, and none without an image", () => {
     assert.deepEqual(buildPvcLinerFeedRows(null), []);
     const { rows } = parseMerchantFeedTsv(createMerchantFeedHttpResult().body);
