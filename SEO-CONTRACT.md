@@ -75,7 +75,7 @@ Coverage in the baseline:
 
 | Template | Required JSON-LD (all present today) |
 |---|---|
-| Every page (`app/layout.tsx`) | `Organization` (with `hasMerchantReturnPolicy`, `hasShippingService`), `LocalBusiness`+`GeneralContractor`, `WebSite` |
+| Every page (`app/layout.tsx`) | `Organization` (with `hasMerchantReturnPolicy`; no ShippingService since P1-4), `LocalBusiness`+`GeneralContractor`, `WebSite` |
 | Every page except `/` | `BreadcrumbList` matching the visible breadcrumb |
 | Service, hub and local pages | `Service` (37), `FAQPage` where the page shows an FAQ (48), `Offer`/`OfferCatalog` where prices are shown |
 | Tank products, PVC hub | `Product` + `Offer` |
@@ -147,6 +147,14 @@ Lab baseline 11 Dec 2026 (`perf-lab.mjs`, 3 runs, median; GTM and Meta Pixel blo
 The SEO chat publishes the open items in its handover (`docs/seo/`) and refreshes this contract when an approved SEO change goes live.
 
 ---
+
+## 11. SEO change log (why each URL, title, H1, canonical or schema change was made)
+
+| Date | PR | Change | Why |
+|---|---|---|---|
+| 11 Dec 2026 | Liner guide (P1-1, P1-3) | FAQPage answers on HDPE-only pages drop the PVC 3 m roll figure and PVC order area; PVC installed per-m² and installed example prices removed ("installation quoted per site") | Correctness: HDPE rolls are about 7 m wide; installation is priced per site (owner) |
+| 11 Dec 2026 | PVC 550 / 800 gsm (P1-2) | `/pvc-dam-lining/` Service offer "850 gsm PVC liner installation" becomes "800 gsm"; copy says 800 gsm on request | Align with home and /shop/ (owner) |
+| 11 Dec 2026 | Shipping schema (P1-4) | `hasShippingService` removed from the sitewide Organization; the catalogue ShippingService (5–10 + 3–5 business days) now sits only on catalogue product offers; business days Mon–Fri | One lead time per product: PVC tank liners 3–5 days made-to-order, reservoir catalogue 5–10 (owner) |
 
 ## Appendix A: locked URL inventory (173, from `sitemap.xml` on 11 Dec 2026)
 
