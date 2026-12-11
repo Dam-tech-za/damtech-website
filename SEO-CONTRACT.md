@@ -1,6 +1,6 @@
 # SEO Contract: dam-tech.co.za
 
-**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-11.json` (173 sitemap URLs, captured from `main` @ 7700814 on a production build) · **Effective:** 11 Dec 2026
+**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-11b.json` (145 sitemap URLs, `main` @ 22dad12 after PR #92; the original 173-URL `baseline-2026-12-11.json` is kept for history) · **Effective:** 11 Dec 2026
 
 This contract binds the **Web Designer** and **Animator** chats (and any other session doing design, layout, motion or CSS work). It sits on top of `CLAUDE.md`; where they overlap, the stricter rule wins.
 
@@ -14,7 +14,7 @@ Design and motion work may change **how a page looks**. It must not change **wha
 npx tsc --noEmit && npm run lint && npm test && npm run build
 npx next start -p 3100
 node scripts/seo-snapshot.mjs http://127.0.0.1:3100 docs/seo/snapshots/after.json
-node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-11.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
+node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-11b.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
 node scripts/perf-lab.mjs http://127.0.0.1:3100 3 / /dam-liners/ /steel-water-storage-tanks/ /pvc-tank-liners/ /pvc-tank-liners/dmt-pvc-550-05m-2r/ /blog/farm-dam-leak-repair/
 ```
 
@@ -29,7 +29,7 @@ node scripts/perf-lab.mjs http://127.0.0.1:3100 3 / /dam-liners/ /steel-water-st
 
 - **Host:** `https://www.dam-tech.co.za`. `dam-tech.co.za` and `http://` must keep redirecting permanently to `https://www.` (verified 11 Dec 2026).
 - **Trailing slash:** every public URL ends in `/` (Next `trailingSlash: true`). Do not change it.
-- **The 173 URLs in Appendix A are frozen.** Do not rename, move, merge, delete or add routes, or change slugs, SKU slugs (`/pvc-tank-liners/dmt-pvc-<gsm>-<dd>m-<rows>r/`) or blog/project slugs.
+- **The URLs in Appendix A are frozen.** (Since PR #92, the 28 quote-only PVC sizes in it stay live but are `noindex, follow` and out of the sitemap, so the sitemap lists 145.) Do not rename, move, merge, delete or add routes, or change slugs, SKU slugs (`/pvc-tank-liners/dmt-pvc-<gsm>-<dd>m-<rows>r/`) or blog/project slugs.
 - **Redirects** (`next.config.*`, `lib/*redirect*`, `lib/blog-url-moves.ts`): untouchable. The old WordPress URLs still earn impressions, and they reach Google only through these 301s.
 - **robots.txt** (`app/robots.ts`, `ROBOTS_DISALLOW_PATHS` in `lib/site.ts`) and **sitemap** (`app/sitemap.ts`, `lib/sitemap.ts`, `lib/sitemap-lastmod.generated.ts`): untouchable.
 - **Non-indexed routes stay non-indexed:** `/admin/`, `/api/`, `/auth/`, `/q/`, `/rq/`, `/order/`, `/thank-you/`, `/quote/success`, `/category/`, `/author/`, `/feeds/`, `/pvc-tank-liners/checkout/*`. Design work must not touch `/admin/`, `/api/` or the PayFast checkout at all (`CLAUDE.md`).
@@ -79,7 +79,7 @@ Coverage in the baseline:
 | Every page except `/` | `BreadcrumbList` matching the visible breadcrumb |
 | Service, hub and local pages | `Service` (37), `FAQPage` where the page shows an FAQ (48), `Offer`/`OfferCatalog` where prices are shown |
 | Tank products, PVC hub | `Product` + `Offer` |
-| PVC liner SKUs | `Product` + `Offer` on the 48 online sizes; none on the 28 quote-only sizes (correct: no price, no offer) |
+| PVC liner SKUs | `Product` + `Offer` (with own `shippingDetails` 3–5 + 3–5 days and `hasMerchantReturnPolicy`) on the 48 online sizes; the 28 quote-only sizes have none and are `noindex, follow` |
 | Blog posts | `BlogPosting` + `WebPage` |
 | Projects | `CreativeWork` |
 

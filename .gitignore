@@ -53,3 +53,6 @@ _claude_transfer/
 # Playwright / audit crawl artefacts
 /test-results/
 /playwright-report/
+
+# Cross-chat handoff notes (local only, never commit)
+HANDOFF.md
