@@ -3,7 +3,7 @@
 **Status: PROPOSAL, awaiting owner approval. No templates have been edited.**
 Author: Web Designer chat · Binds to: `CLAUDE.md`, `SEO-CONTRACT.md` (stricter rule wins), Waterline (`docs/branding/damtech-brand-guidelines.md`).
 
-Audit screenshots (1440 px and 390 px, production build of `main` @ 8f4ec9d; the folder is gitignored, so it is local to the session that made it and attached to the PR as described): `docs/design/screenshots/before-2026-12-11/`, covering `/`, `/calculators/`, `/quote/`, `/dam-liners/` and `/projects/barberton-pecan-farm-hdpe-dam-lining/`.
+Audit screenshots (1440 px and 390 px, production build of `main` @ 8f4ec9d; the folder is gitignored, so the images are not in git): `docs/design/screenshots/before-2026-12-11/`, covering `/`, `/calculators/`, `/quote/`, `/dam-liners/` and `/projects/barberton-pecan-farm-hdpe-dam-lining/`.
 
 Every item below has a tier:
 
