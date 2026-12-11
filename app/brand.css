@@ -770,6 +770,34 @@ body:has(.dt-hero) .site-header-spacer {
   color: var(--dt-stone);
 }
 
+/*
+ * Phones: keep "Request a Free Quote" inside the first screen (390x844 and down to 375x667).
+ * The photo stage gives up height; the headline, copy and buttons keep their size.
+ */
+@media (max-width: 639px) {
+  .dt-hero__stage {
+    min-height: max(28rem, 68svh);
+  }
+
+  /* The headline now sits higher in the photo: darken from further up so the eyebrow stays legible. */
+  .dt-hero__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 19, 29, 0) 22%,
+      rgba(7, 19, 29, 0.6) 48%,
+      rgba(7, 19, 29, 0.9) 100%
+    );
+  }
+
+  .dt-hero__details-inner {
+    padding-top: 1.25rem;
+  }
+
+  .dt-hero__description {
+    margin-bottom: 1.25rem;
+  }
+}
+
 @media (min-width: 640px) {
   .dt-hero__details-inner {
     padding-inline: 1.5rem;
