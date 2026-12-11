@@ -28,7 +28,7 @@ test("HDPE-only pages never quote PVC's 3 m rolls or the PVC order area", () => 
 
 test("published prices are the owner-approved PVC figures only", () => {
   assert.ok(PUBLISHED_LINER_PRICES);
-  assert.deepEqual(Object.keys(PUBLISHED_LINER_PRICES.perM2).sort(), ["pvc_550", "pvc_850"]);
+  assert.deepEqual(Object.keys(PUBLISHED_LINER_PRICES.perM2).sort(), ["pvc_550"]);
   // Installed is quoted per site (owner, 11 Dec 2026), so no installed figures are published.
   assert.deepEqual(PUBLISHED_LINER_PRICES.perM2.pvc_550, { supply: [125, 140] });
   assert.equal(formatRange([1200, 1500]), "R 1 200 – R 1 500");

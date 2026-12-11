@@ -151,7 +151,7 @@ export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
 
 export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "pvc-dam-lining",
-  linerSizeGuide: ["pvc_550", "pvc_850"] as const,
+  linerSizeGuide: ["pvc_550", "pvc_800"] as const,
   title: "PVC Dam Lining & Pond Liners South Africa | Damtech",
   description:
     "Flexible PVC dam liners for ponds, steel tanks and small reservoirs. Supply and installation across South Africa, with practical advice on liner choice.",
@@ -160,7 +160,7 @@ export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
   serviceName: "PVC Dam Lining",
   schemaOffers: [
     "550 gsm PVC liner installation",
-    "850 gsm PVC liner installation (on request)",
+    "800 gsm PVC liner installation (on request)",
     "Steel tank PVC lining",
     "Pond and small reservoir lining",
   ],
@@ -169,7 +169,7 @@ export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
   heroDescription:
     "PVC geomembrane for ponds, steel reservoirs and smaller dams where flexibility, handling ease and value per square metre are priorities.",
   intro:
-    "PVC liners are a practical choice for smaller farm ponds, ornamental dams, steel tank interiors and cement reservoirs where HDPE’s stiffness is unnecessary. Reinforced PVC at 550 gsm as standard (850 gsm on request) balances flexibility with tear resistance and is well suited to sites with moderate UV exposure and controlled livestock access.",
+    "PVC liners are a practical choice for smaller farm ponds, ornamental dams, steel tank interiors and cement reservoirs where HDPE’s stiffness is unnecessary. Reinforced PVC at 550 gsm as standard (800 gsm on request) balances flexibility with tear resistance and is well suited to sites with moderate UV exposure and controlled livestock access.",
   benefits: [
     "Flexible sheet conforms to irregular pond shapes",
     "Lower cost per m² on smaller surface areas",
@@ -179,7 +179,7 @@ export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
     "Suitable for many agricultural water uses (confirm for drinking water)",
   ],
   specs: [
-    { label: "Weight grades", value: "550 gsm standard; 850 gsm on request" },
+    { label: "Weight grades", value: "550 gsm standard; 800 gsm on request" },
     { label: "Best applications", value: "Ponds, steel tanks, small reservoirs" },
     { label: "Typical service life", value: "Typically 10–15 years*" },
     { label: "Seam method", value: "Heat welding or adhesive bonding" },
@@ -189,7 +189,7 @@ export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
     {
       heading: "Where PVC Liners Work Best",
       paragraphs: [
-        "PVC works best on compact sites: lined steel reservoirs, nursery ponds, estate water features and farm dams under roughly 2 000 m², where crews can handle lighter rolls. It is also the standard 550 gsm lining included on Damtech steel reservoir builds, with 850 gsm available on request.",
+        "PVC works best on compact sites: lined steel reservoirs, nursery ponds, estate water features and farm dams under roughly 2 000 m², where crews can handle lighter rolls. It is also the standard 550 gsm lining included on Damtech steel reservoir builds, with 800 gsm available on request.",
         "For large earth dams with rocky subgrades or heavy UV exposure, we usually recommend HDPE instead — see our HDPE dam lining page for comparison.",
       ],
     },
@@ -209,7 +209,7 @@ export const PVC_DAM_LINING_PAGE: SubServicePageConfig = {
     {
       question: "What PVC weight do steel tanks use?",
       answer:
-        "Damtech steel reservoirs include a 550 gsm PVC liner and bidem floor sheet as standard; 850 gsm is available on request. Tell us if the water is for human consumption so we can confirm suitability.",
+        "Damtech steel reservoirs include a 550 gsm PVC liner and bidem floor sheet as standard; 800 gsm is available on request. Tell us if the water is for human consumption so we can confirm suitability.",
     },
     {
       question: "Can PVC line an existing pond?",
@@ -508,7 +508,7 @@ export const RESERVOIR_LINING_PAGE: SubServicePageConfig = {
     "Nationwide installation crews",
   ],
   specs: [
-    { label: "Steel tanks", value: "550 gsm PVC lining (850 gsm on request), 11 kL–500 kL+" },
+    { label: "Steel tanks", value: "550 gsm PVC lining (800 gsm on request), 11 kL–500 kL+" },
     { label: "Concrete", value: "3–4 mm torch-on bitumen" },
     { label: "Earth reservoirs", value: "HDPE 1–2 mm geomembrane" },
     { label: "Service area", value: "South Africa nationwide" },
@@ -560,7 +560,7 @@ export const RESERVOIR_LINING_PAGE: SubServicePageConfig = {
     {
       question: "What liner goes inside a new corrugated steel tank?",
       answer:
-        "Damtech steel reservoirs, in Z275 galvanised steel or AZ150 Aluzinc, are supplied with 550 gsm PVC lining as standard, with 850 gsm available on request. The liner, not the metal coating, is the water barrier. Capacity ranges from 11 kL to 500 kL+ with optional roofs to reduce evaporation.",
+        "Damtech steel reservoirs, in Z275 galvanised steel or AZ150 Aluzinc, are supplied with 550 gsm PVC lining as standard, with 800 gsm available on request. The liner, not the metal coating, is the water barrier. Capacity ranges from 11 kL to 500 kL+ with optional roofs to reduce evaporation.",
     },
     {
       question: "Do you line concrete irrigation reservoirs?",
@@ -631,7 +631,7 @@ export const DAM_LINING_COST_PAGE: SubServicePageConfig = {
   specs: [
     { label: "Primary drivers", value: "Area, liner type, thickness, access" },
     { label: "HDPE", value: "Typically specified 1–2 mm for farm dams" },
-    { label: "PVC", value: "550 gsm standard, 850 gsm on request" },
+    { label: "PVC", value: "550 gsm standard, 800 gsm on request" },
     { label: "Extras", value: "Geotextile, outlets, dewatering, rock fill" },
     { label: "Next step", value: "Free quote from photos; site visit on request" },
   ],
