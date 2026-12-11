@@ -2006,7 +2006,7 @@ summary:focus-visible,
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    :where(.dt-split-header, .dt-proof__item, .dt-process__step, .dt-tile, .dt-project, .site-faq-item, [data-reveal]) {
+    :where(.dt-split-header, .dt-proof__item, .dt-process__step, .dt-tile, .dt-project, .site-faq-item, .dt-result-rows > li, [data-reveal]) {
       animation: dt-reveal linear both;
       animation-timing-function: var(--dt-ease);
       animation-timeline: view();
@@ -2028,5 +2028,43 @@ summary:focus-visible,
       animation-timeline: view();
       animation-range: entry 0% entry 50%;
     }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: calculator tab underline (MOTION-SPEC M11). A 1px bar scaled */
+/* to the active tab's width; transform only. Shown only once JS has    */
+/* placed it; until then the active tab's static top border shows.      */
+/* ------------------------------------------------------------------ */
+
+.calc-tabs__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--dt-blue);
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.calc-tabs[data-indicator] .calc-tabs__indicator {
+  opacity: 1;
+}
+
+.calc-tabs[data-indicator] .calc-selector-card--active,
+.calc-tabs[data-indicator] .calc-selector-card--active:hover {
+  border-top-color: var(--dt-line);
+}
+
+.calc-tabs[data-indicator="armed"] .calc-tabs__indicator {
+  transition: transform 300ms var(--dt-ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-tabs[data-indicator="armed"] .calc-tabs__indicator {
+    transition: none;
   }
 }
