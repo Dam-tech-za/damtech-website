@@ -110,7 +110,7 @@ export const FAQ_CATEGORIES: readonly FaqCategory[] = [
       {
         question: "Does a steel water tank need a liner?",
         answer:
-          "For a long-life tank, yes. Thin galvanised or Aluzinc sheet should not be relied on as the long-term water barrier, and soft water such as rainwater or Cape Town municipal supply attacks zinc fastest. Damtech’s Z275 galvanised and AZ150 Aluzinc tanks are both supplied with a 550 gsm PVC liner and bidem floor sheet as standard, with 850 gsm on request.",
+          "For a long-life tank, yes. Thin galvanised or Aluzinc sheet should not be relied on as the long-term water barrier, and soft water such as rainwater or Cape Town municipal supply attacks zinc fastest. Damtech’s Z275 galvanised and AZ150 Aluzinc tanks are both supplied with a 550 gsm PVC liner and bidem floor sheet as standard, with 800 gsm on request.",
       },
       {
         question: "How long does it take to install a zinc reservoir?",

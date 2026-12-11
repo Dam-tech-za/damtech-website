@@ -69,7 +69,7 @@ const LINER_TYPES = [
     href: "/pvc-dam-lining",
     summary:
       "Flexible dam lining for ponds, steel tanks and smaller reservoirs where ease of handling matters.",
-    sizes: "550 gsm standard, 850 gsm on request",
+    sizes: "550 gsm standard, 800 gsm on request",
     uses: "Steel tanks, ponds, small reservoirs",
     lifespan: "Typically 10–15 years*",
     Icon: LayersIcon,
@@ -141,7 +141,7 @@ export default function DamLinersPage() {
         </p>
       </SiteSection>
 
-      <DamLinerSizeGuide liners={["pvc_550", "pvc_850", "hdpe_1_0", "hdpe_1_5", "hdpe_2_0"]} />
+      <DamLinerSizeGuide liners={["pvc_550", "pvc_800", "hdpe_1_0", "hdpe_1_5", "hdpe_2_0"]} />
 
       <InfoCardGrid
         items={LINER_TYPES.map((liner) => ({

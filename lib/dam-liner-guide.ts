@@ -51,7 +51,7 @@ export function guideRow(d: GuideDam): GuideRow {
 export const GUIDE_ROWS: readonly GuideRow[] = GUIDE_DAMS.map(guideRow);
 
 export type PriceRange = readonly [number, number];
-export type LinerKey = "pvc_550" | "pvc_850" | "hdpe_1_0" | "hdpe_1_5" | "hdpe_2_0";
+export type LinerKey = "pvc_550" | "pvc_800" | "hdpe_1_0" | "hdpe_1_5" | "hdpe_2_0";
 
 export type PublishedLinerPrices = {
   /** Who approved publishing, and when (for the record). */
@@ -74,7 +74,6 @@ export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
   perM2: {
     // Installation is quoted per site (owner, 11 Dec 2026).
     pvc_550: { supply: [125, 140] },
-    pvc_850: { supply: [175, 200] },
   },
   examples: {
     "10x10x2": { pvc_550: { supply: 17_500 } },
@@ -95,7 +94,7 @@ export function pvcRateSentence(): string | null {
 
 export const LINER_LABELS: Record<LinerKey, string> = {
   pvc_550: "PVC 550 gsm",
-  pvc_850: "PVC 850 gsm",
+  pvc_800: "PVC 800 gsm",
   hdpe_1_0: "HDPE 1.0 mm",
   hdpe_1_5: "HDPE 1.5 mm",
   hdpe_2_0: "HDPE 2.0 mm",
