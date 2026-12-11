@@ -1810,9 +1810,15 @@ body:has(.dt-hero) .site-header-spacer {
     animation: none;
   }
   .dt-btn,
+  .dt-btn__icon,
+  .dt-arrow-link__icon,
+  .dt-band__icon,
   .dt-tile__image,
   .dt-project__image,
-  .dt-index__link {
+  .dt-index__link,
+  .site-header,
+  .site-header__cta,
+  .site-header__dropdown-panel {
     transition: none;
   }
 }
