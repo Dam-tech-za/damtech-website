@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { captureFirstTouchAttribution } from "@/lib/analytics/attribution-client";
 import {
   classifyContactHref,
+  contactClickParams,
   contactEventName,
   pushDataLayerEvent,
 } from "@/lib/analytics/events";
@@ -43,11 +44,17 @@ export function SiteTracking() {
       const method = classifyContactHref(anchor.getAttribute("href"));
       if (!method) return;
       const location = linkLocation(anchor);
-      pushDataLayerEvent(contactEventName(method), {
-        contact_method: method,
-        link_location: location,
-        page_path: window.location.pathname,
-      });
+      const explicitService =
+        anchor.closest<HTMLElement>("[data-track-service]")?.dataset.trackService ?? null;
+      pushDataLayerEvent(
+        contactEventName(method),
+        contactClickParams({
+          method,
+          location,
+          pathname: window.location.pathname,
+          explicitService,
+        }),
+      );
       trackMetaEvent(META_STANDARD_EVENTS.contact, {
         content_name: method,
         content_category: location,

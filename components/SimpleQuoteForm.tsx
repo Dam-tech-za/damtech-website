@@ -189,6 +189,9 @@ function pushQuoteAnalytics(
     const item = buildCatalogueAnalyticsFromLine(catalogueLine);
     pushCatalogueAnalytics(CATALOGUE_ANALYTICS_EVENTS.generateLead, item, {
       rfq_number: rfqNumber,
+      page: window.location.pathname,
+      page_path: window.location.pathname,
+      service: catalogueLine.rfqService || "Shop",
     });
     return;
   }

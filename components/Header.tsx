@@ -6,7 +6,34 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { DamtechLogo } from "@/components/DamtechLogo";
 import { MobileNav } from "@/components/MobileNav";
 import { isNavItemActive, ServicesNavDropdown } from "@/components/ServicesNavDropdown";
-import { HEADER_NAV_ITEMS, phoneTel, siteConfig } from "@/lib/site";
+import { HEADER_NAV_ITEMS, OFFICES, phoneTel, siteConfig, whatsAppUrl } from "@/lib/site";
+
+/** Gauteng service-area line (lib/site.ts OFFICES), shown next to the main number. */
+const GAUTENG_PHONE = OFFICES.find((office) => office.id === "pretoria")?.phone ?? null;
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"
+      />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19L4 20Z"
+      />
+    </svg>
+  );
+}
 
 const SCROLL_DELTA = 12;
 const REVEAL_AT_TOP_PX = 120;
@@ -138,6 +165,32 @@ export function Header() {
         visible ? "translate-y-0" : "-translate-y-full"
       } ${scrolled ? "site-header--scrolled" : ""} ${overlay ? "site-header--overlay" : ""}`}
     >
+      <div className="site-header__strip" data-track-location="header_strip">
+        <div className="site-shell site-header__strip-inner">
+          <a href={`tel:${phoneTel}`} className="site-header__strip-link">
+            <PhoneIcon />
+            {siteConfig.phone}
+          </a>
+          {GAUTENG_PHONE ? (
+            <a
+              href={`tel:${GAUTENG_PHONE.replace(/\s/g, "")}`}
+              className="site-header__strip-link"
+            >
+              <span className="site-header__strip-label">Gauteng</span>
+              {GAUTENG_PHONE}
+            </a>
+          ) : null}
+          <a
+            href={whatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="site-header__strip-link"
+          >
+            <ChatIcon />
+            WhatsApp
+          </a>
+        </div>
+      </div>
       <div className="site-shell site-header__inner">
         <Link href="/" className="site-header__brand group">
           <DamtechLogo size={38} className="site-header__logo" />
@@ -176,8 +229,21 @@ export function Header() {
         </nav>
 
         <div className="site-header__actions">
-          <a href={`tel:${phoneTel}`} className="site-header__phone">
-            {siteConfig.phone}
+          <a
+            href={`tel:${phoneTel}`}
+            className="site-header__icon-link"
+            aria-label={`Call Damtech on ${siteConfig.phone}`}
+          >
+            <PhoneIcon />
+          </a>
+          <a
+            href={whatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="site-header__icon-link"
+            aria-label="WhatsApp Damtech (opens WhatsApp)"
+          >
+            <ChatIcon />
           </a>
           <Link href="/quote/" className="site-header__cta">
             Request a Quote
