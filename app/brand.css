@@ -439,23 +439,136 @@ h3 {
   color: var(--dt-blue);
 }
 
-.site-header__phone {
+/* Desktop contact strip: an ink band above the bar (the nav row is full from 1024px). */
+.site-header__strip {
   display: none;
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--dt-ink);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    /* Real desktop header: 2rem strip + 5rem bar + 1px border, so the spacer is right before JS measures it. */
+    --site-header-height: calc(7rem + 1px);
+  }
+
+  .site-header__strip {
+    display: block;
+    background: var(--dt-ink);
+    color: var(--dt-white);
+  }
+
+  .site-header__strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.75rem;
+    height: 2rem;
+  }
+}
+
+.site-header__strip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dt-white);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.site-header__phone:hover {
-  color: var(--dt-blue);
+.site-header__strip-link svg {
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
-@media (min-width: 1400px) {
-  .site-header__phone {
-    display: inline-flex;
-    margin-right: 0.75rem;
+.site-header__strip-link:hover {
+  color: var(--dt-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-header__strip-link:focus-visible {
+  outline: 2px solid var(--dt-white);
+  outline-offset: 2px;
+}
+
+.site-header__strip-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Contact rows under the mobile menu's quote button. */
+.dt-menu-contact {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dt-menu-contact__link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  color: var(--dt-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dt-menu-contact__link:hover {
+  border-color: var(--dt-blue);
+  color: var(--dt-blue);
+  text-decoration: none;
+}
+
+.dt-menu-contact__label {
+  min-width: 4.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dt-stone);
+}
+
+/* Square call / WhatsApp links, matching the menu button. */
+.site-header__icon-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--dt-ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header__icon-link:hover {
+  border-color: var(--dt-blue);
+  color: var(--dt-blue);
+  text-decoration: none;
+}
+
+.site-header__icon-link:focus-visible {
+  outline: 2px solid var(--dt-blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .site-header__icon-link {
+    display: none;
   }
 }
 

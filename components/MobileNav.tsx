@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { isNavItemActive, MobileDropdownNav } from "@/components/ServicesNavDropdown";
-import { HEADER_NAV_ITEMS } from "@/lib/site";
+import { HEADER_NAV_ITEMS, OFFICES, phoneTel, siteConfig, whatsAppUrl } from "@/lib/site";
+
+const GAUTENG_PHONE = OFFICES.find((office) => office.id === "pretoria")?.phone ?? null;
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -126,6 +128,36 @@ export function MobileNav() {
               >
                 Request a Free Quote
               </Link>
+              <ul className="dt-menu-contact" data-track-location="mobile_menu">
+                <li>
+                  <a href={`tel:${phoneTel}`} className="dt-menu-contact__link">
+                    <span className="dt-menu-contact__label">Call</span>
+                    {siteConfig.phone}
+                  </a>
+                </li>
+                {GAUTENG_PHONE ? (
+                  <li>
+                    <a
+                      href={`tel:${GAUTENG_PHONE.replace(/\s/g, "")}`}
+                      className="dt-menu-contact__link"
+                    >
+                      <span className="dt-menu-contact__label">Gauteng</span>
+                      {GAUTENG_PHONE}
+                    </a>
+                  </li>
+                ) : null}
+                <li>
+                  <a
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="dt-menu-contact__link"
+                  >
+                    <span className="dt-menu-contact__label">Chat</span>
+                    WhatsApp
+                  </a>
+                </li>
+              </ul>
             </div>
           </nav>
         </>

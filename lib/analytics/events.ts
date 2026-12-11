@@ -39,6 +39,83 @@ export function contactEventName(method: ContactMethod): string {
   return CONVERSION_EVENTS.emailClick;
 }
 
+/** Service reported for pages that are not about one service (home, about, blog…). */
+export const GENERAL_SERVICE = "general";
+
+/**
+ * Page path → the service the page is about, in the quote form's SERVICE_OPTIONS
+ * vocabulary where one fits, so contact clicks and leads can be compared by service.
+ * First path segment only; anything unmatched reports GENERAL_SERVICE.
+ */
+const SERVICE_BY_SEGMENT: ReadonlyArray<[RegExp, string]> = [
+  [/^hdpe-dam-lining$/, "HDPE dam liner"],
+  [/^pvc-dam-lining$/, "PVC dam liner"],
+  [/^pvc-tank-liners$/, "PVC tank liner"],
+  [/^(steel-water-storage-tanks|agricultural-water-storage)$/, "Steel water tank"],
+  [/^dam-repair-services$/, "Dam leak repair"],
+  [/^concrete-reservoir-repair$/, "Reservoir repair"],
+  [/^reservoir-lining$/, "Reservoir lining"],
+  [/^(torch-on-dam-lining|torch-on-waterproofing|concrete-waterproofing)$/, "Bitumen waterproofing"],
+  [
+    /^(waterproofing|roof-waterproofing|foundation-waterproofing|waterproofing-membranes-and-coatings|waterproofing-[a-z-]+)$/,
+    "Roof / home waterproofing",
+  ],
+  [/^(dam-liners|dam-lining-cost-south-africa|[a-z-]+-dam-liners)$/, "Dam liners"],
+  [/^shop$/, "Shop"],
+  [/^calculators$/, "Calculators"],
+];
+
+export function serviceFromPath(pathname: string | null | undefined): string {
+  const segment = (pathname ?? "").split("/").filter(Boolean)[0]?.toLowerCase() ?? "";
+  if (!segment) return GENERAL_SERVICE;
+  for (const [pattern, service] of SERVICE_BY_SEGMENT) {
+    if (pattern.test(segment)) return service;
+  }
+  return GENERAL_SERVICE;
+}
+
+/**
+ * dataLayer params for a phone / WhatsApp / email click. Every click carries
+ * `page` (pathname) and `service`; `page_path` stays for existing GTM variables.
+ * `explicitService` comes from a `data-track-service` attribute when a section names one.
+ */
+export function contactClickParams(params: {
+  method: ContactMethod;
+  location: string;
+  pathname: string;
+  explicitService?: string | null;
+}): Record<string, string> {
+  const service = params.explicitService?.trim() || serviceFromPath(params.pathname);
+  return {
+    contact_method: params.method,
+    link_location: params.location,
+    page: params.pathname,
+    page_path: params.pathname,
+    service,
+  };
+}
+
+/**
+ * dataLayer params for a lead submission. `service` is what the visitor chose,
+ * falling back to the page's service; `lead_service` keeps the raw choice.
+ */
+export function leadEventParams(params: {
+  form: string;
+  pathname: string;
+  service?: string;
+  rfqNumber?: string;
+}): Record<string, string | undefined> {
+  const chosen = params.service?.trim() || undefined;
+  return {
+    lead_form: params.form,
+    lead_service: chosen,
+    rfq_number: params.rfqNumber || undefined,
+    page: params.pathname,
+    page_path: params.pathname,
+    service: chosen ?? serviceFromPath(params.pathname),
+  };
+}
+
 type DataLayerWindow = Window & { dataLayer?: Array<Record<string, unknown>> };
 
 export function pushDataLayerEvent(event: string, params: Record<string, unknown> = {}) {
@@ -54,12 +131,11 @@ export function trackLeadSubmitted(params: {
   service?: string;
   rfqNumber?: string;
 }) {
-  pushDataLayerEvent(CONVERSION_EVENTS.generateLead, {
-    lead_form: params.form,
-    lead_service: params.service || undefined,
-    rfq_number: params.rfqNumber || undefined,
-    page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
-  });
+  if (typeof window === "undefined") return;
+  pushDataLayerEvent(
+    CONVERSION_EVENTS.generateLead,
+    leadEventParams({ ...params, pathname: window.location.pathname }),
+  );
   trackMetaEvent(META_STANDARD_EVENTS.lead, {
     content_name: params.form,
     content_category: params.service || undefined,
