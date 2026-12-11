@@ -92,7 +92,8 @@ function extractPage() {
     (s) => s.textContent,
   );
   // Paragraph-level text blocks in main, in DOM order (layout-independent).
-  const blocks = [...main.querySelectorAll("p, li, td, th, dd, dt, blockquote, figcaption")]
+  // SVG <text> is included so diagram labels (e.g. the HDPE cross-section) are tracked too.
+  const blocks = [...main.querySelectorAll("p, li, td, th, dd, dt, blockquote, figcaption, svg text")]
     .filter((el) => !el.querySelector("p, li"))
     .map((el) => norm(el.textContent))
     .filter((t) => t.length > 0);
@@ -169,6 +170,11 @@ function diff(beforeFile, afterFile, reportFile) {
       const removedBlocks = b.blocks.filter((t) => !a.blocks.includes(t) && !a.desktopVisibleText.includes(t));
       if (removedBlocks.length) {
         out.push(`text blocks missing (${removedBlocks.length}): ${removedBlocks.slice(0, 8).map((t) => `"${t.slice(0, 90)}"`).join("; ")}`);
+      }
+      // New indexable text is reported too, so copy added by design/motion PRs shows in the diff.
+      const addedBlocks = a.blocks.filter((t) => !b.blocks.includes(t) && !b.desktopVisibleText.includes(t));
+      if (addedBlocks.length) {
+        out.push(`text blocks added (${addedBlocks.length}): ${addedBlocks.slice(0, 8).map((t) => `"${t.slice(0, 90)}"`).join("; ")}`);
       }
       const mobileMissing = b.blocks.filter(
         (t) => b.mobileVisibleText.includes(t) && !a.mobileVisibleText.includes(t),
