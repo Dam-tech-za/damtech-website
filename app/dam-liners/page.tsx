@@ -34,7 +34,7 @@ import { FOOTER_REGION_LINKS } from "@/lib/site";
 import { DamLinerSizeGuide } from "@/components/dam-liners/DamLinerSizeGuide";
 import { guideFaqs } from "@/lib/dam-liner-guide";
 
-const FAQS = [...DAM_LINERS_CONTENT.faqs, ...guideFaqs()];
+const FAQS = [...DAM_LINERS_CONTENT.faqs, ...guideFaqs(["pvc_550", "hdpe_1_5"])];
 
 const seo = PAGE_SEO["dam-liners"];
 

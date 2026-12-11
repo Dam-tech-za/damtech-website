@@ -50,7 +50,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
   const intro = getSubServiceIntro(page.slug);
   const fallbackImage = imageForPage(page);
 
-  const faqs = page.linerSizeGuide ? [...page.faqs, ...guideFaqs()] : page.faqs;
+  const faqs = page.linerSizeGuide ? [...page.faqs, ...guideFaqs(page.linerSizeGuide)] : page.faqs;
   const projects = page.relatedProjectSlugs
     ? page.relatedProjectSlugs.flatMap((slug) => getProjectBySlug(slug) ?? [])
     : getProjectsMatching(page.projectDetailMatch, 6);
