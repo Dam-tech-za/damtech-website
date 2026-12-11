@@ -1662,3 +1662,474 @@
   margin-top: 1.25rem;
   max-width: 60ch;
 }
+
+/* ------------------------------------------------------------------ */
+/* Design pass, Dec 2026 (DESIGN.md tiers A and C)                     */
+/* Layout and static styling only: motion belongs to the Animator.     */
+/* ------------------------------------------------------------------ */
+
+/* Quote form: calculator handoff strip */
+.dt-quote-prefill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--dt-blue);
+  background: var(--dt-blue-soft);
+  color: var(--dt-ink);
+}
+
+.dt-quote-prefill__label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dt-blue-deep);
+}
+
+.dt-quote-prefill__text {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.dt-quote-prefill__clear {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--dt-ink);
+  border-radius: var(--dt-radius);
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dt-ink);
+  cursor: pointer;
+}
+
+/* Quote form: site photos */
+.dt-quote-files {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border: 1.5px dashed #b8bfc6;
+  border-radius: var(--dt-radius);
+  background: var(--dt-white);
+}
+
+.dt-quote-files__optional {
+  margin-left: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--dt-stone);
+}
+
+.dt-quote-files__hint,
+.dt-quote-files__note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--dt-stone);
+}
+
+.dt-quote-files__note {
+  color: #8a1c12;
+}
+
+.dt-quote-files__input {
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+}
+
+.dt-quote-files__input::file-selector-button {
+  min-height: 2.75rem;
+  margin-right: 0.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--dt-radius);
+  background: var(--dt-ink);
+  font-weight: 600;
+  color: var(--dt-white);
+  cursor: pointer;
+}
+
+.dt-quote-files__list {
+  display: grid;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dt-line);
+}
+
+.dt-quote-files__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--dt-line);
+  font-size: 0.9rem;
+}
+
+.dt-quote-files__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-quote-files__size {
+  font-size: 0.8rem;
+  color: var(--dt-stone);
+}
+
+.dt-quote-files__remove {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dt-blue-deep);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Quote form: "More details" disclosure */
+.dt-quote-more {
+  border-top: 1px solid var(--dt-line);
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-quote-more__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  padding: 1rem 0;
+  list-style: none;
+  font-weight: 700;
+  color: var(--dt-ink);
+  cursor: pointer;
+}
+
+.dt-quote-more__summary::-webkit-details-marker {
+  display: none;
+}
+
+.dt-quote-more__summary::after {
+  grid-column: 2;
+  grid-row: 1;
+  content: "+";
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--dt-blue);
+}
+
+.dt-quote-more[open] .dt-quote-more__summary::after {
+  content: "\2013";
+}
+
+.dt-quote-more__meta {
+  grid-column: 1;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--dt-stone);
+}
+
+.dt-quote-more__body {
+  display: grid;
+  gap: 1.5rem;
+  padding: 0 0 1.5rem;
+}
+
+/* Quote side panel: one ink block with hairline sections, not three cards */
+.site-trust-panel {
+  gap: 0;
+  align-self: start;
+  border-top: 4px solid var(--dt-blue);
+  background: var(--dt-ink);
+  color: var(--dt-white);
+}
+
+.site-trust-panel .site-trust-panel__card {
+  margin: 0;
+  padding: 1.6rem 1.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-white);
+}
+
+.site-trust-panel .site-trust-panel__card + .site-trust-panel__card {
+  border-top: 1px solid var(--dt-line-dark);
+}
+
+.site-trust-panel .site-trust-panel__card::after,
+.site-trust-panel .home-why-choose__card-accent {
+  display: none;
+}
+
+.site-trust-panel .home-why-choose__card-title,
+.site-trust-panel .home-final-cta__title--inline {
+  color: var(--dt-white);
+}
+
+.site-trust-panel .site-trust-panel__bullets li,
+.site-trust-panel .home-why-choose__card-text {
+  color: var(--dt-stone-light);
+}
+
+.site-trust-panel .site-trust-panel__bullets li {
+  display: flex;
+  gap: 0.6rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+.site-trust-panel .site-trust-panel__bullets li::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 2px;
+  margin-top: 0.7em;
+  background: var(--dt-sky);
+}
+
+.site-trust-panel .text-water {
+  color: var(--dt-sky);
+}
+
+.site-trust-panel .btn-secondary {
+  border-color: var(--dt-white);
+  background: transparent;
+  color: var(--dt-white);
+}
+
+/* Inner closing CTA ("Need help choosing…"): a flat cream band, no floating card */
+.home-final-cta--inner .home-final-cta__card--inner {
+  border: 0;
+  border-top: 4px solid var(--dt-ink);
+  border-radius: 0;
+  background: var(--dt-cream);
+  box-shadow: none;
+}
+
+.home-final-cta--inner .home-final-cta__trust-strip {
+  border: 0;
+  border-top: 1px solid var(--dt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Calculator result card: handoff note under "Request a Quote" */
+.calc-results-card__handoff {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--dt-stone);
+}
+
+/* Calculators: selector as a flat tab row (desktop) */
+.calc-selector-card {
+  border: 0;
+  border-top: 2px solid var(--dt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.9rem 0.25rem 1rem;
+}
+
+.calc-selector-card:hover {
+  border-top-color: var(--dt-stone);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.calc-selector-card--active,
+.calc-selector-card--active:hover {
+  border-top-color: var(--dt-blue);
+  background: transparent;
+  box-shadow: none;
+}
+
+.calc-selector-card__icon-wrap {
+  display: none; /* decorative (aria-hidden) */
+}
+
+.calc-selector-card__desc {
+  font-size: 0.8rem;
+}
+
+/* Calculators: workspace as square panels, results in ink */
+.calc-workspace .site-form-card {
+  border-radius: 0;
+}
+
+.calc-results-card {
+  border: 0;
+  border-top: 4px solid var(--dt-blue);
+  border-radius: 0;
+  background: var(--dt-paper);
+  box-shadow: none;
+}
+
+/* Calculators: use cases as typographic rows, not cards with buttons */
+.calc-use-cases__grid {
+  gap: 0 2rem;
+  border-top: 2px solid var(--dt-ink);
+}
+
+.calc-use-case-card {
+  padding: 1.25rem 0 1.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--dt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.calc-use-case-card .calc-use-case-card__btn {
+  display: inline-flex;
+  justify-content: flex-start;
+  justify-self: start;
+  align-self: start;
+  width: auto;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  color: var(--dt-blue-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--dt-sky);
+}
+
+.calc-use-case-card .calc-use-case-card__btn:hover {
+  background: none;
+  color: var(--dt-ink);
+}
+
+/* Calculators: FAQ as rule-separated rows (every answer stays visible) */
+.calc-faq__list {
+  border-top: 2px solid var(--dt-ink);
+}
+
+.calc-faq__item {
+  padding: 1.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--dt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.calc-guidance__checklist,
+.calc-disclaimer {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Service intro photo: square edge, no floating shadow */
+.service-intro__media,
+.service-intro__figure,
+.service-intro__image-wrap {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Project detail: fact cards become one spec strip; results become numbered rows */
+.site-card-grid--stats {
+  gap: 0;
+  border-top: 2px solid var(--dt-ink);
+  border-bottom: 1px solid var(--dt-line);
+}
+
+@media (min-width: 640px) {
+  .site-card-grid--stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-card-grid--stats {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+}
+
+.site-card-grid--stats .home-why-choose__card {
+  padding: 1rem 1.25rem 1.1rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-card-grid--stats .home-why-choose__card-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dt-blue-deep);
+}
+
+.site-card-grid--stats .home-why-choose__card-accent,
+.site-card-grid--stats .home-why-choose__card::after {
+  display: none;
+}
+
+.site-card-grid--stats .home-why-choose__card-text {
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--dt-ink);
+}
+
+.dt-result-rows {
+  counter-reset: dt-result;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 2px solid var(--dt-ink);
+}
+
+.dt-result-rows .home-why-choose__card {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--dt-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  counter-increment: dt-result;
+}
+
+.dt-result-rows .home-why-choose__card::before {
+  content: counter(dt-result, decimal-leading-zero);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--dt-blue);
+}
+
+.dt-result-rows .home-why-choose__card::after,
+.dt-result-rows .home-why-choose__card-icon-wrap,
+.dt-result-rows .home-why-choose__card-accent {
+  display: none;
+}
+
+/* PVC liner widget: hairline square panel like the dt forms */
+.pvc-picker {
+  border-radius: var(--dt-radius);
+  border-top: 4px solid var(--dt-ink);
+  box-shadow: none;
+}

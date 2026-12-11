@@ -339,6 +339,17 @@ export function CalculatorHub({
     ),
   });
 
+  /** "Request a Quote" keeps its real /quote/ link; this only carries the estimate along. */
+  const handOffToQuote = () => {
+    if (!hasCalculated || !result || calcError) return;
+    const prefill = buildQuotePrefill({
+      calculatorId: selectedId,
+      formValues: valuesForQuote(),
+      result,
+    });
+    if (prefill) storeQuotePrefill(prefill);
+  };
+
   /** Hand off planning figures into the Quote Preparation (#project-budget) wizard. */
   const goToQuotePreparation = async () => {
     const forQuote = valuesForQuote();
@@ -661,9 +672,15 @@ export function CalculatorHub({
                   <Link
                     href="/quote/"
                     className="btn-primary min-h-12 w-full text-center"
+                    onClick={handOffToQuote}
                   >
                     Request a Quote
                   </Link>
+                  {hasCalculated && result && !calcError ? (
+                    <p className="calc-results-card__handoff">
+                      Your measurements and this estimate go with your request.
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     className="calc-results-card__service-link"

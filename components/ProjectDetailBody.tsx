@@ -109,7 +109,7 @@ export function ProjectDetailBody({ project }: ProjectDetailBodyProps) {
               <PageSectionHeader id="result" title="Result" eyebrow="OUTCOME" />
               <p className="site-prose-card__text">{resultSection.text}</p>
               {project.outcomes.length > 0 ? (
-                <ul className="home-why-choose__cards site-card-grid site-card-grid--compact">
+                <ul className="home-why-choose__cards site-card-grid site-card-grid--compact dt-result-rows">
                   {project.outcomes.map((outcome) => (
                     <li key={outcome} className="home-why-choose__card">
                       <span

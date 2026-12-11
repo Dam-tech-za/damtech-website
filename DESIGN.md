@@ -1,6 +1,6 @@
 # DESIGN.md: homepage, calculators and quote proposal (11 Dec 2026)
 
-**Status: PROPOSAL, awaiting owner approval. No templates have been edited.**
+**Status (11 Dec 2026): tiers A and C implemented** on this branch, under the owner's 11 Dec delegation (the specialist chats decide within their own roles; the owner is asked only for business facts and merges). §0 (hero motion) is handed to the Web Animator, since motion is their role. Tier B is with the SEO Strategist and nothing in it has been done. Tracking: local `HANDOFF.md`.
 Author: Web Designer chat · Binds to: `CLAUDE.md`, `SEO-CONTRACT.md` (stricter rule wins), Waterline (`docs/branding/damtech-brand-guidelines.md`).
 
 Audit screenshots (1440 px and 390 px, production build of `main` @ 8f4ec9d; the folder is gitignored, so the images are not in git): `docs/design/screenshots/before-2026-12-11/`, covering `/`, `/calculators/`, `/quote/`, `/dam-liners/` and `/projects/barberton-pecan-farm-hdpe-dam-lining/`.
