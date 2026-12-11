@@ -72,7 +72,9 @@ export async function notifyNewPublicRfq(input: {
           ["Transport", "Excluded"],
           ["Installation", "Excluded"],
         ] as const)
-      : undefined,
+      : parsed.data.projectScope
+        ? ([["Scope", parsed.data.projectScope]] as const)
+        : undefined,
   };
 
   const [adminResult, customerResult] = await Promise.all([
