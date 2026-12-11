@@ -175,9 +175,11 @@ function buildProjectSize(
         resultValue(result, "Annual harvestable water")
       );
     case "waterproofing-area":
+      // The surface to waterproof, matching waterproofingAreaM2. The material
+      // quantity (layers, laps, wastage) stays in the message.
       return (
-        resultValue(result, "Estimated material area") ||
-        resultValue(result, "Waterproofing area")
+        resultValue(result, "Waterproofing area") ||
+        resultValue(result, "Estimated material area")
       );
     case "project-budget":
       return clean(formValues.damSize);
@@ -299,8 +301,13 @@ function buildMessageNotes(
       if (!text || text === "—") continue;
       // Already captured in the dedicated project-size RFQ field.
       if (mappedProjectSize && text === mappedProjectSize) continue;
+      // Waterproofing sends the surface as the project size, so its material
+      // quantity (layers, laps, wastage) belongs in the message.
+      const keepMaterialArea =
+        calculator.id === "waterproofing-area" && /estimated material area/i.test(label);
       if (
         mappedProjectSize &&
+        !keepMaterialArea &&
         /estimated material area|total area|recommended storage|annual requirement|annual estimate|total m³|waterproofing area/i.test(
           label,
         )
