@@ -28,6 +28,7 @@ import { DamLinerSizeGuide } from "@/components/dam-liners/DamLinerSizeGuide";
 import { guideFaqs } from "@/lib/dam-liner-guide";
 import { SITEMAP_LASTMOD } from "@/lib/sitemap-lastmod.generated";
 import type { SubServicePageConfig } from "@/lib/sub-service-pages";
+import { LinerCrossSection } from "@/components/dam-liners/LinerCrossSection";
 
 type SubServicePageProps = {
   page: SubServicePageConfig;
@@ -144,6 +145,14 @@ export function SubServicePage({ page }: SubServicePageProps) {
       {page.linerSizeGuide ? <DamLinerSizeGuide liners={page.linerSizeGuide} /> : null}
 
       <ServiceProseSections sections={page.sections} />
+
+      {page.slug === "hdpe-dam-lining" ? (
+        <div className="site-section">
+          <div className="site-section__inner">
+            <LinerCrossSection />
+          </div>
+        </div>
+      ) : null}
 
       <ProcessStepsSection />
 
