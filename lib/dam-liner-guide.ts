@@ -81,7 +81,7 @@ export const PUBLISHED_LINER_PRICES: PublishedLinerPrices | null = {
   },
   notes: [
     "Includes a 1 m anchor trench strip around the top; digging the trench is part of earthworks, which are excluded, as is transport (quoted by distance).",
-    "Lead time is usually 4 to 7 business days, and our crew installs about 1 000 m² of lining a day.",
+    "Lead time is usually 3 to 5 business days, or 5 to 10 when our installation crews are fully booked, and our crew installs about 1 000 m² of lining a day.",
   ],
 };
 
