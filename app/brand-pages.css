@@ -1662,3 +1662,89 @@
   margin-top: 1.25rem;
   max-width: 60ch;
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion: FAQ rows (MOTION-SPEC M7). Answers stay in the HTML; no      */
+/* height animation.                                                    */
+/* ------------------------------------------------------------------ */
+
+.site-faq-item__question::after {
+  transition: transform var(--dt-dur-2) var(--dt-ease);
+}
+
+.site-faq-item[open] .site-faq-item__question::after {
+  transform: rotate(180deg);
+}
+
+@keyframes dt-faq-open {
+  from {
+    opacity: 0.6;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-faq-item[open] .site-faq-item__answer {
+    animation: dt-faq-open var(--dt-dur-2) var(--dt-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-faq-item__question::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: PVC liner diagram draw-in (MOTION-SPEC M21). Paths carry     */
+/* pathLength="1". Labels and caption are never hidden. Entry ranges     */
+/* only, so a diagram already in view at load is fully drawn.            */
+/* ------------------------------------------------------------------ */
+
+@keyframes dt-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dt-fill-in {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pvc-diagram__svg {
+      view-timeline-name: --dt-pvc;
+    }
+    .pvc-diagram__steel,
+    .pvc-diagram__rib,
+    .pvc-diagram__dim {
+      stroke-dasharray: 1;
+      animation: dt-draw linear both;
+      animation-timing-function: var(--dt-ease-in-out);
+      animation-timeline: --dt-pvc;
+      animation-range: entry 0% entry 60%;
+    }
+    .pvc-diagram__dim {
+      animation-range: entry 60% entry 100%;
+    }
+    .pvc-diagram__liner,
+    .pvc-diagram__fold {
+      animation: dt-fill-in linear both;
+      animation-timeline: --dt-pvc;
+      animation-range: entry 40% entry 90%;
+    }
+  }
+}

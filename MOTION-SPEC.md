@@ -1,6 +1,22 @@
 # MOTION-SPEC.md: motion plan for dam-tech.co.za (11 Dec 2026)
 
-**Status: PROPOSAL, awaiting owner approval. No packages installed, no code written.**
+**Status: PR A (CSS only) implemented on `claude/cool-albattani-yjykv6` (PR Dam-tech-za/damtech-website#90). PR B (calculators + quote) not started. M24 waits for SEO Strategist sign-off.**
+
+### Implementation log
+| Item | State | Notes |
+|---|---|---|
+| M0 hero fix | Done | `dt-hero-settle`, `dt-rise` removed; static `scale(1.04)` kept. Exposes a 0.0019 font-swap shift on the H1 accent line that the old fade had hidden (logged for SEO Strategist) |
+| Tokens | Done | `--dt-ease-in-out`, `--dt-dur-1..3`, `--dt-rise` in `app/brand.css` |
+| M2 press | Done | `:active` `translateY(0) scale(0.98)`; existing hover kept |
+| M3, M4, M8, M9 | Kept as is | Existing behaviour already matches the spec; no churn |
+| M5 reveal | Done | Classes `dt-split-header`, `dt-proof__item`, `dt-process__step`, `dt-tile`, `dt-project`, `site-faq-item`, plus opt-in `[data-reveal]` |
+| M6 numerals | Changed | The numerals are HTML text with `-webkit-text-stroke`, so a stroke draw isn't possible without replacing the text with SVG. Shipped instead: the numeral reveals slightly ahead of its step |
+| M7 FAQ | Done | Icon rotates 180° as it swaps +/−; answer settles in (no height animation) |
+| M10 focus | Dropped | Animating `outline-offset` is neither `transform` nor `opacity` |
+| M14, M17 | Moved to PR B | Need class toggles in client components |
+| M21 PVC diagram | Done | `pathLength={1}` on steel, rib and dimension paths; entry-range only, so it's fully drawn whenever it's on screen |
+| Reduced-motion gaps | Done | `.calc-selector-card`, `.calc-field-info__popup` added (found by the sweep) |
+
 Author: Animator chat. Binds to `CLAUDE.md`, `SEO-CONTRACT.md` (§9 motion rules, stricter rule wins), Waterline brand (`docs/branding/damtech-brand-guidelines.md`) and the Designer's `DESIGN.md` (branch `claude/sleepy-bell-bn2hk1`, not yet merged).
 
 Aim: motion that feels engineered (precise, short, physical), never decorative, and costs nothing on a rural 4G phone. Most of the site gets **zero added JavaScript**. Every effect below is CSS or SVG, except where a row says **Motion**.
