@@ -1,7 +1,6 @@
 # SEO snapshot diff
 
-Before: `docs/seo/snapshots/baseline-2026-12-11b.json` · After: `docs/seo/snapshots/after.json`
-Routes compared: 145 · Findings: 1
+Before: `/tmp/claude-0/s/155757360020/scratchpad/seo-main-397e0f9.json` · After: `docs/seo/snapshots/after.json`
+Routes compared: 145 · Findings: 0
 
-### `/quote/`
-- text blocks missing (1): "After you submit, you can optionally upload photos or drawings from the confirmation page."
+No differences found.
