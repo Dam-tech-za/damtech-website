@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterCtaBand } from "@/components/FooterCtaBand";
 import {
   formatRegisteredAddressOneLine,
   LEGAL_ENTITY,
@@ -25,19 +26,7 @@ export function Footer() {
   return (
     <footer id="site-footer" className="dt-footer pb-[4.5rem] lg:pb-0">
       <div className="site-shell">
-        <div className="dt-footer__cta">
-          <p className="dt-footer__cta-title dt-display dt-display--lg">
-            Planning a dam, tank or waterproofing project?
-          </p>
-          <div className="dt-footer__cta-actions">
-            <Link href="/quote" className="dt-btn dt-btn--cyan dt-btn--lg">
-              Request a Free Quote
-            </Link>
-            <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="dt-btn dt-btn--ghost dt-btn--lg">
-              WhatsApp
-            </a>
-          </div>
-        </div>
+        <FooterCtaBand />
 
         <div className="dt-footer__grid">
           <div className="dt-footer__col dt-footer__col--brand">
