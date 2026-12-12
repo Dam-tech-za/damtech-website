@@ -12,8 +12,8 @@ import {
   ASSET_TYPE_LABELS,
   defaultMeasurementMethod,
   SERVICE_TYPES,
-  type PublicRfqAssetInput,
-} from "@/lib/rfq/public-schema";
+} from "@/lib/rfq/public-options";
+import type { PublicRfqAssetInput } from "@/lib/rfq/public-schema";
 import type { MeasurementMethod, RfqAssetType } from "@/lib/rfq/calculations";
 import { calculateRfqAsset, PUBLIC_QUANTITY_DISCLAIMER } from "@/lib/rfq/calculations";
 import {
