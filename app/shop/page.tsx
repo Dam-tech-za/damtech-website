@@ -77,6 +77,14 @@ export default function ShopPage() {
     },
   ];
 
+  // Sticky jump bar (sits under the header, moves up when the header hides).
+  const jumpLinks = [
+    { href: "#popular-tank-sizes", label: "Steel tanks" },
+    { href: "#fish-ponds-aquaculture", label: "Fish ponds" },
+    { href: "#livestock-watering", label: "Livestock" },
+    { href: "#pvc-tank-liners", label: "PVC liners" },
+  ];
+
   return (
     <>
       <PageSeo
@@ -95,83 +103,97 @@ export default function ShopPage() {
           ),
         ]}
       />
-      <Hero
-        compact
-        eyebrow="Shop"
-        title="Damtech shop"
-        description="Steel reservoir kits, fish pond tanks and PVC tank liners with prices in rand, including VAT. For dam linings, waterproofing or installation, request a quote."
-        breadcrumbs={breadcrumbs}
-        showActions={false}
-      />
-
-      <SiteSection aria-labelledby="shop-categories-heading">
-        <PageSectionHeader id="shop-categories-heading" eyebrow="PRODUCTS" title="What would you like to buy?" />
-        <div className="shop-grid">
-          {categories.map((c) => (
-            <a key={c.id} href={c.href} className="shop-card">
-              <div className="shop-card__media">
-                <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 26rem, 100vw" />
-              </div>
-              <div className="shop-card__body">
-                <h3 className="shop-card__title">{c.title}</h3>
-                <p className="shop-card__price">{c.price}</p>
-                <p className="shop-card__text">{c.text}</p>
-                <span className="shop-card__link">{c.link}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </SiteSection>
-
-      <CatalogueProductGrid
-        id="popular-tank-sizes"
-        eyebrow="PRICES INCL. VAT"
-        title="Steel Water Tank Kits"
-        intro="Four fixed-price, supply-only corrugated steel water tank kits. Each price includes 15% VAT. Transport and installation excluded."
-        products={tanks}
-        variant="tanks"
-        tone="muted"
-      >
-        <div className="catalogue-secondary-actions">
-          <Link className="btn-secondary catalogue-cta" href="/steel-water-storage-tanks/">
-            Larger tanks and installation
-          </Link>
-          <Link className="btn-secondary catalogue-cta" href="/calculators/#steel-tank-size">
-            Use the tank size calculator
-          </Link>
-        </div>
-      </CatalogueProductGrid>
-
-      <CatalogueProductGrid
-        id="fish-ponds-aquaculture"
-        eyebrow="AQUACULTURE"
-        title="Fish Ponds and Aquaculture Tanks"
-        intro="Fixed-price supply-only fish pond kits. VAT included. Transport, installation, filtration, pumps and aeration excluded."
-        products={ponds}
-        variant="ponds"
-      />
-
-      <CatalogueProductGrid
-        id="livestock-watering"
-        eyebrow="LIVESTOCK"
-        title="Livestock Watering"
-        intro="Round livestock and cattle water trough. VAT included. Transport, installation, pipework and float valves excluded."
-        products={troughs}
-        variant="troughs"
-        tone="muted"
-      />
-
-      <PvcLinerShopSection title="PVC tank liners" />
-
-      <SiteSection tone="muted" aria-labelledby="pvc-all-sizes-heading">
-        <PageSectionHeader
-          id="pvc-all-sizes-heading"
-          eyebrow="ALL LINERS"
-          title="All PVC tank liner sizes and prices"
-          intro="Every liner has its own product page. Select a price to open it."
+      <div className="shop-page">
+        <Hero
+          compact
+          eyebrow="Shop"
+          title="Damtech shop"
+          description="Steel reservoir kits, fish pond tanks and PVC tank liners with prices in rand, including VAT. For dam linings, waterproofing or installation, request a quote."
+          breadcrumbs={breadcrumbs}
+          showActions={false}
         />
-        <PvcLinerSizeTable />
-      </SiteSection>
+
+        <nav className="shop-chips" aria-label="Shop categories">
+          <ul className="shop-chips__list site-shell">
+            {jumpLinks.map((link) => (
+              <li key={link.href}>
+                <a className="shop-chips__link" href={link.href}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <SiteSection aria-labelledby="shop-categories-heading">
+          <PageSectionHeader id="shop-categories-heading" eyebrow="PRODUCTS" title="What would you like to buy?" />
+          <div className="shop-grid">
+            {categories.map((c) => (
+              <a key={c.id} href={c.href} className="shop-card">
+                <div className="shop-card__media">
+                  <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 26rem, 7rem" />
+                </div>
+                <div className="shop-card__body">
+                  <h3 className="shop-card__title">{c.title}</h3>
+                  <p className="shop-card__price">{c.price}</p>
+                  <p className="shop-card__text">{c.text}</p>
+                  <span className="shop-card__link">{c.link}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </SiteSection>
+
+        <CatalogueProductGrid
+          id="popular-tank-sizes"
+          eyebrow="PRICES INCL. VAT"
+          title="Steel Water Tank Kits"
+          intro="Four fixed-price, supply-only corrugated steel water tank kits. Each price includes 15% VAT. Transport and installation excluded."
+          products={tanks}
+          variant="tanks"
+          tone="muted"
+        >
+          <div className="catalogue-secondary-actions">
+            <Link className="btn-secondary catalogue-cta" href="/steel-water-storage-tanks/">
+              Larger tanks and installation
+            </Link>
+            <Link className="btn-secondary catalogue-cta" href="/calculators/#steel-tank-size">
+              Use the tank size calculator
+            </Link>
+          </div>
+        </CatalogueProductGrid>
+
+        <CatalogueProductGrid
+          id="fish-ponds-aquaculture"
+          eyebrow="AQUACULTURE"
+          title="Fish Ponds and Aquaculture Tanks"
+          intro="Fixed-price supply-only fish pond kits. VAT included. Transport, installation, filtration, pumps and aeration excluded."
+          products={ponds}
+          variant="ponds"
+        />
+
+        <CatalogueProductGrid
+          id="livestock-watering"
+          eyebrow="LIVESTOCK"
+          title="Livestock Watering"
+          intro="Round livestock and cattle water trough. VAT included. Transport, installation, pipework and float valves excluded."
+          products={troughs}
+          variant="troughs"
+          tone="muted"
+        />
+
+        <PvcLinerShopSection title="PVC tank liners" />
+
+        <SiteSection tone="muted" aria-labelledby="pvc-all-sizes-heading">
+          <PageSectionHeader
+            id="pvc-all-sizes-heading"
+            eyebrow="ALL LINERS"
+            title="All PVC tank liner sizes and prices"
+            intro="Every liner has its own product page. Select a price to open it."
+          />
+          <PvcLinerSizeTable />
+        </SiteSection>
+      </div>
     </>
   );
 }

@@ -137,8 +137,8 @@ describe("validation helpers", () => {
 describe("prepare starter csv", () => {
   it("parses Damtech starter format end-to-end", () => {
     const csv = `\uFEFFitem_code,category,name,purchase_unit,quote_unit,conversion_factor,cost,sell_price,tax_category,waste_percent,overlap_percent
-HDPE-10-SMOOTH,HDPE geomembrane,1.0 mm smooth HDPE geomembrane,roll,m²,1050,45,72,standard,10,8
-HDPE-15-SMOOTH,HDPE geomembrane,1.5 mm smooth HDPE geomembrane,roll,m²,1050,58,92,standard,10,8`;
+HDPE-10-SMOOTH,HDPE geomembrane,1.0 mm smooth HDPE geomembrane,roll,m²,1050,10,20,standard,10,8
+HDPE-15-SMOOTH,HDPE geomembrane,1.5 mm smooth HDPE geomembrane,roll,m²,1050,11,21,standard,10,8`;
     const prepared = parseCsvText(csv);
     const mapping = autoMap(prepared.headers);
     assert.equal(prepared.hadBom, true);
@@ -148,7 +148,7 @@ HDPE-15-SMOOTH,HDPE geomembrane,1.5 mm smooth HDPE geomembrane,roll,m²,1050,58,
     const nameIdx = prepared.headers.indexOf("name");
     const costIdx = prepared.headers.indexOf("cost");
     assert.equal(prepared.rows[0][nameIdx].includes("1.0 mm"), true);
-    assert.equal(prepared.rows[0][costIdx], "45");
+    assert.equal(prepared.rows[0][costIdx], "10");
     assert.equal(normaliseUnit(prepared.rows[0][prepared.headers.indexOf("quote_unit")]), "m²");
   });
 });

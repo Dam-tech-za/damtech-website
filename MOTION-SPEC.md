@@ -17,6 +17,7 @@
 | M21 PVC diagram | Done | `pathLength={1}` on steel, rib and dimension paths; entry-range only, so it's fully drawn whenever it's on screen |
 | M13 result reveal | Changed | Values settle in (`opacity 0.6→1`, `translateY(4px)→0`, 40 ms stagger) after each successful calculation, replayed via a run counter. No count-up: the results panel is `aria-live`/atomic (a tween would announce intermediate numbers) and the values are preformatted strings. No top-rule draw (the static blue border already marks the card). Calculation code untouched |
 | M14 validation | Changed | On a failed calculate only: focus moves to the first invalid field and each invalid field shakes once (`translateX 0,-4,4,-2,0`, 300 ms) via the Web Animations API, so inputs are never remounted. No error-text fade (text stays fully visible). Reduced motion: focus move only, no shake |
+| M18 quote disclosure | Done | `details.dt-quote-more` on `/quote/`: icon transition as M7 and the body settles in with `dt-faq-open` (`opacity 0.6→1`, `translateY(-4px)→0`). No height animation; fields stay in the HTML. Reduced motion: static |
 | Reduced-motion gaps | Done | `.calc-selector-card`, `.calc-field-info__popup` added (found by the sweep) |
 
 Author: Animator chat. Binds to `CLAUDE.md`, `SEO-CONTRACT.md` (§9 motion rules, stricter rule wins), Waterline brand (`docs/branding/damtech-brand-guidelines.md`) and the Designer's `DESIGN.md` (branch `claude/sleepy-bell-bn2hk1`, not yet merged).
