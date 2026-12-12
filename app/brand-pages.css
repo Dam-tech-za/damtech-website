@@ -2679,3 +2679,64 @@ html:has(.site-header.-translate-y-full) .shop-chips {
     animation: dt-step-done var(--dt-dur-3) var(--dt-ease-in-out);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion: /quote/ submit button (MOTION-SPEC M19). The dots in         */
+/* "Submitting..." pulse while the request is in flight; a check draws  */
+/* once it has succeeded, while the success page loads. The text is     */
+/* unchanged and the redirect is never delayed. Static under reduced    */
+/* motion.                                                              */
+/* ------------------------------------------------------------------ */
+
+.dt-submit-check {
+  display: inline-block;
+  margin-right: 0.4rem;
+  vertical-align: -0.15em;
+}
+
+.dt-submit-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes dt-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes dt-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dt-submit-dots:not([data-done]) > span {
+    animation: dt-dot-pulse 1s ease-in-out infinite;
+  }
+
+  .dt-submit-dots:not([data-done]) > span:nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  .dt-submit-dots:not([data-done]) > span:nth-child(3) {
+    animation-delay: 320ms;
+  }
+
+  .dt-submit-check path {
+    stroke-dasharray: 1;
+    animation: dt-check-draw 300ms var(--dt-ease) both;
+  }
+}
+
