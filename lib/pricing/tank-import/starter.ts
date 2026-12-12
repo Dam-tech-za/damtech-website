@@ -53,10 +53,8 @@ export function buildStarterTankRows(): StarterTankRow[] {
 
       // Steel structure planning price (calibrated economy-of-scale curve).
       const steelSell = round50(100 * nominal + 6900 + 0.08 * nominal * nominal);
-      const steelCost = round50(steelSell * 0.72);
       // Reinforced PVC liner planning price from liner area.
       const linerSell = round50(geometry.linerAreaM2 * 145);
-      const linerCost = round50(linerSell * 0.7);
       const total = steelSell + linerSell;
 
       rows.push({
@@ -67,9 +65,11 @@ export function buildStarterTankRows(): StarterTankRow[] {
         ring_count: rings,
         nominal_capacity_kl: nominal,
         usable_capacity_kl: usable,
-        steel_tank_cost_ex_vat_zar: steelCost,
+        // Costs are left at 0 for the estimator to enter: internal costs and
+        // margins are not kept in this public repository.
+        steel_tank_cost_ex_vat_zar: 0,
         steel_tank_sell_ex_vat_zar: steelSell,
-        pvc_liner_cost_ex_vat_zar: linerCost,
+        pvc_liner_cost_ex_vat_zar: 0,
         pvc_liner_sell_ex_vat_zar: linerSell,
         total_sell_ex_vat_zar: total,
         roof_included: false,
