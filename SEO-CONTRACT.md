@@ -1,6 +1,6 @@
 # SEO Contract: dam-tech.co.za
 
-**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-11b.json` (145 sitemap URLs, `main` @ 22dad12 after PR #92; the original 173-URL `baseline-2026-12-11.json` is kept for history) · **Effective:** 11 Dec 2026
+**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-12.json` (145 sitemap URLs, `main` @ 712a7ec after the P1–P4 work, PRs #97–#116; `baseline-2026-12-11b.json` and the original 173-URL `baseline-2026-12-11.json` are kept for history) · **Effective:** 11 Dec 2026, baseline moved 12 Dec 2026
 
 This contract binds the **Web Designer** and **Animator** chats (and any other session doing design, layout, motion or CSS work). It sits on top of `CLAUDE.md`; where they overlap, the stricter rule wins.
 
@@ -14,7 +14,7 @@ Design and motion work may change **how a page looks**. It must not change **wha
 npx tsc --noEmit && npm run lint && npm test && npm run build
 npx next start -p 3100
 node scripts/seo-snapshot.mjs http://127.0.0.1:3100 docs/seo/snapshots/after.json
-node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-11b.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
+node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-12.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
 node scripts/perf-lab.mjs http://127.0.0.1:3100 3 / /dam-liners/ /steel-water-storage-tanks/ /pvc-tank-liners/ /pvc-tank-liners/dmt-pvc-550-05m-2r/ /blog/farm-dam-leak-repair/
 ```
 
@@ -157,6 +157,7 @@ The SEO chat publishes the open items in its handover (`docs/seo/`) and refreshe
 | 11 Dec 2026 | Shipping schema (P1-4) | `hasShippingService` removed from the sitewide Organization; the catalogue ShippingService (5–10 + 3–5 business days) now sits only on catalogue product offers; business days Mon–Fri | One lead time per product: PVC tank liners 3–5 days made-to-order, reservoir catalogue 5–10 (owner) |
 | 11 Dec 2026 | Homepage repetition cut (P3-11, #108) | `/`: H2 "Experience You Can Trust. Results That Last." and the second H3 "30+ Years Combined Team Experience" removed; H3 "Locally Owned" and "Practical, High-Value Solutions" moved unchanged under H2 "Built on Experience. Backed by Quality."; duplicate quality tiles, CTA chips and the footer "Planning a dam…" band removed on `/` only. No links, metadata or JSON-LD changed | Ranking topics kept on `/`: experience, local ownership, value, warranty, sectors and nationwide service all still sit under "Built on Experience" and the warranty panel (owner, 11 Dec 2026) |
 | 11 Dec 2026 | Calculator first (P3-12, #109) | `/calculators/`: H2 "Choose the Right Calculator for Your Project" and its 6 use-case H3s removed (every calculator is still named in the server-rendered selector); the intro H2s (Dam Lining Area, Steel Water Tank Size, Water Requirement, Waterproofing Area) keep their wording but now follow the workspace. H1 still first; anchors such as `#steel-tank-size` unchanged | The tool now shows above the fold on phones (workspace top 2,549 → 1,187 px at 390); the removed grid duplicated the selector (owner, 11 Dec 2026) |
+| 12 Dec 2026 | Baseline moved | `baseline-2026-12-11b.json` → `baseline-2026-12-12.json` (main @ 712a7ec). The 386 findings between them are all logged above: Organization `hasShippingService` removed on 145 routes and inline on catalogue offers (P1-4); 850 → 800 gsm and PVC installation "quoted per site" in FAQ/Service JSON-LD and copy (P1-1, P1-2, P1-3); warranty strip wording (P1-5); homepage and calculator heading cuts (P3-11, P3-12). No title, description, canonical, robots or route change | P1–P4 merged and verified live; speed PRs #111, #112, #114 and #116 had 0 findings |
 
 ## Appendix A: locked URL inventory (173, from `sitemap.xml` on 11 Dec 2026)
 
