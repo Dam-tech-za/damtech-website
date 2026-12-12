@@ -86,6 +86,10 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // The inventory template route reads these files from disk at request time.
+  outputFileTracingIncludes: {
+    "/admin/pricing/import/templates/[file]": ["./app/admin/pricing/import/templates/*.{csv,md}"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
