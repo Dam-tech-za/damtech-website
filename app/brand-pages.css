@@ -1109,6 +1109,18 @@
   }
 }
 
+/* M23: a small press cue on the tap-to-enlarge diagrams. The link still
+   opens the raw image (native pinch-zoom on phones); transform only. */
+@media (prefers-reduced-motion: no-preference) {
+  .causes-diagram__zoom {
+    transition: transform var(--dt-dur-1) var(--dt-ease);
+  }
+
+  .causes-diagram__zoom:active {
+    transform: scale(0.98);
+  }
+}
+
 .causes-diagram__caption-title {
   font-weight: 700;
 }
