@@ -33,6 +33,8 @@ export type ResidentialPageConfig = {
   comparison?: ResidentialComparison;
   processIntro?: string;
   process?: readonly ProcessStep[];
+  /** Hero enquiry-card line; defaults to the Rooi-Els to Kleinmond free-assessment line. */
+  enquiryCardLabel?: string;
   faqs: ServiceFaqItem[];
   related: readonly ResidentialRelatedLink[];
   /** Service schema entries — one Service node each. */
@@ -325,6 +327,8 @@ const WATERPROOFING_PRETORIA: ResidentialPageConfig = {
   h1: "Waterproofing in Pretoria and Centurion",
   breadcrumbLabel: "Pretoria",
   heroEyebrow: "Pretoria · Centurion · Gauteng homes",
+  // Owner, 12 Dec 2026: Pretoria/Centurion assessments carry a call-out fee, quoted first.
+  enquiryCardLabel: "Written quote · call-out fee confirmed before we visit",
   heroDescription:
     "Damtech waterproofs homes across Pretoria and Centurion — leaking roofs, flat concrete roofs, parapets, damp walls and retaining walls. Send photos for a written quote, from a business with a Gauteng base.",
   intro:
