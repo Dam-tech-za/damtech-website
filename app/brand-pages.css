@@ -2084,6 +2084,17 @@
   box-shadow: none;
 }
 
+/* The result heading takes focus after a calculation on narrow screens:
+   no ring for pointer users, the usual ring for keyboard users. */
+.calc-results-card__title:focus {
+  outline: none;
+}
+
+.calc-results-card__title:focus-visible {
+  outline: 2px solid var(--dt-blue);
+  outline-offset: 4px;
+}
+
 /* Calculators: FAQ as rule-separated rows (every answer stays visible) */
 .calc-faq__list {
   border-top: 2px solid var(--dt-ink);
