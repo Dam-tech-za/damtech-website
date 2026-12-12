@@ -509,6 +509,14 @@ export function PublicRfqWizard({
           </button>
         ))}
       </nav>
+      {/* M17: decorative fill showing how far through the stages the user is. */}
+      <div className="rfq-wizard__bar" aria-hidden="true">
+        <span
+          style={{
+            transform: `scaleX(${(draft.stage + 1) / STAGES.length})`,
+          }}
+        />
+      </div>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
 

@@ -2640,3 +2640,42 @@ html:has(.site-header.-translate-y-full) .shop-chips {
     }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion: /rq/ wizard progress (MOTION-SPEC M17). A decorative fill    */
+/* under the stage pills (scaleX from the left) and a small pop on a    */
+/* stage number when it becomes done. Static under reduced motion.      */
+/* ------------------------------------------------------------------ */
+
+.rfq-wizard__bar {
+  height: 3px;
+  margin-top: -0.75rem;
+  background: #e8eee9;
+  overflow: hidden;
+}
+
+.rfq-wizard__bar > span {
+  display: block;
+  height: 100%;
+  background: #1b4d3e;
+  transform-origin: 0 50%;
+}
+
+@keyframes dt-step-done {
+  from {
+    transform: scale(0.8);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rfq-wizard__bar > span {
+    transition: transform var(--dt-dur-3) var(--dt-ease-in-out);
+  }
+
+  .rfq-wizard__progress button.is-done span {
+    animation: dt-step-done var(--dt-dur-3) var(--dt-ease-in-out);
+  }
+}
