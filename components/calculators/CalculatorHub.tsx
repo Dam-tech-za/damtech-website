@@ -10,6 +10,7 @@ import {
 } from "@/components/icons/StrokeIcons";
 import { PageSectionHeader } from "@/components/PageSectionHeader";
 import { useTabIndicator } from "@/components/calculators/useTabIndicator";
+import { useInvalidFieldCue } from "@/components/calculators/useInvalidFieldCue";
 import { PublicRfqWizard } from "@/components/PublicRfqWizard";
 import {
   CALCULATOR_FAQS,
@@ -236,6 +237,10 @@ export function CalculatorHub({
   const [hasCalculated, setHasCalculated] = useState(false);
   // Bumped on each successful calculation to replay the result reveal (M13).
   const [calcRun, setCalcRun] = useState(0);
+  // Bumped on each failed calculation to focus and shake invalid fields (M14).
+  const [errorRun, setErrorRun] = useState(0);
+  const calcFormRef = useRef<HTMLFormElement>(null);
+  useInvalidFieldCue(calcFormRef, errorRun);
   const isQuotePreparation = selectedId === QUOTE_PREP_ID;
 
   const selectedCalculator =
@@ -413,6 +418,7 @@ export function CalculatorHub({
       setCalcError(output.error);
       setFieldErrors(output.fieldErrors ?? {});
       setHasCalculated(true);
+      setErrorRun((run) => run + 1);
       return;
     }
 
@@ -572,6 +578,7 @@ export function CalculatorHub({
               </p>
 
               <form
+                ref={calcFormRef}
                 className="mt-6 space-y-4"
                 onSubmit={handleCalculate}
                 noValidate
