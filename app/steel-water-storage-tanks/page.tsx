@@ -11,6 +11,7 @@ import { PageSectionHeader } from "@/components/PageSectionHeader";
 import { ProcessStepsSection } from "@/components/ProcessStepsSection";
 
 import { ProjectProofStrip } from "@/components/ProjectProofStrip";
+import { MotionGraphic } from "@/components/MotionGraphic";
 
 import { SectionCta } from "@/components/SectionCta";
 
@@ -319,6 +320,14 @@ export default function SteelTanksPage() {
       </SiteSection>
 
       <ServiceProseSections sections={STEEL_TANKS_CONTENT.sections.slice(2)} />
+      <SiteSection>
+        <MotionGraphic
+          src="/videos/steel-tank-install-steps.mp4"
+          poster="/videos/steel-tank-install-steps-poster.webp"
+          name="tank installation animation"
+          label="Animated diagram of how a corrugated steel tank goes up: level the base, raise the corrugated rings, fit the columns, line the tank with a floor sheet and PVC liner, connect the inlet, outlet and overflow, and add the optional roof."
+        />
+      </SiteSection>
 
       <SiteSection>
 

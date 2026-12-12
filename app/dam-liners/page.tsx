@@ -161,6 +161,7 @@ export default function DamLinersPage() {
         items={DAM_BENEFITS}
         heading="Why Choose Damtech?"
         eyebrow="WHY DAMTECH"
+        layout="checklist"
         intro="Practical dam lining installation with supplier-backed materials and clear communication from quote to handover."
         tone="default"
       />
