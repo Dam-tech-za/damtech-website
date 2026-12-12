@@ -404,9 +404,11 @@ export function SimpleQuoteForm({
         <div className="dt-quote-prefill" role="status">
           <p className="dt-quote-prefill__label">From your {prefill.sourceCalculatorName}</p>
           <p className="dt-quote-prefill__text">
-            {[prefill.projectSize, prefill.projectLocation].filter(Boolean).join(" · ") ||
-              "Your calculator inputs and results are in the message below."}
-            {" "}Check the fields below and add anything else.
+            <span className="dt-quote-prefill__value">
+              {[prefill.projectSize, prefill.projectLocation].filter(Boolean).join(" · ") ||
+                "Your calculator inputs and results are in the message below."}
+            </span>{" "}
+            <span className="dt-quote-prefill__hint">Check the fields below and add anything else.</span>
           </p>
           <button type="button" className="dt-quote-prefill__clear" onClick={clearPrefill}>
             Clear
