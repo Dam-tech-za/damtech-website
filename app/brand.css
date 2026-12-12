@@ -493,7 +493,7 @@ h3 {
 }
 
 .site-header__strip-label {
-  font-size: 0.68rem;
+  font-size: 0.7rem; /* 11.2px: stays at or above the 11px floor for UI text */
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
