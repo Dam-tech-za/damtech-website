@@ -7,6 +7,8 @@ const handwriting = Caveat({
   subsets: ["latin"],
   weight: ["600"],
   display: "swap",
+  // Below the fold on the home page: don't let it compete with the hero for bandwidth.
+  preload: false,
 });
 
 const VERSE = "Whatever you do, do it all for the glory of God.";
