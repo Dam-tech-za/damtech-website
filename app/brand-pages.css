@@ -2227,8 +2227,25 @@
   }
 }
 
+/* Quote form "More details (optional)" disclosure (MOTION-SPEC M18): same
+   motion as the FAQ rows. Fields stay in the HTML; no height animation. */
+.dt-quote-more__summary::after {
+  transition: transform var(--dt-dur-2) var(--dt-ease);
+}
+
+.dt-quote-more[open] .dt-quote-more__summary::after {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dt-quote-more[open] .dt-quote-more__body {
+    animation: dt-faq-open var(--dt-dur-2) var(--dt-ease);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .site-faq-item__question::after {
+  .site-faq-item__question::after,
+  .dt-quote-more__summary::after {
     transition: none;
   }
 }
