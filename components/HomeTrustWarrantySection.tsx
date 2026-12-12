@@ -14,9 +14,19 @@ const TRUST_CARDS = [
     text: "Decades of hands-on expertise in dam lining, waterproofing and water storage projects.",
   },
   {
+    id: "local",
+    title: "Locally Owned",
+    text: "Proudly based in South Africa, with practical understanding of local site conditions, climate and client requirements.",
+  },
+  {
     id: "materials",
     title: "HDPE, PVC & Bitumen Systems",
     text: "High-quality materials and proven waterproofing systems for long-term performance.",
+  },
+  {
+    id: "value",
+    title: "Practical, High-Value Solutions",
+    text: "Practical, cost-effective solutions designed for long-term performance, leak prevention and peace of mind.",
   },
   {
     id: "sectors",
@@ -32,29 +42,6 @@ const TRUST_CARDS = [
     id: "warranty",
     title: "Supplier-Backed Material Warranty",
     text: "Qualifying HDPE, PVC and waterproofing materials where applicable, subject to supplier terms.",
-  },
-] as const;
-
-const IMAGE_CAPTION_ITEMS = [
-  {
-    id: "premium",
-    label: "Premium Materials",
-    detail: "Sourced from trusted local and global suppliers.",
-  },
-  {
-    id: "leak",
-    label: "Leak Prevention First",
-    detail: "Engineered systems for long-term water retention.",
-  },
-  {
-    id: "install",
-    label: "Expert Installation",
-    detail: "Skilled teams focused on detail and durability.",
-  },
-  {
-    id: "endure",
-    label: "Built to Last",
-    detail: "Solutions designed for harsh environments and heavy use.",
   },
 ] as const;
 
@@ -104,14 +91,6 @@ export function HomeTrustWarrantySection() {
                 className="dt-cover"
               />
             </div>
-            <ul className="dt-proof__captions">
-              {IMAGE_CAPTION_ITEMS.map((item) => (
-                <li key={item.id} className="dt-proof__caption">
-                  <span className="dt-proof__caption-label">{item.label}</span>
-                  <span className="dt-proof__caption-detail">{item.detail}</span>
-                </li>
-              ))}
-            </ul>
           </figure>
 
           <article className="dt-proof__panel">
