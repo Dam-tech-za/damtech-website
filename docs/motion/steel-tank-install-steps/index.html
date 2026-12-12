@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "DT Archivo"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+      @font-face { font-family: "DT Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+      :root { --paper: #fbf9f4; --ink: #031926; --ink-soft: #3d5566; --blue: #026bc6; --sand: #e9dfcc; --earth: #c9b48f; --earth-dark: #a8916b; --steel: #9fb1bf; --steel-dark: #6f8494; --liner: #10202b; --water: #4f9be0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      #root { position: relative; width: 100%; height: 100%; background: var(--paper); font-family: "DT Inter", Inter, sans-serif; color: var(--ink); }
+      .step { position: absolute; left: 140px; top: 80px; width: 820px; }
+      .step__num { font-family: "DT Archivo", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 40px; letter-spacing: 0.08em; color: var(--blue); }
+      .step__title { margin-top: 10px; font-family: "DT Archivo", sans-serif; font-stretch: 112%; font-weight: 800; font-size: 92px; line-height: 1.02; letter-spacing: -0.01em; }
+      .step__text { margin-top: 24px; font-size: 42px; line-height: 1.35; color: var(--ink-soft); }
+      #pips { position: absolute; left: 140px; bottom: 140px; display: flex; gap: 14px; }
+      .pip { width: 46px; height: 8px; border-radius: 4px; background: var(--sand); }
+      .pip__fill { display: block; width: 100%; height: 100%; border-radius: 4px; background: var(--blue); transform-origin: left center; transform: scaleX(0); }
+      #diagram { position: absolute; left: 1000px; top: 90px; width: 820px; height: 900px; }
+      #diagram svg { width: 820px; height: 900px; overflow: visible; }
+      .label { font-family: "DT Inter", sans-serif; font-size: 34px; font-weight: 700; fill: var(--ink); }
+      #brand { position: absolute; left: 140px; bottom: 64px; font-family: "DT Archivo", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 30px; letter-spacing: 0.12em; color: var(--ink); }
+      #brand span { color: var(--blue); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="19" data-width="1920" data-height="1080">
+
+      <div id="s1" class="step clip" data-start="0" data-duration="3.1" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 01</p><h2 class="step__title">Level the base</h2>
+        <p class="step__text">A level, compacted base, typically sand or crusher dust on geotextile.</p></div></div>
+      <div id="s2" class="step clip" data-start="3.1" data-duration="3.3" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 02</p><h2 class="step__title">Raise the corrugated rings</h2>
+        <p class="step__text">Two rings 1.55 m, three rings 2.3 m, four rings 3.05 m.</p></div></div>
+      <div id="s3" class="step clip" data-start="6.4" data-duration="2.6" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 03</p><h2 class="step__title">Fit the columns</h2>
+        <p class="step__text">Upright columns support the tank structure.</p></div></div>
+      <div id="s4" class="step clip" data-start="9" data-duration="3.2" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 04</p><h2 class="step__title">Line the tank</h2>
+        <p class="step__text">Bidem floor sheet and a 550 gsm PVC liner.</p></div></div>
+      <div id="s5" class="step clip" data-start="12.2" data-duration="3" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 05</p><h2 class="step__title">Connect the fittings</h2>
+        <p class="step__text">50 mm inlet and outlet, plus an overflow.</p></div></div>
+      <div id="s6" class="step clip" data-start="15.2" data-duration="3.8" data-track-index="1"><div class="step__inner">
+        <p class="step__num">STEP 06</p><h2 class="step__title">Optional roof</h2>
+        <p class="step__text">Less evaporation, debris and algae.</p></div></div>
+
+      <div id="pips" class="clip" data-start="0" data-duration="19" data-track-index="2">
+        <span class="pip"><span id="p1" class="pip__fill"></span></span><span class="pip"><span id="p2" class="pip__fill"></span></span><span class="pip"><span id="p3" class="pip__fill"></span></span><span class="pip"><span id="p4" class="pip__fill"></span></span><span class="pip"><span id="p5" class="pip__fill"></span></span><span class="pip"><span id="p6" class="pip__fill"></span></span>
+      </div>
+
+      <div id="diagram" class="clip" data-start="0" data-duration="19" data-track-index="0" data-layout-allow-overflow>
+        <svg viewBox="0 0 820 900" aria-hidden="true">
+          <defs>
+            <pattern id="corr" width="22" height="10" patternUnits="userSpaceOnUse">
+              <rect width="22" height="10" fill="var(--steel)" />
+              <rect width="9" height="10" fill="var(--steel-dark)" opacity="0.35" />
+            </pattern>
+            <clipPath id="inside"><rect x="132" y="250" width="556" height="520" /></clipPath>
+            <clipPath id="lined"><rect x="172" y="340" width="476" height="388" /></clipPath>
+          </defs>
+          <!-- ground -->
+          <rect id="ground" x="0" y="800" width="820" height="100" fill="var(--earth)" />
+          <!-- base -->
+          <path id="base" d="M80 800 L110 770 H710 L740 800 Z" fill="var(--sand)" stroke="var(--earth-dark)" stroke-width="3" />
+          <path id="baseGeo" d="M80 803 H740" stroke="#8a7a5c" stroke-width="5" stroke-dasharray="14 10" fill="none" />
+          <!-- water inside -->
+          <g clip-path="url(#inside)"><rect id="water" x="132" y="250" width="556" height="520" fill="var(--water)" opacity="0.55" /></g>
+          <!-- liner (inside the wall) and floor sheet -->
+          <path id="liner" d="M140 300 V762 H680 V300" pathLength="1" fill="none" stroke="var(--liner)" stroke-width="8" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="1" />
+          <rect id="floor" x="140" y="760" width="540" height="8" fill="#8a7a5c" />
+          <!-- rings: three bands, bottom up -->
+          <rect id="ring1" x="120" y="610" width="580" height="160" fill="url(#corr)" stroke="var(--steel-dark)" stroke-width="3" />
+          <rect id="ring2" x="120" y="450" width="580" height="160" fill="url(#corr)" stroke="var(--steel-dark)" stroke-width="3" />
+          <rect id="ring3" x="120" y="290" width="580" height="160" fill="url(#corr)" stroke="var(--steel-dark)" stroke-width="3" />
+          <!-- cut-away window so the inside shows -->
+          <rect id="window" x="160" y="330" width="500" height="410" fill="var(--paper)" />
+          <g clip-path="url(#lined)"><rect id="water2" x="160" y="330" width="500" height="410" fill="var(--water)" opacity="0.55" /></g>
+          <path id="liner2" d="M168 340 V732 H652 V340" pathLength="1" fill="none" stroke="var(--liner)" stroke-width="8" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="1" />
+          <rect id="floor2" x="168" y="730" width="484" height="8" fill="#8a7a5c" />
+          <!-- columns -->
+          <rect id="colL" x="98" y="280" width="18" height="490" fill="var(--steel-dark)" />
+          <rect id="colR" x="704" y="280" width="18" height="490" fill="var(--steel-dark)" />
+          <!-- fittings -->
+          <g id="fitIn"><rect x="700" y="330" width="90" height="22" fill="var(--blue)" /><text class="label" x="640" y="388" text-anchor="end">Inlet</text></g>
+          <g id="fitOver"><rect x="700" y="372" width="70" height="22" fill="var(--blue)" opacity="0.7" /><text class="label" x="640" y="430" text-anchor="end">Overflow</text></g>
+          <g id="fitOut"><rect x="30" y="728" width="90" height="22" fill="var(--blue)" /><text class="label" x="184" y="668">Outlet</text></g>
+          <!-- roof -->
+          <path id="roof" d="M100 290 L410 170 L720 290 Z" fill="var(--steel)" stroke="var(--steel-dark)" stroke-width="4" />
+          <!-- labels -->
+          <g id="lblBase"><text class="label" x="410" y="860" text-anchor="middle">Sand or crusher dust on geotextile</text></g>
+          <g id="lblRings"><text class="label" x="410" y="250" text-anchor="middle">3 rings · 2.3 m</text></g>
+          <g id="lblLiner"><text class="label" x="410" y="560" text-anchor="middle">PVC liner</text></g>
+          <g id="lblFloor"><text class="label" x="410" y="712" text-anchor="middle">Bidem floor sheet</text></g>
+        </svg>
+      </div>
+
+      <div id="brand" class="clip" data-start="0" data-duration="19" data-track-index="3">DAMTECH <span>·</span> STEEL WATER TANKS</div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out";
+      const S = [0, 3.1, 6.4, 9, 12.2, 15.2];
+
+      gsap.set(["#base", "#baseGeo", "#lblBase", "#ring1", "#ring2", "#ring3", "#window", "#lblRings", "#colL", "#colR", "#floor", "#floor2", "#lblLiner", "#lblFloor", "#fitIn", "#fitOver", "#fitOut", "#roof"], { opacity: 0 });
+      gsap.set(["#water", "#water2"], { y: 520 });
+
+      ["#s1", "#s2", "#s3", "#s4", "#s5", "#s6"].forEach((id, i) => {
+        tl.fromTo(`${id} .step__inner`, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: E }, S[i] + 0.05);
+        tl.to(`#p${i + 1}`, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, S[i] + 0.1);
+      });
+
+      // 01 base
+      tl.fromTo("#base", { opacity: 0, scaleY: 0.2, transformOrigin: "50% 100%" }, { opacity: 1, scaleY: 1, duration: 0.7, ease: E }, 0.5);
+      tl.to(["#baseGeo", "#lblBase"], { opacity: 1, duration: 0.5 }, 0.9);
+      tl.to("#lblBase", { opacity: 0, duration: 0.4 }, S[1] + 0.3);
+
+      // 02 rings stack, bottom up
+      ["#ring1", "#ring2", "#ring3"].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, S[1] + 0.4 + i * 0.6);
+      });
+      tl.to("#lblRings", { opacity: 1, duration: 0.5 }, S[1] + 1.9);
+      tl.to("#lblRings", { opacity: 0, duration: 0.4 }, S[2] + 0.5);
+
+      // 03 columns
+      tl.fromTo(["#colL", "#colR"], { opacity: 1, scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.7, ease: E, stagger: 0.15 }, S[2] + 0.4);
+
+      // 04 cut-away, floor sheet, liner
+      tl.to("#window", { opacity: 1, duration: 0.5 }, S[3] + 0.2);
+      tl.to(["#floor2", "#lblFloor"], { opacity: 1, duration: 0.5 }, S[3] + 0.7);
+      tl.to("#liner2", { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, S[3] + 1.1);
+      tl.to("#lblLiner", { opacity: 1, duration: 0.5 }, S[3] + 2.0);
+
+      // 05 fittings
+      ["#fitIn", "#fitOver", "#fitOut"].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, x: i === 2 ? -30 : 30 }, { opacity: 1, x: 0, duration: 0.45, ease: E }, S[4] + 0.4 + i * 0.45);
+      });
+
+      // 06 roof, then water fills behind the labels
+      tl.fromTo("#roof", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, S[5] + 0.3);
+      tl.to(["#lblLiner", "#lblFloor", "#fitIn text", "#fitOver text", "#fitOut text"], { opacity: 0, duration: 0.4 }, S[5] + 1.0);
+      tl.to("#water2", { y: 60, duration: 2.0, ease: "power2.out" }, S[5] + 1.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
