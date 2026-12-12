@@ -5,7 +5,7 @@ type BlockSkeletonProps = {
 export function BlockSkeleton({ className = "" }: BlockSkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded-2xl bg-slate-100 ${className}`}
+      className={`motion-safe:animate-pulse rounded-2xl bg-slate-100 ${className}`}
       aria-hidden
     />
   );
