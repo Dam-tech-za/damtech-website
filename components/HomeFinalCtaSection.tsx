@@ -3,12 +3,8 @@ import Link from "next/link";
 import { ArrowRightIcon, PhoneIcon } from "@/components/icons/StrokeIcons";
 import { SITE_IMAGES } from "@/lib/images";
 import { phoneTel, siteConfig } from "@/lib/site";
-import {
-  CTA_REASSURANCE_ITEMS,
-  CTA_TRUST_STRIP_ITEMS,
-} from "@/lib/cta-content";
 
-/** Closing enquiry block — oversized headline, three-photo collage, reassurance row. */
+/** Closing enquiry block — oversized headline and three-photo collage. */
 export function HomeFinalCtaSection() {
   const mainImage = SITE_IMAGES.damLiners;
   const tankImage = SITE_IMAGES.steelReservoirHome;
@@ -89,21 +85,6 @@ export function HomeFinalCtaSection() {
             </figure>
           </div>
         </div>
-
-        <ul className="dt-cta__reassurance" aria-label="Quote reassurance points">
-          {CTA_REASSURANCE_ITEMS.map((item) => (
-            <li key={item.id} className="dt-cta__reassurance-item">
-              <strong className="dt-cta__reassurance-title">{item.title}</strong>
-              <span className="dt-cta__reassurance-text">{item.text}</span>
-            </li>
-          ))}
-        </ul>
-
-        <ul className="dt-cta__trust" aria-label="Damtech trust information">
-          {CTA_TRUST_STRIP_ITEMS.map((item) => (
-            <li key={item.id}>{item.text}</li>
-          ))}
-        </ul>
       </div>
     </section>
   );
