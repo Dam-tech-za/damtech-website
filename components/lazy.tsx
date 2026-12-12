@@ -56,14 +56,6 @@ export const LazyPostServiceLinks = dynamic(
   { loading: () => <BlockSkeleton className="h-52 w-full" /> },
 );
 
-export const LazyCalculatorHub = dynamic(
-  () =>
-    import("@/components/calculators/CalculatorHub").then(
-      (mod) => mod.CalculatorHub,
-    ),
-  { loading: () => <BlockSkeleton className="min-h-[40rem] w-full" /> },
-);
-
 export const LazyServiceIntroSection = dynamic(
   () =>
     import("@/components/ServiceIntroSection").then(

@@ -1,8 +1,8 @@
 import { Hero } from "@/components/Hero";
 import { CalculatorsSeoIntro } from "@/components/CalculatorsSeoIntro";
 import { CalculatorHeroActions } from "@/components/calculators/CalculatorHeroActions";
+import { CalculatorHub } from "@/components/calculators/CalculatorHub";
 import {
-  LazyCalculatorHub as CalculatorHub,
   LazyCTA as CTA,
   LazyRelatedPageLinks as RelatedPageLinks,
 } from "@/components/lazy";
