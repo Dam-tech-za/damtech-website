@@ -151,6 +151,16 @@
   color: var(--dt-cyan);
 }
 
+/* Photo heroes: the eyebrow sits where the scrim is lightest, so sky blue
+   text was hard to read. White text, sky rule. */
+.dt-page-hero--photo .dt-page-hero__eyebrow {
+  color: var(--dt-white);
+  text-shadow: 0 1px 12px rgba(7, 19, 29, 0.55);
+}
+.dt-page-hero--photo .dt-page-hero__eyebrow::before {
+  background: var(--dt-sky);
+}
+
 .dt-page-hero--blue .dt-page-hero__description,
 .dt-page-hero--ink .dt-page-hero__description,
 .dt-page-hero--photo .dt-page-hero__description {
@@ -1525,6 +1535,58 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   font-size: 0.9rem;
   font-weight: 500;
 }
+/* Data tables on phones (service pages, size guides, comparison tables):
+   the #121 PVC table rules applied site-wide so 4–5 columns fit without a
+   hidden sideways scroll. Markup and cell text unchanged. */
+.site-data-table td,
+.comparison-table td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 479.98px) {
+  .site-data-table table,
+  .comparison-table table {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+  .site-data-table th,
+  .site-data-table td,
+  .comparison-table th,
+  .comparison-table td {
+    padding: 0.5rem 0.4rem;
+    vertical-align: top;
+  }
+  .site-data-table th:first-child,
+  .site-data-table td:first-child,
+  .comparison-table th:first-child,
+  .comparison-table td:first-child {
+    padding-left: 0.75rem;
+  }
+  .site-data-table th:last-child,
+  .site-data-table td:last-child,
+  .comparison-table th:last-child,
+  .comparison-table td:last-child {
+    padding-right: 0.75rem;
+  }
+  /* Text-heavy comparison columns: let long words hyphenate. */
+  .comparison-table th,
+  .comparison-table td {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
+@media (max-width: 374.98px) {
+  .site-data-table table,
+  .comparison-table table {
+    font-size: 0.78rem;
+  }
+  .site-data-table th,
+  .site-data-table td,
+  .comparison-table th,
+  .comparison-table td {
+    padding-inline: 0.3rem;
+  }
+}
+
 .pvc-size-tables {
   display: grid;
   gap: 2rem;
@@ -2677,6 +2739,66 @@ html:has(.site-header.-translate-y-full) .shop-chips {
 
   .rfq-wizard__progress button.is-done span {
     animation: dt-step-done var(--dt-dur-3) var(--dt-ease-in-out);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: /quote/ submit button (MOTION-SPEC M19). The dots in         */
+/* "Submitting..." pulse while the request is in flight; a check draws  */
+/* once it has succeeded, while the success page loads. The text is     */
+/* unchanged and the redirect is never delayed. Static under reduced    */
+/* motion.                                                              */
+/* ------------------------------------------------------------------ */
+
+.dt-submit-check {
+  display: inline-block;
+  margin-right: 0.4rem;
+  vertical-align: -0.15em;
+}
+
+.dt-submit-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes dt-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes dt-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dt-submit-dots:not([data-done]) > span {
+    animation: dt-dot-pulse 1s ease-in-out infinite;
+  }
+
+  .dt-submit-dots:not([data-done]) > span:nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  .dt-submit-dots:not([data-done]) > span:nth-child(3) {
+    animation-delay: 320ms;
+  }
+
+  .dt-submit-check path {
+    stroke-dasharray: 1;
+    animation: dt-check-draw 300ms var(--dt-ease) both;
   }
 }
 
