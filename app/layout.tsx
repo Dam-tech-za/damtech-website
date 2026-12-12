@@ -7,6 +7,7 @@ import { PageShellBottom, PageShellTop } from "@/components/PageShell";
 import { SiteTracking } from "@/components/SiteTracking";
 import { TrackingGate } from "@/components/TrackingGate";
 import { SEOJsonLd } from "@/components/SEOJsonLd";
+import { MotionGraphicBoot } from "@/components/MotionGraphic";
 import {
   createLocalBusinessSchema,
   createOrganizationSchema,
@@ -72,6 +73,7 @@ export default function RootLayout({
           {children}
         </ConditionalSiteShell>
         <SpeedInsights />
+        <MotionGraphicBoot />
       </body>
     </html>
   );
