@@ -2740,9 +2740,3 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
-/* M16: the wizard moves focus to the new step's heading (tabindex=-1) so
-   keyboard and screen-reader users land on it; no ring on a heading. */
-.rfq-wizard__panel h2:focus {
-  outline: none;
-}
-

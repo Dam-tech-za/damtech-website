@@ -1,11 +1,10 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 // M16: when the wizard stage changes, slide the new panel in from the
-// direction of travel (forward from the right, back from the left) and move
-// focus to its heading so keyboard and screen-reader users land on the new
-// step. Transform/opacity only, via the Web Animations API, so nothing is
-// remounted or delayed. Nothing runs on first render. Under
-// prefers-reduced-motion the focus still moves but nothing slides.
+// direction of travel (forward from the right, back from the left).
+// Transform/opacity only, via the Web Animations API, so nothing is
+// remounted or delayed. Focus management is left exactly as it was. Nothing
+// runs on first render. Under prefers-reduced-motion the switch is instant.
 export function useWizardStepCue(
   rootRef: RefObject<HTMLElement | null>,
   stage: number,
@@ -21,12 +20,6 @@ export function useWizardStepCue(
       ".rfq-wizard__panel",
     );
     if (!panel) return;
-
-    const heading = panel.querySelector<HTMLElement>("h2");
-    if (heading) {
-      heading.setAttribute("tabindex", "-1");
-      heading.focus({ preventScroll: false });
-    }
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
