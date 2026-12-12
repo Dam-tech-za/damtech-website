@@ -75,6 +75,7 @@ export function ResidentialWaterproofingPage({
           <ResidentialEnquiryCard
             areaServed={page.areaServed}
             quoteHref={quoteHref}
+            label={page.enquiryCardLabel}
           />
         }
       >
@@ -158,13 +159,16 @@ export function ResidentialWaterproofingPage({
 export function ResidentialEnquiryCard({
   areaServed,
   quoteHref,
+  label = "Written quote · free assessment Rooi-Els to Kleinmond",
 }: {
   areaServed: string;
   quoteHref: string;
+  /** Pages outside the free-assessment area set their own line. */
+  label?: string;
 }) {
   return (
     <div className="dt-enquiry-card">
-      <p className="dt-enquiry-card__label">Written quote · free assessment Rooi-Els to Kleinmond</p>
+      <p className="dt-enquiry-card__label">{label}</p>
       <p className="dt-enquiry-card__areas">
         <span className="dt-enquiry-card__areas-label">Areas we serve</span>
         {areaServed}
