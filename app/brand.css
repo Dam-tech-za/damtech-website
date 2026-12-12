@@ -2068,3 +2068,35 @@ summary:focus-visible,
     transition: none;
   }
 }
+
+/* M13: calculator result reveal. Values settle in after each successful
+   "Calculate Estimate". Text is never hidden (opacity floor 0.6), the
+   numbers are final from the first frame, and layout never moves. */
+@keyframes dt-result-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calc-results-card__list[data-reveal-run] .calc-results-card__value {
+    animation: dt-result-in var(--dt-dur-3) var(--dt-ease) both;
+  }
+
+  .calc-results-card__list[data-reveal-run] .calc-results-card__item:nth-child(2) .calc-results-card__value {
+    animation-delay: 40ms;
+  }
+
+  .calc-results-card__list[data-reveal-run] .calc-results-card__item:nth-child(3) .calc-results-card__value {
+    animation-delay: 80ms;
+  }
+
+  .calc-results-card__list[data-reveal-run] .calc-results-card__item:nth-child(n + 4) .calc-results-card__value {
+    animation-delay: 120ms;
+  }
+}
