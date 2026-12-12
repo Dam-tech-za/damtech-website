@@ -15,6 +15,7 @@
 | M10 focus | Dropped | Animating `outline-offset` is neither `transform` nor `opacity` |
 | M14, M17 | Moved to PR B | Need class toggles in client components |
 | M21 PVC diagram | Done | `pathLength={1}` on steel, rib and dimension paths; entry-range only, so it's fully drawn whenever it's on screen |
+| M13 result reveal | Changed | Values settle in (`opacity 0.6→1`, `translateY(4px)→0`, 40 ms stagger) after each successful calculation, replayed via a run counter. No count-up: the results panel is `aria-live`/atomic (a tween would announce intermediate numbers) and the values are preformatted strings. No top-rule draw (the static blue border already marks the card). Calculation code untouched |
 | Reduced-motion gaps | Done | `.calc-selector-card`, `.calc-field-info__popup` added (found by the sweep) |
 
 Author: Animator chat. Binds to `CLAUDE.md`, `SEO-CONTRACT.md` (§9 motion rules, stricter rule wins), Waterline brand (`docs/branding/damtech-brand-guidelines.md`) and the Designer's `DESIGN.md` (branch `claude/sleepy-bell-bn2hk1`, not yet merged).

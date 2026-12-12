@@ -234,6 +234,8 @@ export function CalculatorHub({
   const [calcError, setCalcError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [hasCalculated, setHasCalculated] = useState(false);
+  // Bumped on each successful calculation to replay the result reveal (M13).
+  const [calcRun, setCalcRun] = useState(0);
   const isQuotePreparation = selectedId === QUOTE_PREP_ID;
 
   const selectedCalculator =
@@ -418,6 +420,7 @@ export function CalculatorHub({
     setFieldErrors({});
     setResult(output);
     setHasCalculated(true);
+    setCalcRun((run) => run + 1);
   };
 
   const getResultValue = (label: string): string => {
@@ -634,7 +637,11 @@ export function CalculatorHub({
                   </p>
                 ) : null}
 
-                <dl className="calc-results-card__list">
+                <dl
+                  key={calcRun}
+                  className="calc-results-card__list"
+                  data-reveal-run={calcRun > 0 && result ? "" : undefined}
+                >
                   {selectedCalculator.resultLabels.map((label) => (
                     <div key={label} className="calc-results-card__item">
                       <dt className="calc-results-card__label">{label}</dt>
