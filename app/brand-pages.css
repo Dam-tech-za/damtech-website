@@ -467,6 +467,24 @@
   .site-prose-card > .site-prose-card__text:first-of-type {
     margin-top: 0;
   }
+
+  .site-prose-card__text {
+    max-width: 70ch;
+  }
+}
+
+/* Even line breaks: balanced project-card titles, and no lone last word in
+   card and prose paragraphs. Layout only; the words are unchanged. */
+.home-process-projects__project-body h2 {
+  text-wrap: balance;
+}
+
+.home-process-projects__project-body > p,
+.site-prose-card__text,
+.site-overview__intro,
+.home-why-choose__card-text,
+.home-final-cta__intro {
+  text-wrap: pretty;
 }
 
 /* FAQ */
