@@ -13,4 +13,4 @@ ffmpeg -i renders/master.mp4 -an -vf "scale=1280:-2:flags=lanczos" -c:v libx264 
 ffmpeg -ss 18.3 -i renders/master.mp4 -frames:v 1 -vf "scale=1280:-2" -c:v libwebp -quality 78 hdpe-install-steps-poster.webp
 ```
 
-Web files: MP4 237 KB, poster 22 KB. The player (`components/dam-liners/LinerInstallVideo.tsx`) is server markup plus a small inline script: no JS chunk, no download until it scrolls near view, no autoplay under reduced motion or Save-Data, and a pause button.
+Web files: MP4 237 KB, poster 22 KB. The player (`components/MotionGraphic.tsx` (used by `components/dam-liners/LinerInstallVideo.tsx`)) is server markup plus a small inline script: no JS chunk, no download until it scrolls near view, no autoplay under reduced motion or Save-Data, and a pause button.
