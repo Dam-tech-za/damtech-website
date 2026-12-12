@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isFileHref } from "@/lib/admin/file-href";
 import { forwardRef } from "react";
 import type {
   AnchorHTMLAttributes,
@@ -35,6 +36,7 @@ type AdminButtonAsLink = AdminButtonBaseProps &
 
 export type AdminButtonProps = AdminButtonAsButton | AdminButtonAsLink;
 
+
 function buttonClassName(
   variant: AdminButtonVariant,
   size: AdminButtonSize,
@@ -67,6 +69,13 @@ export const AdminButton = forwardRef<
 
   if ("href" in props && props.href) {
     const { href, ...linkProps } = props;
+    if (isFileHref(href)) {
+      return (
+        <a href={href} className={classes} ref={ref as never} {...linkProps}>
+          {children}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={classes} ref={ref as never} {...linkProps}>
         {children}
