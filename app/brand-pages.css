@@ -2084,46 +2084,6 @@
   box-shadow: none;
 }
 
-/* Calculators: use cases as typographic rows, not cards with buttons */
-.calc-use-cases__grid {
-  gap: 0 2rem;
-  border-top: 2px solid var(--dt-ink);
-}
-
-.calc-use-case-card {
-  padding: 1.25rem 0 1.4rem;
-  border: 0;
-  border-bottom: 1px solid var(--dt-line);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.calc-use-case-card .calc-use-case-card__btn {
-  display: inline-flex;
-  justify-content: flex-start;
-  justify-self: start;
-  align-self: start;
-  width: auto;
-  min-height: 2.75rem;
-  margin-top: 0.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  font-weight: 700;
-  color: var(--dt-blue-deep);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
-  text-decoration-color: var(--dt-sky);
-}
-
-.calc-use-case-card .calc-use-case-card__btn:hover {
-  background: none;
-  color: var(--dt-ink);
-}
-
 /* Calculators: FAQ as rule-separated rows (every answer stays visible) */
 .calc-faq__list {
   border-top: 2px solid var(--dt-ink);

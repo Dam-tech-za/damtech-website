@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -14,7 +14,6 @@ import { PublicRfqWizard } from "@/components/PublicRfqWizard";
 import {
   CALCULATOR_FAQS,
   CALCULATOR_GUIDANCE_CHECKLIST,
-  CALCULATOR_USE_CASES,
   CALCULATORS,
   DEFAULT_CALCULATOR_ID,
   type CalculatorConfig,
@@ -41,6 +40,11 @@ type CalculatorHubProps = {
     results: Record<string, unknown>;
   } | null;
   draftError?: string | null;
+  /**
+   * Server-rendered content shown straight after the workspace (the page's SEO
+   * intro and its H2s), so the tool comes first and the text stays in the HTML.
+   */
+  afterWorkspace?: ReactNode;
 };
 
 function buildDefaultValues(calculator: CalculatorConfig): Record<string, string> {
@@ -210,6 +214,7 @@ export function CalculatorHub({
   initialCalculatorId,
   initialCalculatorSource = null,
   draftError = null,
+  afterWorkspace = null,
 }: CalculatorHubProps) {
   const router = useRouter();
   const startingId =
@@ -717,33 +722,9 @@ export function CalculatorHub({
         )}
       </div>
 
-      <section className="calc-use-cases mt-16" aria-labelledby="calc-use-cases-heading">
-        <PageSectionHeader
-          id="calc-use-cases-heading"
-          eyebrow="USE CASES"
-          title="Choose the Right Calculator for Your Project"
-          intro="Not sure where to start? Match your project need to the recommended dam lining, water storage or waterproofing calculator."
-        />
-
-        <div className="calc-use-cases__grid mt-8">
-          {CALCULATOR_USE_CASES.map((useCase) => (
-            <article key={useCase.id} className="calc-use-case-card" data-reveal>
-              <h3 className="calc-use-case-card__title">{useCase.title}</h3>
-              <p className="calc-use-case-card__desc">{useCase.description}</p>
-              <p className="calc-use-case-card__recommended">
-                <strong>Recommended:</strong> {useCase.recommended}
-              </p>
-              <button
-                type="button"
-                className="btn-primary calc-use-case-card__btn min-h-12 w-full"
-                onClick={() => selectCalculator(useCase.calculatorId, true)}
-              >
-                Use calculator
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
+      {afterWorkspace ? (
+        <div className="calc-after-workspace mt-16">{afterWorkspace}</div>
+      ) : null}
 
       <section className="calc-guidance mt-16" aria-labelledby="calc-guidance-heading">
         <div className="calc-guidance__grid">
