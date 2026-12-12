@@ -134,6 +134,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
         items={page.benefits}
         heading="Key Benefits"
         eyebrow="WHY IT MATTERS"
+        layout="checklist"
       />
 
       <SpecCardGrid

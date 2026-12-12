@@ -2679,3 +2679,93 @@ html:has(.site-header.-translate-y-full) .shop-chips {
     animation: dt-step-done var(--dt-dur-3) var(--dt-ease-in-out);
   }
 }
+
+/* Service-page benefit checklist and specification list (replace the
+   stacked white cards with tick rows and label/value rows). */
+.dt-checklist {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dt-line);
+}
+
+.dt-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-checklist__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  color: var(--dt-blue);
+}
+
+.dt-checklist__text {
+  margin: 0;
+  color: var(--dt-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 640px) {
+  .dt-checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+.dt-spec-list {
+  margin: 1.5rem 0 0;
+  border-top: 2px solid var(--dt-ink);
+}
+
+.dt-spec-list__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-spec-list__label {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 108;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--dt-ink);
+}
+
+.dt-spec-list__value {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--dt-ink-2);
+}
+
+@media (max-width: 359.98px) {
+  .dt-spec-list__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dt-checklist,
+  .dt-spec-list {
+    margin-top: 2rem;
+  }
+
+  .dt-spec-list {
+    max-width: 60rem;
+  }
+
+  .dt-spec-list__row {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}

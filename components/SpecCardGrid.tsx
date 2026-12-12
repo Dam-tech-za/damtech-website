@@ -15,7 +15,7 @@ type SpecCardGridProps = {
   tone?: "default" | "muted";
 };
 
-/** Homepage-style specification cards. */
+/** Specification list: label and value rows with hairline rules. */
 export function SpecCardGrid({
   specs,
   heading = "Specifications",
@@ -32,12 +32,11 @@ export function SpecCardGrid({
         title={heading}
         intro={intro}
       />
-      <dl className="home-why-choose__cards site-card-grid">
+      <dl className="dt-spec-list">
         {specs.map((spec) => (
-          <div key={spec.label} className="home-why-choose__card">
-            <dt className="home-why-choose__card-title">{spec.label}</dt>
-            <span className="home-why-choose__card-accent" aria-hidden />
-            <dd className="home-why-choose__card-text">{spec.value}</dd>
+          <div key={spec.label} className="dt-spec-list__row">
+            <dt className="dt-spec-list__label">{spec.label}</dt>
+            <dd className="dt-spec-list__value">{spec.value}</dd>
           </div>
         ))}
       </dl>
