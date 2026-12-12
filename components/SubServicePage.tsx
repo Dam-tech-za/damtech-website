@@ -29,6 +29,8 @@ import { guideFaqs } from "@/lib/dam-liner-guide";
 import { SITEMAP_LASTMOD } from "@/lib/sitemap-lastmod.generated";
 import type { SubServicePageConfig } from "@/lib/sub-service-pages";
 import { LinerCrossSection } from "@/components/dam-liners/LinerCrossSection";
+import { LinerInstallVideo } from "@/components/dam-liners/LinerInstallVideo";
+
 
 type SubServicePageProps = {
   page: SubServicePageConfig;
@@ -150,6 +152,7 @@ export function SubServicePage({ page }: SubServicePageProps) {
         <div className="site-section">
           <div className="site-section__inner">
             <LinerCrossSection />
+            <LinerInstallVideo />
           </div>
         </div>
       ) : null}
