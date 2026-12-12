@@ -1393,6 +1393,43 @@
   overflow-x: auto;
 }
 
+/* Phones: fit all four columns (diameter, volume, 550 gsm, 800 gsm) without
+   a sideways scroll. Markup, links and prices are unchanged. */
+.pvc-size-tables td {
+  font-variant-numeric: tabular-nums;
+}
+.pvc-size-tables td a {
+  white-space: nowrap;
+}
+@media (max-width: 479.98px) {
+  .pvc-size-tables .site-data-table table {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+  .pvc-size-tables .site-data-table th,
+  .pvc-size-tables .site-data-table td {
+    padding: 0.5rem 0.4rem;
+    vertical-align: top;
+  }
+  .pvc-size-tables .site-data-table th:first-child,
+  .pvc-size-tables .site-data-table td:first-child {
+    padding-left: 0.75rem;
+  }
+  .pvc-size-tables .site-data-table th:last-child,
+  .pvc-size-tables .site-data-table td:last-child {
+    padding-right: 0.75rem;
+  }
+}
+@media (max-width: 374.98px) {
+  .pvc-size-tables .site-data-table th,
+  .pvc-size-tables .site-data-table td {
+    padding-inline: 0.3rem;
+  }
+  .pvc-size-tables td a {
+    white-space: normal;
+  }
+}
+
 .pvc-summary__spec {
   margin: 1rem 0 0;
 }
