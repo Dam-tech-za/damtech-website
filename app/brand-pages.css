@@ -2802,3 +2802,46 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+
+/* HDPE installation motion graphic (HyperFrames render), under the cross-section on /hdpe-dam-lining/. */
+.dt-install-video {
+  position: relative;
+  max-width: 56rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--dt-line);
+  background: var(--dt-paper);
+}
+.dt-install-video__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.dt-install-video__toggle {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dt-ink);
+  color: #fff;
+  cursor: pointer;
+}
+.dt-install-video__toggle svg {
+  fill: currentColor;
+}
+.dt-install-video__toggle[hidden] {
+  display: none;
+}
+.dt-install-video__toggle[data-state="playing"] .dt-install-video__icon-play,
+.dt-install-video__toggle[data-state="paused"] .dt-install-video__icon-pause {
+  display: none;
+}
+.dt-install-video__toggle:focus-visible {
+  outline: 3px solid var(--dt-blue);
+  outline-offset: 2px;
+}
