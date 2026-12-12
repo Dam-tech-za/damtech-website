@@ -11,6 +11,8 @@ type BenefitCardGridProps = {
   headingId?: string;
   Icon?: ComponentType<SVGProps<SVGSVGElement>>;
   tone?: "default" | "muted";
+  /** "checklist" renders a compact tick list instead of a card stack. */
+  layout?: "cards" | "checklist";
 };
 
 /** Homepage-style benefit/trust cards for service pages. */
@@ -22,6 +24,7 @@ export function BenefitCardGrid({
   headingId = "benefits-heading",
   Icon = CheckCircleIcon,
   tone = "muted",
+  layout = "cards",
 }: BenefitCardGridProps) {
   return (
     <SiteSection tone={tone} aria-labelledby={headingId}>
@@ -31,16 +34,27 @@ export function BenefitCardGrid({
         title={heading}
         intro={intro}
       />
-      <ul className="home-why-choose__cards site-card-grid">
-        {items.map((item) => (
-          <li key={item} className="home-why-choose__card">
-            <span className="home-why-choose__card-icon-wrap" aria-hidden>
-              <Icon className="home-why-choose__card-icon" />
-            </span>
-            <p className="home-why-choose__card-text">{item}</p>
-          </li>
-        ))}
-      </ul>
+      {layout === "checklist" ? (
+        <ul className="dt-checklist">
+          {items.map((item) => (
+            <li key={item} className="dt-checklist__item">
+              <Icon className="dt-checklist__icon" aria-hidden />
+              <p className="dt-checklist__text">{item}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="home-why-choose__cards site-card-grid">
+          {items.map((item) => (
+            <li key={item} className="home-why-choose__card">
+              <span className="home-why-choose__card-icon-wrap" aria-hidden>
+                <Icon className="home-why-choose__card-icon" />
+              </span>
+              <p className="home-why-choose__card-text">{item}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </SiteSection>
   );
 }
