@@ -23,7 +23,7 @@ export default async function AdminSettingsIndexPage() {
           ? [{ href: "/admin/pricing/", title: "Pricing", description: "Materials, labour, travel and tank prices used by the calculators." }]
           : []),
         ...(canAccessNavItem(role, "project-templates")
-          ? [{ href: "/admin/project-templates/", title: "Project templates", description: "Standard line items for common job types." }]
+          ? [{ href: "/admin/pricing/project-templates/", title: "Project templates", description: "Standard line items for common job types." }]
           : []),
       ],
     },
