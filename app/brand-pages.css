@@ -2802,3 +2802,42 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+
+/* Phones and tablets: the residential enquiry card (hero aside on the
+   waterproofing pages) becomes a full-width cream band flush with the foot
+   of the hero, so it reads as the first block after the hero rather than a
+   floating card inside it. Same content and order; desktop unchanged. */
+@media (max-width: 1023.98px) {
+  .dt-page-hero--with-aside .dt-page-hero__inner {
+    padding-bottom: 0;
+  }
+
+  .dt-page-hero--with-aside .dt-page-hero__aside {
+    margin-inline: -1.25rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card {
+    padding: 1.5rem 1.25rem 1.75rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card__label {
+    margin-bottom: 0.875rem;
+    font-size: 1.2rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card__areas {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .dt-page-hero--with-aside .dt-page-hero__aside {
+    margin-inline: -1.5rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card {
+    padding-inline: 1.5rem;
+  }
+}
