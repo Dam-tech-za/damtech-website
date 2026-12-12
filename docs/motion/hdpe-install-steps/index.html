@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "DT Archivo";
+        src: url("assets/fonts/archivo.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: "DT Inter";
+        src: url("assets/fonts/inter.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      :root {
+        --paper: #fbf9f4;
+        --ink: #031926;
+        --ink-soft: #3d5566;
+        --blue: #026bc6;
+        --blue-soft: #dbeaf8;
+        --sand: #e9dfcc;
+        --earth: #c9b48f;
+        --earth-dark: #a8916b;
+        --liner: #10202b;
+        --water: #4f9be0;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      #root { position: relative; width: 100%; height: 100%; background: var(--paper); font-family: "DT Inter", Inter, sans-serif; color: var(--ink); }
+
+      /* Step header */
+      .step { position: absolute; left: 140px; top: 80px; width: 1640px; }
+      .step__num { font-family: "DT Archivo", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 40px; letter-spacing: 0.08em; color: var(--blue); }
+      .step__title { margin-top: 10px; font-family: "DT Archivo", sans-serif; font-stretch: 112%; font-weight: 800; font-size: 100px; line-height: 1.02; letter-spacing: -0.01em; }
+      .step__text { margin-top: 20px; font-size: 42px; line-height: 1.35; color: var(--ink-soft); max-width: 1500px; }
+
+      /* Progress pips */
+      #pips { position: absolute; right: 140px; top: 96px; display: flex; gap: 14px; }
+      .pip { width: 46px; height: 8px; border-radius: 4px; background: var(--sand); }
+      .pip__fill { display: block; width: 100%; height: 100%; border-radius: 4px; background: var(--blue); transform-origin: left center; transform: scaleX(0); }
+
+      /* Diagram */
+      #diagram { position: absolute; left: 160px; top: 400px; width: 1600px; height: 560px; }
+      #diagram svg { width: 1600px; height: 600px; overflow: visible; }
+      .label { font-family: "DT Inter", sans-serif; font-size: 40px; font-weight: 700; fill: var(--ink); }
+      .label--blue { fill: var(--ink); }
+      .dim { stroke: var(--blue); stroke-width: 3; fill: none; }
+
+      #brand { position: absolute; left: 160px; bottom: 64px; font-family: "DT Archivo", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 30px; letter-spacing: 0.12em; color: var(--ink); }
+      #brand span { color: var(--blue); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18.5" data-width="1920" data-height="1080">
+
+      <!-- Step headers: one clip per step -->
+      <div id="s1" class="step clip" data-start="0" data-duration="3.2" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 01</p>
+          <h2 class="step__title">Assess the dam</h2>
+          <p class="step__text">Dimensions, batter slopes, inlet and outlet positions, soil conditions.</p>
+        </div>
+      </div>
+      <div id="s2" class="step clip" data-start="3.2" data-duration="3.4" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 02</p>
+          <h2 class="step__title">Prepare the subgrade</h2>
+          <p class="step__text">Cleared of rock, graded and compacted. Geotextile underlay on stony ground.</p>
+        </div>
+      </div>
+      <div id="s3" class="step clip" data-start="6.6" data-duration="3.4" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 03</p>
+          <h2 class="step__title">Lay and weld the panels</h2>
+          <p class="step__text">HDPE panels are laid and field-welded on site.</p>
+        </div>
+      </div>
+      <div id="s4" class="step clip" data-start="10" data-duration="2.8" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 04</p>
+          <h2 class="step__title">Test the seams</h2>
+          <p class="step__text">Air-pressure or vacuum, depending on the weld type.</p>
+        </div>
+      </div>
+      <div id="s5" class="step clip" data-start="12.8" data-duration="2.6" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 05</p>
+          <h2 class="step__title">Backfill the anchor trenches</h2>
+          <p class="step__text">The liner edges are buried along the crest.</p>
+        </div>
+      </div>
+      <div id="s6" class="step clip" data-start="15.4" data-duration="3.1" data-track-index="1">
+        <div class="step__inner">
+          <p class="step__num">STEP 06</p>
+          <h2 class="step__title">Fill and inspect</h2>
+          <p class="step__text">High-stress zones are checked after flooding.</p>
+        </div>
+      </div>
+
+      <div id="pips" class="clip" data-start="0" data-duration="18.5" data-track-index="2">
+        <span class="pip"><span id="p1" class="pip__fill"></span></span>
+        <span class="pip"><span id="p2" class="pip__fill"></span></span>
+        <span class="pip"><span id="p3" class="pip__fill"></span></span>
+        <span class="pip"><span id="p4" class="pip__fill"></span></span>
+        <span class="pip"><span id="p5" class="pip__fill"></span></span>
+        <span class="pip"><span id="p6" class="pip__fill"></span></span>
+      </div>
+
+      <!-- Cross-section -->
+      <div id="diagram" class="clip" data-start="0" data-duration="18.5" data-track-index="0" data-layout-allow-overflow>
+        <svg viewBox="0 0 1600 600" aria-hidden="true">
+          <defs>
+            <clipPath id="basin"><path d="M300 150 L520 500 H1080 L1300 150 Z" /></clipPath>
+          </defs>
+          <!-- earth body -->
+          <path id="earth" d="M0 150 H300 L520 500 H1080 L1300 150 H1600 V560 H0 Z" fill="var(--earth)" />
+          <!-- rough surface before prep -->
+          <path id="rough" d="M300 150 L330 205 L352 228 L380 262 L404 310 L432 344 L460 398 L488 440 L520 500 L600 492 L680 503 L760 494 L840 504 L920 492 L1000 503 L1080 500 L1110 452 L1142 404 L1170 364 L1200 306 L1228 270 L1256 214 L1300 150" fill="none" stroke="var(--earth-dark)" stroke-width="6" stroke-linejoin="round" />
+          <g id="rocks" fill="var(--earth-dark)">
+            <circle id="r1" cx="372" cy="250" r="13" />
+            <circle id="r2" cx="452" cy="380" r="10" />
+            <circle id="r3" cx="640" cy="488" r="14" />
+            <circle id="r4" cx="890" cy="486" r="11" />
+            <circle id="r5" cx="1150" cy="388" r="12" />
+            <circle id="r6" cx="1232" cy="262" r="10" />
+          </g>
+          <!-- anchor trenches (open) -->
+          <path id="trenchL" d="M128 150 V238 H176 V150 Z" fill="var(--paper)" stroke="var(--earth-dark)" stroke-width="4" />
+          <path id="trenchR" d="M1424 150 V238 H1472 V150 Z" fill="var(--paper)" stroke="var(--earth-dark)" stroke-width="4" />
+          <!-- water (clipped to the basin) -->
+          <g clip-path="url(#basin)">
+            <rect id="water" x="280" y="150" width="1040" height="360" fill="var(--water)" opacity="0.55" />
+          </g>
+          <!-- geotextile -->
+          <path id="geo" d="M300 162 L522 512 H1078 L1300 162" fill="none" stroke="#8a7a5c" stroke-width="5" stroke-dasharray="14 10" />
+          <!-- liner, drawn in 4 panels -->
+          <path id="liner" d="M152 232 V150 H300 L520 500 H1080 L1300 150 H1448 V232" pathLength="1" fill="none" stroke="var(--liner)" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt" stroke-dasharray="1 1" stroke-dashoffset="1" />
+          <!-- trench backfill -->
+          <rect id="fillL" x="130" y="152" width="44" height="84" fill="var(--earth)" />
+          <rect id="fillR" x="1426" y="152" width="44" height="84" fill="var(--earth)" />
+          <!-- weld seams -->
+          <g id="seams" fill="var(--blue)">
+            <circle id="w1" cx="410" cy="325" r="12" />
+            <circle id="w2" cx="800" cy="500" r="12" />
+            <circle id="w3" cx="1190" cy="325" r="12" />
+          </g>
+          <!-- seam ticks -->
+          <g id="ticks" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <g id="t1"><circle cx="410" cy="325" r="22" fill="#1d8a4e" stroke="none" /><path d="M399 325 l8 8 l14 -16" /></g>
+            <g id="t2"><circle cx="800" cy="500" r="22" fill="#1d8a4e" stroke="none" /><path d="M789 500 l8 8 l14 -16" /></g>
+            <g id="t3"><circle cx="1190" cy="325" r="22" fill="#1d8a4e" stroke="none" /><path d="M1179 325 l8 8 l14 -16" /></g>
+          </g>
+          <!-- step 1 dimensions -->
+          <g id="dims">
+            <path class="dim" d="M300 96 H1300 M300 82 V110 M1300 82 V110" />
+            <text class="label label--blue" x="800" y="76" text-anchor="middle">Top size</text>
+            <path class="dim" d="M1370 150 V500 M1356 150 H1384 M1356 500 H1384" />
+            <text class="label label--blue" x="1360" y="334" text-anchor="end">Depth</text>
+            <path class="dim" d="M300 150 L520 500" stroke-dasharray="10 8" />
+            <text class="label label--blue" x="470" y="300">Batter slope</text>
+          </g>
+          <!-- persistent labels -->
+          <g id="lblGeo"><text class="label" x="470" y="470" text-anchor="end">Geotextile underlay</text></g>
+          <g id="lblTrench"><text class="label" x="40" y="300">Anchor trench</text></g>
+          <g id="lblLiner"><text class="label" x="1060" y="460" text-anchor="end">HDPE liner</text></g>
+        </svg>
+      </div>
+
+      <div id="brand" class="clip" data-start="0" data-duration="18.5" data-track-index="3">DAMTECH <span>·</span> HDPE DAM LINING</div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out";
+      const S = [0, 3.2, 6.6, 10.0, 12.8, 15.4];
+
+      gsap.set(["#geo", "#seams circle", "#ticks g", "#fillL", "#fillR", "#lblGeo", "#lblLiner", "#dims"], { opacity: 0 });
+      gsap.set("#water", { y: 360 });
+
+      ["#s1", "#s2", "#s3", "#s4", "#s5", "#s6"].forEach((id, i) => {
+        tl.fromTo(`${id} .step__inner`, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: E }, S[i] + 0.05);
+        tl.to(`#p${i + 1}`, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, S[i] + 0.1);
+      });
+
+      // 01 assess: dimensions appear, then clear
+      tl.to("#dims", { opacity: 1, duration: 0.6, ease: E }, S[0] + 0.5);
+      tl.to("#dims", { opacity: 0, duration: 0.35 }, S[1] - 0.4);
+
+      // 02 prepare: rocks out, rough surface smooths, geotextile in
+      tl.to("#rocks circle", { y: 40, opacity: 0, duration: 0.5, stagger: 0.1, ease: "power2.in" }, S[1] + 0.4);
+      tl.to("#rough", { opacity: 0, duration: 0.6 }, S[1] + 1.2);
+      tl.to(["#geo", "#lblGeo"], { opacity: 1, duration: 0.6, ease: E }, S[1] + 1.8);
+
+      // 03 lay and weld: four panels, a seam lights at each join
+      [0.75, 0.5, 0.25, 0].forEach((off, i) => {
+        tl.to("#liner", { strokeDashoffset: off, duration: 0.6, ease: "power1.inOut" }, S[2] + 0.3 + i * 0.65);
+      });
+      ["#w1", "#w2", "#w3"].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, S[2] + 0.9 + i * 0.65);
+      });
+      tl.to("#lblLiner", { opacity: 1, duration: 0.5 }, S[2] + 2.0);
+
+      // 04 test: a tick over each seam
+      ["#t1", "#t2", "#t3"].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, S[3] + 0.5 + i * 0.4);
+      });
+
+      // 05 backfill the trenches
+      tl.fromTo(["#fillL", "#fillR"], { opacity: 1, scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.8, ease: E }, S[4] + 0.4);
+
+      tl.to(["#trenchL", "#trenchR"], { opacity: 0, duration: 0.5 }, S[4] + 1.0);
+
+      // 06 fill: ticks and seams step back, water rises
+      tl.to(["#ticks g", "#seams circle"], { opacity: 0, duration: 0.5 }, S[5] + 0.2);
+      tl.to("#water", { y: 60, duration: 2.0, ease: "power2.out" }, S[5] + 0.3);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
