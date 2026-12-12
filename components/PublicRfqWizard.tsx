@@ -1,9 +1,10 @@
 "use client";
 
 import { clientUuid } from "@/lib/client-uuid";
-import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { trackLeadSubmitted } from "@/lib/analytics/events";
+import { useWizardStepCue } from "@/components/useWizardStepCue";
 import { rememberRfqSuccess } from "@/components/QuoteSuccessUpload";
 import { submitPublicRfqAction } from "@/app/actions/submit-public-rfq";
 import { PROVINCE_OPTIONS } from "@/lib/form";
@@ -191,6 +192,8 @@ export function PublicRfqWizard({
   const [error, setError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const [pending, startTransition] = useTransition();
+  const wizardRef = useRef<HTMLDivElement>(null);
+  useWizardStepCue(wizardRef, draft.stage);
 
   if (isClient && !hydrated) {
     const saved = sessionStorage.getItem(DRAFT_KEY);
@@ -489,7 +492,7 @@ export function PublicRfqWizard({
   }
 
   return (
-    <div className="rfq-wizard">
+    <div className="rfq-wizard" ref={wizardRef}>
       <nav className="rfq-wizard__progress" aria-label="Form progress">
         {STAGES.map((label, i) => (
           <button
