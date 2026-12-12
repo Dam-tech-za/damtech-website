@@ -763,6 +763,20 @@
   color: var(--dt-charcoal);
 }
 
+/* Inside the overview's narrow content column the two-column prose grid
+   either leaves an empty left column (bare h2) or squeezes the text beside
+   its header. Stack heading and text there instead. */
+@media (min-width: 1024px) {
+  .site-overview .site-prose-card {
+    display: block;
+  }
+
+  .site-overview .site-prose-card > .page-section-header + .site-prose-card__text,
+  .site-overview .site-prose-card > .page-section-header__divider + .site-prose-card__text {
+    margin-top: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dt-page-hero .hero-btn-primary,
   .dt-page-hero .hero-btn-secondary,
