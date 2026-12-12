@@ -2802,3 +2802,71 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+/* Steel water tanks page: the four kit cards become compact rows on phones
+   (contained thumbnail beside name, price and spec; actions below), and the
+   fish pond / trough links sit as a chip row. Same cards, prices and links. */
+@media (max-width: 639.98px) {
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks {
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "media body"
+      "actions actions";
+    column-gap: 0.875rem;
+    padding: 0.875rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__media {
+    grid-area: media;
+    align-self: start;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: var(--dt-radius);
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__body {
+    grid-area: body;
+    gap: 0.25rem;
+    padding: 0;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__title {
+    font-size: 1rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__flags {
+    font-size: 0.8125rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__actions {
+    grid-area: actions;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0.75rem 0 0;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions {
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions .catalogue-cta {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--dt-line);
+    border-radius: 999px;
+    background: var(--dt-white);
+    color: var(--dt-ink);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions .catalogue-cta:hover {
+    border-color: var(--dt-blue);
+    background: var(--dt-white);
+    color: var(--dt-blue);
+  }
+}
