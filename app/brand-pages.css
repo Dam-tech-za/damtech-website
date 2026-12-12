@@ -1109,6 +1109,18 @@
   }
 }
 
+/* M23: a small press cue on the tap-to-enlarge diagrams. The link still
+   opens the raw image (native pinch-zoom on phones); transform only. */
+@media (prefers-reduced-motion: no-preference) {
+  .causes-diagram__zoom {
+    transition: transform var(--dt-dur-1) var(--dt-ease);
+  }
+
+  .causes-diagram__zoom:active {
+    transform: scale(0.98);
+  }
+}
+
 .causes-diagram__caption-title {
   font-weight: 700;
 }
@@ -2802,6 +2814,312 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+
+/* HDPE installation motion graphic (HyperFrames render), under the cross-section on /hdpe-dam-lining/. */
+.dt-install-video {
+  position: relative;
+  max-width: 56rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--dt-line);
+  background: var(--dt-paper);
+}
+.dt-install-video__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.dt-install-video__toggle {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dt-ink);
+  color: #fff;
+  cursor: pointer;
+}
+.dt-install-video__toggle svg {
+  fill: currentColor;
+}
+.dt-install-video__toggle[hidden] {
+  display: none;
+}
+.dt-install-video__toggle[data-state="playing"] .dt-install-video__icon-play,
+.dt-install-video__toggle[data-state="paused"] .dt-install-video__icon-pause {
+  display: none;
+}
+.dt-install-video__toggle:focus-visible {
+  outline: 3px solid var(--dt-blue);
+  outline-offset: 2px;
+}
+/* Service-page benefit checklist and specification list (replace the
+   stacked white cards with tick rows and label/value rows). */
+.dt-checklist {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dt-line);
+}
+
+.dt-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-checklist__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  color: var(--dt-blue);
+}
+
+.dt-checklist__text {
+  margin: 0;
+  color: var(--dt-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 640px) {
+  .dt-checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+.dt-spec-list {
+  margin: 1.5rem 0 0;
+  border-top: 2px solid var(--dt-ink);
+}
+
+.dt-spec-list__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-spec-list__label {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 108;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--dt-ink);
+}
+
+.dt-spec-list__value {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--dt-ink-2);
+}
+
+@media (max-width: 359.98px) {
+  .dt-spec-list__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dt-checklist,
+  .dt-spec-list {
+    margin-top: 2rem;
+  }
+
+  .dt-spec-list {
+    max-width: 60rem;
+  }
+
+  .dt-spec-list__row {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+/* Steel water tanks page: the four kit cards become compact rows on phones
+   (contained thumbnail beside name, price and spec; actions below), and the
+   fish pond / trough links sit as a chip row. Same cards, prices and links. */
+@media (max-width: 639.98px) {
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks {
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "media body"
+      "actions actions";
+    column-gap: 0.875rem;
+    padding: 0.875rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__media {
+    grid-area: media;
+    align-self: start;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: var(--dt-radius);
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__body {
+    grid-area: body;
+    gap: 0.25rem;
+    padding: 0;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__title {
+    font-size: 1rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__flags {
+    font-size: 0.8125rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-card-grid--tanks .catalogue-card__actions {
+    grid-area: actions;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0.75rem 0 0;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions {
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions .catalogue-cta {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--dt-line);
+    border-radius: 999px;
+    background: var(--dt-white);
+    color: var(--dt-ink);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .site-section:has(#steel-water-tank-prices) .catalogue-secondary-actions .catalogue-cta:hover {
+    border-color: var(--dt-blue);
+    background: var(--dt-white);
+    color: var(--dt-blue);
+  }
+}
+
+/* Phones: compact process steps (numeral beside the title, tighter rhythm)
+   and compact related-link rows (no icon tile, 44px+ rows). Same text,
+   same links, same order. */
+@media (max-width: 767.98px) {
+  .home-process-projects__process .home-process-projects__steps {
+    margin-top: 1.5rem;
+  }
+
+  .home-process-projects__process .home-process-projects__step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.4rem;
+    align-items: start;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--dt-line-dark);
+  }
+
+  .home-process-projects__process .home-process-projects__step-top {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .home-process-projects__process .home-process-projects__step-number {
+    font-size: 2.5rem;
+  }
+
+  .home-process-projects__process .home-process-projects__step-title,
+  .home-process-projects__process .home-process-projects__step-text,
+  .home-process-projects__process .home-process-projects__step-note {
+    grid-column: 2;
+  }
+
+  .home-process-projects__process .home-process-projects__step-title {
+    margin-top: 0.2rem;
+    font-size: 1.125rem;
+  }
+
+  .home-process-projects__process .home-process-projects__step-text {
+    text-wrap: pretty;
+  }
+
+  .home-process-projects__process .home-process-projects__step-note {
+    justify-self: start;
+    margin-top: 0.2rem;
+  }
+
+  .home-why-choose__links {
+    margin-top: 1.25rem;
+  }
+
+  .home-why-choose__link-card {
+    min-height: 3rem;
+    gap: 0.75rem;
+    padding: 0.7rem 0.25rem;
+  }
+
+  .home-why-choose__link-icon-wrap {
+    display: none;
+  }
+
+  .home-why-choose__link-label {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+}
+
+/* Phones and tablets: the residential enquiry card (hero aside on the
+   waterproofing pages) becomes a full-width cream band flush with the foot
+   of the hero, so it reads as the first block after the hero rather than a
+   floating card inside it. Same content and order; desktop unchanged. */
+@media (max-width: 1023.98px) {
+  .dt-page-hero--with-aside .dt-page-hero__inner {
+    padding-bottom: 0;
+  }
+
+  .dt-page-hero--with-aside .dt-page-hero__aside {
+    margin-inline: -1.25rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card {
+    padding: 1.5rem 1.25rem 1.75rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card__label {
+    margin-bottom: 0.875rem;
+    font-size: 1.2rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card__areas {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .dt-page-hero--with-aside .dt-page-hero__aside {
+    margin-inline: -1.5rem;
+  }
+
+  .dt-page-hero__aside .dt-enquiry-card {
+    padding-inline: 1.5rem;
+  }
+}
 
 /* Phones: the project proof strip on service pages becomes a horizontal
    scroll-snap row (one card plus a peek of the next) instead of a tall
