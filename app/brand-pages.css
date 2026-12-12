@@ -1719,6 +1719,64 @@
   line-height: 1.5;
 }
 
+.dt-quote-prefill__value {
+  display: block;
+  font-weight: 700;
+}
+
+.dt-quote-prefill__hint {
+  display: block;
+}
+
+/* Quote page on phones (C3): tighter hero, section and form spacing so the
+   calculator handoff note and the first field show on the first screen.
+   Layout only: no field, label or copy changes. */
+@media (max-width: 639.98px) {
+  .dt-page-hero--compact:has(+ .site-section .site-quote-grid) .dt-page-hero__inner {
+    padding-block: 1.5rem 1.75rem;
+  }
+  .dt-page-hero--compact:has(+ .site-section .site-quote-grid) .dt-page-hero__crumbs {
+    margin-bottom: 1rem;
+  }
+  .dt-page-hero--compact:has(+ .site-section .site-quote-grid) .dt-page-hero__eyebrow {
+    margin-bottom: 0.6rem;
+  }
+  .site-section:has(.site-quote-grid) {
+    padding-top: 1.25rem;
+  }
+  .site-quote-grid .site-form-card {
+    padding: 1.25rem 1rem;
+  }
+  .dt-page-hero--compact:has(+ .site-section .site-quote-grid) .dt-page-hero__description {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .site-quote-grid .site-form-card > h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .site-quote-grid .dt-quote-prefill__label {
+    grid-column: 1 / -1;
+  }
+  .site-quote-grid .dt-quote-prefill__clear {
+    grid-row: 2;
+  }
+  .site-quote-grid .dt-quote-prefill {
+    margin-top: 1rem;
+    padding: 0.75rem 0.9rem;
+  }
+  .site-quote-grid .site-form-card form {
+    margin-top: 1.25rem;
+  }
+  .site-quote-grid .site-form-card form.space-y-6 > :not(:last-child) {
+    margin-block-end: 1.25rem;
+  }
+  .site-quote-grid .site-form-card form .gap-6 {
+    gap: 1.25rem;
+  }
+}
+
 .dt-quote-prefill__clear {
   grid-column: 2;
   grid-row: 1 / span 2;
