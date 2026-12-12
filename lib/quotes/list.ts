@@ -46,7 +46,7 @@ export async function listQuotes(filters: QuoteListFilters = {}) {
   let query = supabase
     .from("quotes")
     .select(
-      "id, quote_number, revision_number, status, title, issue_date, valid_until, total_inc_vat, gross_margin_percent, customer_id, assigned_to, updated_at, company_name, contact_name, customers(company_name, contact_name)",
+      "id, quote_number, revision_number, status, title, issue_date, valid_until, total_inc_vat, gross_margin_percent, customer_id, assigned_to, updated_at, company_name, contact_name, customers(company_name, contact_name:name)",
       { count: "exact" },
     )
     .eq("is_latest_revision", true)

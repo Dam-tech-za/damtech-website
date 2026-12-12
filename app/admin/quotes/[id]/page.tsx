@@ -37,7 +37,7 @@ export default async function AdminQuoteDetailPage({ params }: PageProps) {
 
   const { data: quote } = await supabase
     .from("quotes")
-    .select("*, customers(company_name, contact_name, email)")
+    .select("*, customers(company_name, contact_name:name, email)")
     .eq("id", id)
     .maybeSingle();
 
