@@ -241,6 +241,23 @@ export function CalculatorHub({
   const [errorRun, setErrorRun] = useState(0);
   const calcFormRef = useRef<HTMLFormElement>(null);
   useInvalidFieldCue(calcFormRef, errorRun);
+  const resultsTitleRef = useRef<HTMLHeadingElement>(null);
+
+  // Single-column layout (below the 1024px two-column grid): the result sits
+  // under the form, so after a valid calculation bring its heading into view.
+  // scroll-padding-top on <html> keeps it clear of the header; reduced motion
+  // jumps instead of animating.
+  useEffect(() => {
+    if (calcRun === 0) return;
+    const title = resultsTitleRef.current;
+    if (!title || !window.matchMedia("(max-width: 1023.98px)").matches) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = window.requestAnimationFrame(() => {
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [calcRun]);
   const isQuotePreparation = selectedId === QUOTE_PREP_ID;
 
   const selectedCalculator =
@@ -628,7 +645,13 @@ export function CalculatorHub({
               aria-atomic="true"
             >
               <div className="calc-results-card">
-                <h3 className="calc-results-card__title">Estimate Preview</h3>
+                <h3
+                  ref={resultsTitleRef}
+                  tabIndex={-1}
+                  className="calc-results-card__title"
+                >
+                  Estimate Preview
+                </h3>
 
                 {!hasCalculated ? (
                   <p className="calc-results-card__hint">
