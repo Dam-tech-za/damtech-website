@@ -2802,3 +2802,26 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+
+/* Phones: the project proof strip on service pages becomes a horizontal
+   scroll-snap row (one card plus a peek of the next) instead of a tall
+   stack. Same cards, links and order; the /projects index is unchanged. */
+@media (max-width: 639.98px) {
+  .site-section:has(#project-proof-heading) .home-process-projects__project-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 0.875rem;
+    margin-inline: -1.25rem;
+    padding: 0 1.25rem 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: thin;
+  }
+
+  .site-section:has(#project-proof-heading) .home-process-projects__project-grid > li {
+    scroll-snap-align: start;
+  }
+}
