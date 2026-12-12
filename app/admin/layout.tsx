@@ -1,4 +1,10 @@
 import type { Metadata, Viewport } from "next";
+// Admin CSS lives here (not app/globals.css) so public pages never load it.
+import "@/styles/admin-theme.css";
+import "@/styles/admin-layout.css";
+import "@/styles/quote-templates.css";
+import "@/styles/admin-reservoir-boq.css";
+import "@/styles/admin-mobile-app.css";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";

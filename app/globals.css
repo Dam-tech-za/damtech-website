@@ -6952,8 +6952,6 @@ a.admin-metric-compact:focus-visible {
     margin: 1.5rem 0;
   }
 
-@import "../styles/admin-theme.css";
-@import "../styles/admin-layout.css";
-@import "../styles/quote-templates.css";
-@import "../styles/admin-reservoir-boq.css";
-@import "../styles/admin-mobile-app.css";
+/* Admin CSS is no longer bundled here: it is imported by app/admin/layout.tsx and
+   the two public token pages that reuse admin classes (app/q/layout.tsx,
+   app/quote/info/layout.tsx), so public pages don't download it before first paint. */
