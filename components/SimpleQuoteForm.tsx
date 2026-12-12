@@ -217,6 +217,9 @@ export function SimpleQuoteForm({
   const [siteFiles, setSiteFiles] = useState<File[]>([]);
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  // M19: set just before the redirect to the success page, so the button can
+  // draw a check while the next page loads. Never delays the redirect.
+  const [submitDone, setSubmitDone] = useState(false);
   const [prefill, setPrefill] = useState<QuotePrefill | null>(null);
   const [scope, setScope] = useState("");
   const [scopeInvalid, setScopeInvalid] = useState(false);
@@ -322,6 +325,7 @@ export function SimpleQuoteForm({
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSubmitDone(false);
     const form = event.currentTarget;
     const missing = checkRequiredFields(form);
     if (missing) {
@@ -374,6 +378,7 @@ export function SimpleQuoteForm({
       }
       // Upload token travels via sessionStorage, never the URL (analytics records URLs).
       rememberRfqSuccess(result.rfqNumber, result.uploadToken);
+      setSubmitDone(true);
       const params = new URLSearchParams({ ref: result.rfqNumber });
       if (isInvoiceRequest) params.set("flow", "invoice");
       router.push(`/quote/success/?${params.toString()}`);
@@ -891,10 +896,33 @@ export function SimpleQuoteForm({
             className="btn-primary min-h-11 w-full sm:w-auto disabled:opacity-60"
             disabled={isPending}
           >
+            {submitDone ? (
+              <svg
+                className="dt-submit-check"
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 8.5 6.5 12 13 4.5" pathLength={1} />
+              </svg>
+            ) : null}
             {uploadProgress !== null && uploadProgress < siteFiles.length
               ? `Uploading ${uploadProgress + 1} of ${siteFiles.length}…`
               : isPending
-              ? "Submitting..."
+              ? (
+                  // Same text as before ("Submitting..."); the dots are real
+                  // characters so the accessible name does not change.
+                  <span>
+                    Submitting
+                    <span className="dt-submit-dots" data-done={submitDone ? "" : undefined}>
+                      <span>.</span>
+                      <span>.</span>
+                      <span>.</span>
+                    </span>
+                  </span>
+                )
               : isInvoiceRequest
                 ? "Submit invoice request"
                 : submitLabel}
