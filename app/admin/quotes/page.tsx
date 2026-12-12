@@ -74,7 +74,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps) {
   const [{ data: customers }, { data: staff }] = await Promise.all([
     supabase
       .from("customers")
-      .select("id, company_name, contact_name")
+      .select("id, company_name, contact_name:name")
       .order("company_name")
       .limit(500),
     supabase
