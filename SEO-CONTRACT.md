@@ -1,6 +1,6 @@
 # SEO Contract: dam-tech.co.za
 
-**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-12.json` (145 sitemap URLs, `main` @ 712a7ec after the P1–P4 work, PRs #97–#116; `baseline-2026-12-11b.json` and the original 173-URL `baseline-2026-12-11.json` are kept for history) · **Effective:** 11 Dec 2026, baseline moved 12 Dec 2026
+**Owner:** SEO Strategist & Technical Gatekeeper chat · **Baseline:** `docs/seo/snapshots/baseline-2026-12-12b.json` (145 sitemap URLs, `main` @ a3009e5 after the 12 Dec design and motion PRs up to #141; `baseline-2026-12-12.json` (main @ 712a7ec), `baseline-2026-12-11b.json` and the original 173-URL `baseline-2026-12-11.json` are kept for history) · **Effective:** 11 Dec 2026, baseline moved 12 Dec 2026
 
 This contract binds the **Web Designer** and **Animator** chats (and any other session doing design, layout, motion or CSS work). It sits on top of `CLAUDE.md`; where they overlap, the stricter rule wins.
 
@@ -14,7 +14,7 @@ Design and motion work may change **how a page looks**. It must not change **wha
 npx tsc --noEmit && npm run lint && npm test && npm run build
 npx next start -p 3100
 node scripts/seo-snapshot.mjs http://127.0.0.1:3100 docs/seo/snapshots/after.json
-node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-12.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
+node scripts/seo-snapshot.mjs --diff docs/seo/snapshots/baseline-2026-12-12b.json docs/seo/snapshots/after.json docs/seo/snapshots/diff-latest.md
 node scripts/perf-lab.mjs http://127.0.0.1:3100 3 / /dam-liners/ /steel-water-storage-tanks/ /pvc-tank-liners/ /pvc-tank-liners/dmt-pvc-550-05m-2r/ /blog/farm-dam-leak-repair/
 ```
 
@@ -160,6 +160,7 @@ The SEO chat publishes the open items in its handover (`docs/seo/`) and refreshe
 | 12 Dec 2026 | Baseline moved | `baseline-2026-12-11b.json` → `baseline-2026-12-12.json` (main @ 712a7ec). The 386 findings between them are all logged above: Organization `hasShippingService` removed on 145 routes and inline on catalogue offers (P1-4); 850 → 800 gsm and PVC installation "quoted per site" in FAQ/Service JSON-LD and copy (P1-1, P1-2, P1-3); warranty strip wording (P1-5); homepage and calculator heading cuts (P3-11, P3-12). No title, description, canonical, robots or route change | P1–P4 merged and verified live; speed PRs #111, #112, #114 and #116 had 0 findings |
 | 12 Dec 2026 | Pretoria enquiry card (owner fact) | `/waterproofing-pretoria/` hero card line "Written quote · free assessment Rooi-Els to Kleinmond" becomes "Written quote · call-out fee confirmed before we visit". Other area pages keep the default line. No heading, metadata, link or JSON-LD change | Owner, 12 Dec 2026: Pretoria and Centurion assessments carry a call-out fee, quoted first |
 | 12 Dec 2026 | Shop jump bar (#125) | `/shop/` gains the sticky jump-bar label "Steel tanks" (Fish ponds, Livestock and PVC liners already exist as page text). No heading, metadata or link-target change | Layout-only shop improvement approved by the owner |
+| 12 Dec 2026 | Baseline moved again | `baseline-2026-12-12.json` → `baseline-2026-12-12b.json` (main @ a3009e5). The only findings between them are the two logged above (Pretoria enquiry card, #129; shop jump bar, #125). Design PRs #120–#139 and the HyperFrames videos #140–#141 changed no text, heading, link, metadata or schema | Keeps team diffs at 0 so real regressions stand out |
 
 ## Appendix A: locked URL inventory (173, from `sitemap.xml` on 11 Dec 2026)
 
