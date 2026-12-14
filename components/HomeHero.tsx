@@ -47,19 +47,13 @@ export function HomeHero() {
   return (
     <section
       className="dt-hero dt-hero--waterline"
-      aria-label="Dam lining and water storage solutions in the Western Cape"
+      aria-label="Dam lining and water storage solutions in South Africa"
     >
       <div className="dt-hero__stage">
         <div className="dt-hero__media">
-          <svg width="0" height="0" aria-hidden="true" focusable="false">
-            <filter id="grabouw-detail" colorInterpolationFilters="sRGB">
-              <feGaussianBlur stdDeviation="0.8" result="soft" />
-              <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.24" k3="-0.24" />
-            </filter>
-          </svg>
           <Image
-            src={FEATURED_PROJECT_IMAGES["grabouw-hdpe-farm-dam"]}
-            alt={IMAGE_ALTS[IMAGE_PATHS.grabouwHdpeDamLiningAfter]}
+            src={FEATURED_PROJECT_IMAGES["barberton-pecan-farm-hdpe-dam-lining"]}
+            alt={IMAGE_ALTS[IMAGE_PATHS.barbertonHdpeDamLiningPecanFarm]}
             fill
             preload
             fetchPriority="high"
