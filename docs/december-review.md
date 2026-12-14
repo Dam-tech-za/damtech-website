@@ -43,3 +43,19 @@ BLOCK_THIRD_PARTY=1 node scripts/perf-lab.mjs http://127.0.0.1:3102 3 /
 ```
 
 The browser checks stop before submission. They do not charge a card, create an order, send mail or edit production records. The pricing manifest verifies names and types only. The procurement and dashboard tests use synthetic data.
+
+## Release measurements and remaining performance work
+
+The owner approved release with the mobile blocking-time gap logged for follow-up. The table compares three-run medians on the same cloud computer using the repository lab profile. The final run was isolated. Earlier runs varied with load.
+
+| Mobile homepage | 716740b | Release candidate | Project budget |
+| --- | ---: | ---: | ---: |
+| Largest contentful paint | 1.820 s | 2.020 s | 2.360 s against the approved reference |
+| Total blocking time | 285 ms | 206 ms | 139 ms |
+| Cumulative layout shift | 0.002 | 0.002 | 0.002 |
+| Initial transfer | 540 KB | 488 KB | |
+| Scripts | 193 KB | 193 KB | |
+
+The banner saved 52 KB upfront. Main content appeared 200 ms later in this comparison, still within the reference allowance. The lab recorded 67 ms more blocking than the target. Do not claim a faster customer experience from these samples. Repeat the isolated test on the reference machine, profile long tasks before changing scripts, and compare mobile p75 LCP, INP and CLS in Vercel Speed Insights after enough traffic accumulates. Investigate LCP at or above 2.5 s, INP at or above 200 ms or CLS at or above 0.1. Lab blocking time and field INP measure different things.
+
+Chromium checks at 390 × 844 and 1440 × 900 passed for both checkout options, policy links and both motion clips. The mobile quote button ended at 779 px and the price link at 835 px. The two existing layout fixtures passed. npm audit reported zero affected packages including development tools.
