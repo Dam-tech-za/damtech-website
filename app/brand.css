@@ -606,7 +606,6 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 
 .dt-hero--waterline {
   --hero-accent: #0062df;
-  --landscape-height: 75vw;
   --hero-gutter: clamp(1.125rem, 4vw, 5rem);
   color: var(--dt-ink);
 }
@@ -614,37 +613,29 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 .dt-hero__stage {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-rows: auto auto minmax(clamp(15rem, 66vw, 20rem), 1fr);
+  overflow: clip;
   text-align: center;
   padding: 4.95rem 1rem 0;
-  background:
-    radial-gradient(ellipse 70% 57% at 46% 23%, #f9fcff 12%, transparent 85%),
-    linear-gradient(165deg, #cce3fa, #a3cef4 55%, #84bfee);
+  background: radial-gradient(ellipse at 50% 32%, #f7fbff, #d4e8fc 78%);
 }
 
-/* The source is 1024 × 768. Crop along the visible rock contours where
-   the left peak meets the top edge. Fade only in the open sky to its right. */
+/* The waterline sits below the actions. Anchor the distant hills (one
+   third down the 4:3 photo) to this row, independent of monitor width. */
 .dt-hero__media {
+  grid-row: 3;
   position: absolute;
-  inset: auto 0 0;
+  inset: 0 0 auto;
+  height: max(75vw, 180%);
+  transform: translateY(-33%);
   z-index: -2;
-  height: var(--landscape-height);
-  clip-path: polygon(
-    0 1.3vw, 2% 1.1vw, 3.2% 1.45vw, 5.4% 1.25vw, 6.3% 1.6vw,
-    8.6% 1.8vw, 10.5% 2.5vw, 11.6% 3.4vw, 13.7% 4vw,
-    15.8% 5.5vw, 17.7% 4.9vw, 19.5% 3.8vw, 21.8% 3vw,
-    23% 2.3vw, 25.6% 1.75vw, 27.2% .85vw, 29% .4vw,
-    30.4% .65vw, 32.5% .3vw, 34% .55vw, 36.2% .28vw,
-    38% .7vw, 40% 0, 100% 0, 100% 100%, 0 100%
-  );
-  /* The strip of real sky widens towards the right. Fan the blend out
-     from the summit so it reaches full opacity before the slope. */
-  mask-image: conic-gradient(from 90deg at 38% 0, transparent 1deg, black 13deg 359deg);
+  mask-image: linear-gradient(transparent, #0003 10%, #0005 23%, #0008 28%, black 33%);
 }
 
 .dt-hero__image {
   object-fit: cover;
-  object-position: center top;
-  filter: url("#grabouw-detail") contrast(1.045) brightness(1.025) saturate(1.04);
+  object-position: 46% center;
 }
 
 .dt-hero__stage::after {
@@ -713,7 +704,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   align-items: center;
   gap: 0.375rem;
   margin-top: 1.125rem;
-  padding-bottom: calc(var(--landscape-height) + 0.75rem);
+  padding-bottom: 0.75rem;
 }
 
 .dt-hero__actions .dt-btn {
@@ -815,10 +806,8 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 @media (min-width: 640px) {
   .dt-hero__stage {
     padding-top: clamp(6.75rem, 13vw, 9rem);
-  }
-
-  .dt-hero--waterline {
-    --landscape-height: 55vw;
+    grid-template-rows: auto auto minmax(16rem, 1fr);
+    min-height: clamp(40rem, calc(100svh - 2rem), 56rem);
   }
 
   .dt-hero__eyebrow {
@@ -829,7 +818,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   }
 
   .dt-hero__title {
-    font-size: clamp(1.85rem, 3.86vw, 4.75rem);
+    font-size: clamp(1.85rem, 3.86vw, 4rem);
     line-height: 1.04;
   }
 
@@ -859,7 +848,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
     justify-content: center;
     gap: 2.5rem;
     margin-top: 1.625rem;
-    padding-bottom: calc(var(--landscape-height) + 1.5rem);
+    padding-bottom: 1.25rem;
   }
 
   .dt-hero__actions .dt-btn {
@@ -874,11 +863,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 
 @media (min-width: 1024px) {
   .dt-hero__stage {
-    padding-top: clamp(8.5rem, 9.5vw, 11rem);
-  }
-
-  .dt-hero--waterline {
-    --landscape-height: 51vw;
+    padding-top: clamp(8.5rem, 16svh, 10rem);
   }
 }
 
@@ -908,7 +893,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 }
 
 @media (min-width: 1024px) and (min-aspect-ratio: 5/3) {
-  .dt-hero__stage { padding-top: clamp(8.25rem, 9.1vw, 10rem); }
+  .dt-hero__stage { padding-top: clamp(8rem, 15svh, 9rem); }
 }
 
 .dt-hero__trust {
