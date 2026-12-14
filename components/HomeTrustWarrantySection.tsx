@@ -48,7 +48,7 @@ const TRUST_CARDS = [
 const INSTALLATION_ALT =
   "Damtech team installing HDPE dam lining for earth dam waterproofing in South Africa";
 
-/** Homepage proof + warranty — editorial numbered list, then photo and warranty panel. */
+/** Homepage proof + warranty — editorial specification list, then photo and warranty panel. */
 export function HomeTrustWarrantySection() {
   const installationImage = SITE_IMAGES.homeDamLiner;
 
@@ -63,19 +63,22 @@ export function HomeTrustWarrantySection() {
             </h2>
           </header>
 
-          <ol className="dt-proof__list">
-            {TRUST_CARDS.map((card, index) => (
+          <ul className="dt-proof__list">
+            {TRUST_CARDS.map((card) => (
               <li key={card.id} className="dt-proof__item">
-                <span className="dt-proof__index" aria-hidden>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <div>
                   <h3 className="dt-proof__item-title">{card.title}</h3>
                   <p className="dt-proof__item-text">{card.text}</p>
+                  {card.id === "materials" && (
+                    <span className="dt-spec">Examples · 550 and 800 gsm PVC · 1 mm HDPE</span>
+                  )}
+                  {card.id === "nationwide" && (
+                    <span className="dt-spec">Western Cape &amp; Gauteng bases</span>
+                  )}
                 </div>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
 
         <div className="dt-proof__warranty">

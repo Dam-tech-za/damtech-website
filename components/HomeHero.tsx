@@ -86,10 +86,6 @@ export function HomeHero() {
             View tank and liner prices
             <ArrowRightIcon className="dt-btn__icon" aria-hidden />
           </Link>
-          <Link href="/services" className="dt-hero__services">
-            View Our Services
-            <ArrowRightIcon className="dt-btn__icon" aria-hidden />
-          </Link>
         </div>
 
         <p className="dt-hero__phone">
@@ -101,6 +97,10 @@ export function HomeHero() {
             </a>
           </span>
         </p>
+        <Link href="/services" className="dt-hero__services">
+          View Our Services
+          <ArrowRightIcon className="dt-btn__icon" aria-hidden />
+        </Link>
       </div>
 
       <ul className="dt-hero__trust">

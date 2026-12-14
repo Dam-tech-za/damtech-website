@@ -39,8 +39,33 @@ type ServicesNavDropdownProps = {
   pathname: string;
 };
 
-export function ServicesNavDropdown({ item, pathname }: ServicesNavDropdownProps) {
-  const [open, setOpen] = useState(false);
+// Partition the existing navigation source. New destinations stay discoverable.
+function navigationGroups(item: ServicesNavDropdownProps["item"]) {
+  const groups = item.href === "/services"
+    ? [
+        { title: "Dam linings", paths: ["/dam-liners", "/hdpe-dam-lining", "/pvc-dam-lining", "/torch-on-dam-lining", "/western-cape-dam-liners"] },
+        { title: "Storage & applications", paths: ["/steel-water-storage-tanks", "/reservoir-lining", "/agricultural-water-storage", "/farm-dam-liners", "/mining-dam-liners"] },
+        { title: "Repairs & guides", paths: [] },
+      ]
+    : [
+        { title: "Services", paths: ["/roof-waterproofing", "/foundation-waterproofing", "/torch-on-waterproofing"] },
+        { title: "Areas & advice", paths: [] },
+      ];
+  return groups.map(({ title }, index) => ({
+    title,
+    links: item.children.filter(({ href }) => {
+      const match = groups.findIndex(group => group.paths.includes(href));
+      return index === (match < 0 ? groups.length - 1 : match);
+    }),
+  }));
+}
+
+export function ServicesNavDropdown({
+  item, pathname, open, onOpenChange: setOpen,
+}: ServicesNavDropdownProps & {
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+}) {
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -84,7 +109,12 @@ export function ServicesNavDropdown({ item, pathname }: ServicesNavDropdownProps
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        if (containerRef.current?.contains(document.activeElement)) {
+          containerRef.current.querySelector("button")?.focus();
+        }
+        setOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", onPointerDown);
@@ -93,69 +123,77 @@ export function ServicesNavDropdown({ item, pathname }: ServicesNavDropdownProps
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   return (
-    <div ref={containerRef} className="site-header__dropdown">
+    <div ref={containerRef} className="site-header__dropdown"
+      onPointerEnter={event => {
+        if (event.pointerType === "mouse") openDropdown();
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) {
+          closeDropdown();
+        }
+      }}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <Link
         href={item.href}
         className={`site-header__nav-link site-header__nav-link--dropdown${active ? " site-header__nav-link--active" : ""}`}
         aria-current={active ? "page" : undefined}
-        aria-haspopup="true"
-        aria-expanded={open}
-        aria-controls={menuId}
-        onMouseEnter={openDropdown}
-        onMouseLeave={closeDropdown}
-        onFocus={openDropdown}
         onClick={() => setOpen(false)}
       >
         {item.label}
-        <ChevronIcon open={open} />
       </Link>
+      <button
+        type="button"
+        className="dt-nav-toggle"
+        aria-label={`Toggle ${item.label} links`}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => open ? setOpen(false) : openDropdown()}
+      >
+        <ChevronIcon open={open} />
+      </button>
 
       <div
         className={`site-header__dropdown-panel${open ? " site-header__dropdown-panel--open" : ""}`}
-        onMouseEnter={openDropdown}
-        onMouseLeave={closeDropdown}
       >
         <div
           id={menuId}
           className={`site-header__dropdown-menu${open ? " site-header__dropdown-menu--open" : ""}`}
-          role="menu"
+          role="group"
           aria-label={item.label}
         >
-          <ul className="site-header__dropdown-list">
-            {showHub ? (
-              <li role="none">
-                <Link
-                  href={item.href}
-                  role="menuitem"
-                  className="site-header__dropdown-link site-header__dropdown-link--hub"
-                  onClick={() => setOpen(false)}
-                >
-                  {hubLabel}
-                </Link>
-              </li>
-            ) : null}
-            {item.children.map((child) => {
-              const childActive =
-                pathname === child.href ||
-                pathname.startsWith(`${child.href}/`);
-              return (
-                <li key={child.href} role="none">
-                  <Link
-                    href={child.href}
-                    role="menuitem"
-                    className={`site-header__dropdown-link${childActive ? " site-header__dropdown-link--active" : ""}`}
-                    aria-current={childActive ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                  >
-                    {child.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="dt-nav-groups">
+            {navigationGroups(item).map(group => (
+              <div key={group.title}>
+                <span className="dt-nav-label">{group.title}</span>
+                <ul className="site-header__dropdown-list">
+                  {group.links.map(child => {
+                    const current = pathname.replace(/\/$/, "") === child.href;
+                    return (
+                      <li key={child.href}>
+                        <Link href={child.href}
+                          className={`site-header__dropdown-link${current ? " site-header__dropdown-link--active" : ""}`}
+                          aria-current={current ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                        >
+                          {child.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {showHub && <Link href={item.href} onClick={() => setOpen(false)}
+            className="site-header__dropdown-link site-header__dropdown-link--hub">
+            {hubLabel}
+          </Link>}
         </div>
       </div>
     </div>
@@ -209,15 +247,22 @@ export function MobileDropdownNav({
               {showHub ? hubLabel : "All Services"}
             </Link>
           </li>
-          {item.children.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-water"
-                onClick={onNavigate}
-              >
-                {link.label}
-              </Link>
+          {navigationGroups(item).map(group => (
+            <li key={group.title}>
+              <span className="dt-nav-label">{group.title}</span>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-water"
+                      onClick={onNavigate}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>
