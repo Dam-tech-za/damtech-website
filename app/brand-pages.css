@@ -3153,6 +3153,216 @@ html:has(.site-header.-translate-y-full) .shop-chips {
   }
 }
 
+/* Service mastheads. Keep photographs beside dense copy, never behind it. */
+.dt-page-hero.dt-page-hero--service {
+  --hero-space: clamp(2rem, 4.2vw, 4.25rem);
+}
+
+.dt-page-hero.dt-page-hero--service .dt-page-hero__inner {
+  padding-block: var(--hero-space);
+}
+
+.dt-page-hero--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dt-page-hero--split .dt-page-hero__inner {
+  grid-row: 1;
+}
+
+.dt-page-hero--split .dt-page-hero__media {
+  position: relative;
+  grid-row: 2;
+  height: clamp(14rem, 59vw, 24rem);
+  border-bottom: 5px solid var(--dt-blue);
+}
+
+.dt-page-hero--split .dt-page-hero__title,
+.dt-page-hero--residential .dt-page-hero__title {
+  font-size: clamp(2.1rem, 3.85vw, 3.85rem);
+  line-height: 1.025;
+  max-width: 15em;
+}
+
+.dt-page-hero--split .dt-page-hero__description,
+.dt-page-hero--residential .dt-page-hero__description {
+  margin-top: 1.125rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (min-width: 960px) {
+  .dt-page-hero--split .dt-page-hero__inner {
+    min-height: clamp(31rem, 38vw, 39rem);
+    align-items: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .dt-page-hero--split .dt-page-hero__media {
+    position: absolute;
+    inset: 0 0 0 50%;
+    grid-row: 1 / 2;
+    height: auto;
+  }
+}
+
+/* Keep the broad dam view, with most of the shade under the type. */
+.dt-page-hero--panorama {
+  min-height: clamp(32rem, 69svh, 40rem);
+  justify-content: center;
+}
+
+.dt-page-hero--panorama .dt-page-hero__scrim {
+  background: linear-gradient(90deg, rgb(3 25 38 / 89%), rgb(3 25 38 / 67%) 45%, rgb(3 25 38 / 8%) 87%),
+    linear-gradient(transparent 45%, rgb(3 25 38 / 40%));
+}
+
+.dt-page-hero--panorama .dt-page-hero__title {
+  font-size: clamp(2.125rem, 4.25vw, 4.25rem);
+  max-width: min(12.6em, 62vw);
+}
+
+.dt-page-hero--residential .dt-page-hero__inner {
+  align-items: center;
+}
+
+.dt-page-hero--residential .dt-enquiry-card {
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 5px solid var(--dt-ink);
+}
+
+.dt-page-hero--residential .dt-enquiry-card__label {
+  text-wrap: balance;
+}
+
+@media (max-width: 1023.98px) {
+  .dt-page-hero.dt-page-hero--residential .dt-page-hero__inner {
+    padding-bottom: 0;
+    gap: 1.75rem;
+  }
+
+  .dt-page-hero--panorama .dt-page-hero__scrim {
+    background: linear-gradient(110deg, rgb(3 25 38 / 83%), rgb(3 25 38 / 52%));
+  }
+
+  .dt-page-hero--panorama .dt-page-hero__title {
+    max-width: 16em;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .dt-page-hero.dt-page-hero--service {
+    --hero-space: 1.5rem;
+    min-height: 0;
+  }
+
+  .dt-page-hero.dt-page-hero--service .dt-page-hero__crumbs {
+    margin-bottom: 1.125rem;
+  }
+
+  .dt-page-hero.dt-page-hero--service .dt-page-hero__eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.75rem;
+    text-wrap: balance;
+  }
+
+  .dt-page-hero.dt-page-hero--service .dt-page-hero__actions {
+    margin-top: 1.25rem;
+    gap: 0.625rem;
+  }
+
+  .dt-page-hero--split .dt-page-hero__title,
+  .dt-page-hero--residential .dt-page-hero__title {
+    font-size: clamp(1.875rem, 8.2vw, 2.35rem);
+  }
+
+  .dt-page-hero--split .dt-page-hero__description,
+  .dt-page-hero--residential .dt-page-hero__description {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .dt-page-hero--panorama .dt-page-hero__inner {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* The roof image occupies the whole right panel. Keep the residential
+   enquiry links in a single ruled band beneath both columns. */
+.dt-page-hero--split .dt-page-hero__band {
+  grid-row: 3;
+  background: var(--dt-cream);
+  border-bottom: 1px solid var(--dt-line);
+}
+
+.dt-page-hero__band .dt-enquiry-card {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dt-page-hero__band .dt-enquiry-card__label {
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .dt-page-hero__band .dt-enquiry-card {
+    display: grid;
+    align-items: center;
+    gap: 1.75rem;
+    padding-inline: 1.5rem;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dt-page-hero__band .dt-enquiry-card__label,
+  .dt-page-hero__band .dt-enquiry-card__areas {
+    margin: 0;
+  }
+
+  .dt-page-hero__band .dt-enquiry-card__list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .dt-page-hero__band .dt-enquiry-card__row {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 960px) {
+  .dt-page-hero--split .dt-page-hero__band {
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dt-page-hero__band .dt-enquiry-card {
+    padding: 2rem 3rem;
+    grid-template-columns: 1fr 1.6fr 1.1fr;
+    gap: 3rem;
+  }
+
+  .dt-page-hero__band .dt-enquiry-card__list {
+    display: block;
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dt-page-hero__band .dt-enquiry-card {
+    padding-inline: 4rem;
+  }
+}
+
 /* Phones: the project proof strip on service pages becomes a horizontal
    scroll-snap row (one card plus a peek of the next) instead of a tall
    stack. Same cards, links and order; the /projects index is unchanged. */

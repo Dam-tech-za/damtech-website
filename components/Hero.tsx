@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { BreadcrumbItem } from "@/lib/seo";
-import type { SiteImage } from "@/lib/images";
+import { ROOF_WATERPROOFING_HERO, SITE_IMAGES, type SiteImage } from "@/lib/images";
 
 type HeroTone = "cream" | "blue" | "ink";
 
@@ -13,7 +13,7 @@ type HeroProps = {
   description: string;
   children?: ReactNode;
   compact?: boolean;
-  /** Real project photograph: renders the full-bleed photo composition. */
+  /** Real project photograph for full-bleed and split layouts. */
   image?: Pick<SiteImage, "image" | "alt">;
   /** CSS object-position for the photo (framing only; the file is untouched). */
   imagePosition?: string;
@@ -28,6 +28,29 @@ type HeroProps = {
   updated?: string;
 };
 
+// Opt in by the page's existing path. No client routing or changes to page data.
+type ServiceFrame = Pick<HeroProps, "tone" | "image" | "imagePosition"> & {
+  layout: "split" | "panorama" | "residential";
+};
+
+const serviceFrames: Partial<Record<string, ServiceFrame>> = {
+  "/reservoir-lining": { layout: "split", tone: "ink", imagePosition: "center 15%" },
+  "/dam-repair-services": { layout: "split", imagePosition: "center 32%" },
+  "/steel-water-storage-tanks": { layout: "split", imagePosition: "center 65%" },
+  "/agricultural-water-storage": {
+    layout: "split",
+    image: SITE_IMAGES.steelReservoirServicesCard,
+    imagePosition: "center 64%",
+  },
+  "/dam-liners": { layout: "panorama" },
+  "/waterproofing": { layout: "residential" },
+  "/roof-waterproofing": {
+    layout: "split",
+    image: ROOF_WATERPROOFING_HERO,
+    imagePosition: "center 62%",
+  },
+};
+
 function formatUpdatedDate(isoDate: string): string {
   return new Date(`${isoDate}T12:00:00+02:00`).toLocaleDateString("en-ZA", {
     day: "numeric",
@@ -39,7 +62,7 @@ function formatUpdatedDate(isoDate: string): string {
 
 /**
  * Inner-page hero. Homepage uses `HomeHero` instead.
- * - With `image`: full-bleed photograph, headline anchored bottom-left.
+ * - Photos are full bleed by default. Split layouts separate the subject from the copy.
  * - Without: a confident colour block (cream, vivid blue or ink) with oversized type.
  */
 export function Hero({
@@ -48,7 +71,7 @@ export function Hero({
   description,
   children,
   compact = false,
-  image,
+  image: pageImage,
   imagePosition,
   tone = "cream",
   aside,
@@ -57,17 +80,21 @@ export function Hero({
   updated,
 }: HeroProps) {
   const actions = children ?? (showActions ? <HeroActions /> : null);
-  const variant = image ? "photo" : tone;
+  const frame = serviceFrames[breadcrumbs?.at(-1)?.path ?? ""];
+  const split = frame?.layout === "split";
+  const image = frame?.image ?? pageImage;
+  const variant = image && !split ? "photo" : (frame?.tone ?? tone);
+  const position = frame?.imagePosition ?? imagePosition;
   const onDark = variant !== "cream";
 
   return (
     <section
       className={`dt-page-hero dt-page-hero--${variant}${compact ? " dt-page-hero--compact" : ""}${
-        aside ? " dt-page-hero--with-aside" : ""
-      }`}
+        aside && !split ? " dt-page-hero--with-aside" : ""
+      }${frame ? ` dt-page-hero--service dt-page-hero--${frame.layout}` : ""}`}
     >
       {image ? (
-        <div className="dt-page-hero__media" aria-hidden>
+        <div className="dt-page-hero__media" aria-hidden={split ? undefined : true}>
           <Image
             src={image.image}
             alt={image.alt}
@@ -76,10 +103,10 @@ export function Hero({
             fetchPriority="high"
             placeholder="blur"
             className="dt-cover"
-            style={imagePosition ? { objectPosition: imagePosition } : undefined}
-            sizes="100vw"
+            style={position ? { objectPosition: position } : undefined}
+            sizes={split ? "(min-width: 960px) 50vw, 100vw" : "100vw"}
           />
-          <div className="dt-page-hero__scrim" />
+          {!split && <div className="dt-page-hero__scrim" />}
         </div>
       ) : null}
 
@@ -103,8 +130,9 @@ export function Hero({
           ) : null}
           {actions ? <div className="dt-page-hero__actions">{actions}</div> : null}
         </div>
-        {aside ? <div className="dt-page-hero__aside">{aside}</div> : null}
+        {aside && !split ? <div className="dt-page-hero__aside">{aside}</div> : null}
       </div>
+      {aside && split ? <div className="dt-page-hero__band">{aside}</div> : null}
     </section>
   );
 }

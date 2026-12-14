@@ -45,6 +45,7 @@ import hdpeLinedFarmReservoirCattle from "@/public/images/hdpe-lined-farm-reserv
 import torchOnConcreteDam15mMpumalanga from "@/public/images/torch-on-bitumen-concrete-round-dam-15m-177m2-mpumalanga.webp";
 import torchOnConcreteDam18mTzaneen from "@/public/images/torch-on-bitumen-concrete-round-dam-18m-255m2-tzaneen.webp";
 import westernCapeDamLiningHero from "@/public/images/western-cape-dam-lining-reservoir-damtech.webp";
+import metalRoofFlashing from "@/public/images/metal-roof-waterproofing-flashing.webp";
 import flatRoofWaterproofingMembrane from "@/public/images/flat-roof-waterproofing-membrane.webp";
 import risingDampCausesDiagram from "@/public/images/rising-damp-causes-damp-walls-south-africa.webp";
 import foundationLeakPointsDiagram from "@/public/images/foundation-waterproofing-leak-points-diagram.webp";
@@ -408,3 +409,9 @@ export const BLOG_IMAGE_REWRITES: Record<string, { src: ImagePath; alt: string }
 export function altForImagePath(path: string): string {
   return IMAGE_ALTS[path as ImagePath] ?? "";
 }
+
+/** Used only by the residential roof hero, separate from shared page artwork. */
+export const ROOF_WATERPROOFING_HERO = {
+  image: metalRoofFlashing,
+  alt: "Grey ribbed metal roof with flashing around a raised water tank platform",
+} satisfies Pick<SiteImage, "image" | "alt">;
