@@ -636,9 +636,9 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
     30.4% .65vw, 32.5% .3vw, 34% .55vw, 36.2% .28vw,
     38% .7vw, 40% 0, 100% 0, 100% 100%, 0 100%
   );
-  mask-image:
-    linear-gradient(110deg, black 31%, transparent 38%),
-    linear-gradient(transparent, black 3vw);
+  /* The strip of real sky widens towards the right. Fan the blend out
+     from the summit so it reaches full opacity before the slope. */
+  mask-image: conic-gradient(from 90deg at 38% 0, transparent 1deg, black 13deg 359deg);
 }
 
 .dt-hero__image {
