@@ -606,6 +606,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 
 .dt-hero--waterline {
   --hero-accent: #0062df;
+  --landscape-height: 75vw;
   --hero-gutter: clamp(1.125rem, 4vw, 5rem);
   color: var(--dt-ink);
 }
@@ -615,24 +616,35 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   isolation: isolate;
   text-align: center;
   padding: 4.95rem 1rem 0;
-  background: radial-gradient(ellipse at 50% 45%, #fafcff 12%, #edf5ff 52%, #cce2fb);
+  background:
+    radial-gradient(ellipse 70% 57% at 46% 23%, #f9fcff 12%, transparent 85%),
+    linear-gradient(165deg, #cce3fa, #a3cef4 55%, #84bfee);
 }
 
-/* Feather the clipped upper edge into the sky. Keep the foreground clear. */
+/* The source is 1024 × 768. Crop along the visible rock contours where
+   the left peak meets the top edge. Fade only in the open sky to its right. */
 .dt-hero__media {
   position: absolute;
   inset: auto 0 0;
   z-index: -2;
-  height: max(20rem, 88vw);
-  mask-image:
-    linear-gradient(transparent, #0002 2%, black 9%),
-    radial-gradient(ellipse 56% 47% at 50% -19%, transparent 84%, #0002 88%, black 95%);
-  mask-composite: intersect;
+  height: var(--landscape-height);
+  clip-path: polygon(
+    0 1.3vw, 2% 1.1vw, 3.2% 1.45vw, 5.4% 1.25vw, 6.3% 1.6vw,
+    8.6% 1.8vw, 10.5% 2.5vw, 11.6% 3.4vw, 13.7% 4vw,
+    15.8% 5.5vw, 17.7% 4.9vw, 19.5% 3.8vw, 21.8% 3vw,
+    23% 2.3vw, 25.6% 1.75vw, 27.2% .85vw, 29% .4vw,
+    30.4% .65vw, 32.5% .3vw, 34% .55vw, 36.2% .28vw,
+    38% .7vw, 40% 0, 100% 0, 100% 100%, 0 100%
+  );
+  /* The strip of real sky widens towards the right. Fan the blend out
+     from the summit so it reaches full opacity before the slope. */
+  mask-image: conic-gradient(from 90deg at 38% 0, transparent 1deg, black 13deg 359deg);
 }
 
 .dt-hero__image {
   object-fit: cover;
-  object-position: 44% top;
+  object-position: center top;
+  filter: url("#grabouw-detail") contrast(1.045) brightness(1.025) saturate(1.04);
 }
 
 .dt-hero__stage::after {
@@ -701,7 +713,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   align-items: center;
   gap: 0.375rem;
   margin-top: 1.125rem;
-  padding-bottom: max(16.25rem, 72vw);
+  padding-bottom: calc(var(--landscape-height) + 0.75rem);
 }
 
 .dt-hero__actions .dt-btn {
@@ -805,15 +817,8 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
     padding-top: clamp(6.75rem, 13vw, 9rem);
   }
 
-  .dt-hero__image {
-    object-position: center top;
-  }
-
-  .dt-hero__media {
-    height: 60vw;
-    mask-image:
-      linear-gradient(transparent, black 13%),
-      radial-gradient(ellipse 66% 58% at 50% -12%, transparent 84%, black 100%);
+  .dt-hero--waterline {
+    --landscape-height: 55vw;
   }
 
   .dt-hero__eyebrow {
@@ -854,7 +859,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
     justify-content: center;
     gap: 2.5rem;
     margin-top: 1.625rem;
-    padding-bottom: 44vw;
+    padding-bottom: calc(var(--landscape-height) + 1.5rem);
   }
 
   .dt-hero__actions .dt-btn {
@@ -872,20 +877,8 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
     padding-top: clamp(8.5rem, 9.5vw, 11rem);
   }
 
-  .dt-hero__actions {
-    padding-bottom: 31vw;
-  }
-
-  /* Follow the slope on the left and the open sky on the right.
-     The final layer softens the join behind the two actions. */
-  .dt-hero__media {
-    height: 52vw;
-    mask-image:
-      linear-gradient(transparent, #0002 2%, black 11%),
-      linear-gradient(201deg, transparent 46%, #0001 47%, black 53%),
-      linear-gradient(159deg, transparent 49%, #0001 50%, black 56%),
-      radial-gradient(ellipse 54% 63% at 50% -12%, transparent 86%, #0001 89%, black 99%);
-    mask-composite: intersect, add, add;
+  .dt-hero--waterline {
+    --landscape-height: 51vw;
   }
 }
 
@@ -916,13 +909,6 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
 
 @media (min-width: 1024px) and (min-aspect-ratio: 5/3) {
   .dt-hero__stage { padding-top: clamp(8.25rem, 9.1vw, 10rem); }
-  .dt-hero__actions { padding-bottom: 30.5vw; }
-  .dt-hero__media { height: 53vw; }
-}
-
-@media (min-width: 1660px) {
-  .dt-hero__actions { padding-bottom: 29vw; }
-  .dt-hero__media { height: 51.5vw; }
 }
 
 .dt-hero__trust {
