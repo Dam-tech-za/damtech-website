@@ -49,10 +49,9 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
       {metrics.loadError ? (
         <AdminErrorState
           title="Live figures could not be loaded."
-          message="The numbers below may be incomplete. Refresh the page in a moment; if it keeps happening, check System health under Settings."
+          message="Figures are unavailable. Refresh in a moment. If this continues, check System health under Settings."
         />
-      ) : null}
-
+      ) : (<>
       <OverviewAccounting metrics={metrics} activeProjects={ops.activeProjects} financials={ops.financials} />
 
       <RecentRfqs rows={metrics.recentRfqs.slice(0, 5)} />
@@ -73,6 +72,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
           <RecentActivity items={metrics.recentActivity} />
         </div>
       </details>
+      </>)}
     </div>
   );
 }

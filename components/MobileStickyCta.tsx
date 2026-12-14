@@ -46,6 +46,7 @@ export function MobileStickyCta() {
           : "translate-y-0"
       }`}
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+      inert={footerVisible || !pastIntro}
       aria-hidden={footerVisible || !pastIntro}
       aria-label="Quick contact"
     >

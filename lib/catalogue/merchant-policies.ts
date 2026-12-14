@@ -47,11 +47,11 @@ export function merchantShippingServiceId(): string {
 
 export const MERCHANT_RETURN_POLICY_COPY = {
   summary:
-    "Returns are accepted only when a catalogue kit arrives damaged or is the wrong product. Nothing else is returnable.",
+    "Returns are accepted only when a catalogue kit arrives damaged or is the wrong product. Statutory rights are unaffected.",
   unpaidCancellation:
     "Contact Damtech with your order reference if you need to cancel or change quantity before the invoice is paid. We will confirm in writing. No payment should be made until you receive the official invoice.",
   notReturnable:
-    "Made-to-order kits that were supplied correctly are not returnable. Change of mind, unused kits, custom fabrication, liners cut to size and installed work cannot be returned.",
+    "Made-to-order kits that were supplied correctly are not returnable. Change of mind, unused kits, custom kit fabrication and installed work cannot be returned.",
   damagedOrWrong:
     "If the delivered kit is damaged or does not match the ordered SKU, report it as soon as the goods are received, with photographs and your order reference. Damtech will replace the incorrect or damaged goods or issue a credit. There is no return fee for Damtech’s error or transit damage.",
   contactIntro: "Contact:",
@@ -85,7 +85,7 @@ export function createMerchantReturnPolicySchema(): Record<string, unknown> {
       "https://schema.org/FullRefund",
     ],
     merchantReturnLink: merchantReturnPolicyUrl(),
-    description: MERCHANT_RETURN_POLICY_COPY.summary,
+    description: MERCHANT_RETURN_POLICY_COPY.summary + " For PVC liners, see the separate cancellation and damage policy on the returns page.",
   };
 }
 

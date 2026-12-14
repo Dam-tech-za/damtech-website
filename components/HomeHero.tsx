@@ -96,6 +96,9 @@ export function HomeHero() {
               Request a Free Quote
               <ArrowRightIcon className="dt-btn__icon" aria-hidden />
             </Link>
+            <Link href="/shop/" prefetch={false} className="dt-hero__prices">
+              View tank and liner prices
+            </Link>
             <Link href="/services" className="dt-btn dt-btn--ghost dt-btn--lg">
               View Our Services
             </Link>

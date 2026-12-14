@@ -438,7 +438,7 @@ export function PvcCheckoutForm({
             <input type="checkbox" name="confirmPolicies" value="true" required disabled={busy} />
             <span>
               I agree to DamTech’s{" "}
-              <Link href="/terms/" className="text-water hover:underline">
+              <Link href="/terms/#pvc" target="_blank" rel="noopener" className="text-water hover:underline">
                 terms
               </Link>
               ,{" "}
@@ -446,7 +446,7 @@ export function PvcCheckoutForm({
                 privacy policy
               </Link>{" "}
               and{" "}
-              <Link href="/returns/" className="text-water hover:underline">
+              <Link href="/returns/#pvc" target="_blank" rel="noopener" className="text-water hover:underline">
                 returns/cancellation policy
               </Link>
               .
@@ -524,7 +524,7 @@ export function PvcCheckoutForm({
             </div>
           </dl>
           <p className="order-summary__price-note">
-            {PVC_LINER_MANUFACTURE_LABEL}, then {collection ? "ready for collection" : "delivered"}. Installation is not included.{" "}
+            {PVC_LINER_MANUFACTURE_LABEL} after payment and order checks. {collection ? "Wait for our ready notice and bring your order confirmation." : "Delivery time is quoted separately."} Installation is not included.{" "}
             <Link href={`${PVC_LINER_PAGE_PATH}?sku=${liner.sku}`} className="text-water hover:underline">
               Change size
             </Link>
@@ -574,7 +574,7 @@ export function PvcCheckoutForm({
             <ShieldCheckIcon className="order-payment-security__icon" />
             <span>
               You will be taken to PayFast to pay securely by card, Instant EFT or another method PayFast offers.
-              DamTech never sees your card details. Manufacture starts once PayFast confirms your payment.
+              DamTech never sees your card details. Manufacture starts after PayFast confirms payment and we complete order checks. Cancel before manufacture for a full refund.
             </span>
           </p>
           {liveRates && !collection && liveQuote?.debugOptions ? (

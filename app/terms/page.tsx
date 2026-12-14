@@ -1,3 +1,4 @@
+import { PVC_CANCELLATION, PVC_COLLECTION } from "@/lib/shop/pvc-policy";
 import Link from "next/link";
 import { Hero } from "@/components/Hero";
 import { LegalSupplierDetails } from "@/components/LegalSupplierDetails";
@@ -11,7 +12,7 @@ const path = "/terms";
 export const metadata = createMetadata({
   title: "Terms of Sale | Damtech",
   description:
-    "Terms for Damtech fixed-price supply-only steel reservoir kits, invoice payment and delivery.",
+    "Terms for PVC liners paid via PayFast and supply-only kits paid by invoice, including lead times, delivery and collection.",
   path,
 });
 
@@ -28,10 +29,18 @@ export default function TermsPage() {
         compact
         eyebrow="Legal"
         title="Terms of sale"
-        description="These terms apply to fixed-price supply-only catalogue kits ordered on dam-tech.co.za."
+        description="Choose the terms for your PVC liner or supply-only catalogue kit."
       />
       <SiteSection>
         <div className="catalogue-prose space-y-4">
+          <h2 id="pvc" className="scroll-mt-32">PVC tank liners</h2>
+          <p>Pay online through PayFast. We start manufacturing after payment is
+            confirmed and order checks are complete. Allow 3–5 business days for manufacture.
+            We quote delivery separately and confirm timing for your address.</p>
+          <p>{PVC_COLLECTION}</p>
+          <p>{PVC_CANCELLATION}</p>
+          <p><Link href="/returns/#pvc" className="underline">PVC cancellations and damaged goods</Link></p>
+          <h2 id="kits">Supply-only catalogue kits</h2>
           <p>
             Catalogue prices are VAT-inclusive for the supply-only kit. Delivery
             and installation are excluded unless Damtech quotes them separately.
@@ -47,8 +56,7 @@ export default function TermsPage() {
           <h2>Fulfilment</h2>
           <p>
             Catalogue kits are delivery only throughout South Africa. DamTech
-            does not offer customer collection and does not provide a public
-            collection point. Delivery is calculated from the kit shipping
+            does not offer collection for these kits. Delivery is calculated from the kit shipping
             weight in kilograms because kit sizes differ substantially. DamTech
             will confirm the delivery charge on the formal invoice. Delivery is
             never added as a hidden amount to the online kit total.
@@ -56,9 +64,8 @@ export default function TermsPage() {
           <h2>Availability and lead times</h2>
           <p>
             Kits are made to order and available to order. Manufacturing takes
-            5–10 business days after cleared payment. Estimated delivery takes a
-            further 3–5 business days after manufacturing is complete. Estimated
-            total fulfilment time is 8–15 business days after cleared payment.
+            5–10 business days after cleared payment and order checks. Estimated delivery takes a
+            further 3–5 business days from dispatch.
           </p>
           <h2>Returns</h2>
           <p>

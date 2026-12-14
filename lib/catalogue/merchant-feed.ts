@@ -307,8 +307,8 @@ function buildFeedDescription(product: CatalogueProduct): string {
     "Delivery only throughout South Africa.",
     "Delivery excluded. Installation excluded.",
     "Delivery charge is calculated from shipping weight in kilograms.",
-    "Manufacturing time: 5–10 business days after cleared payment.",
-    "Estimated delivery time: 3–5 business days after manufacturing is complete.",
+    "Manufacturing time: 5–10 business days after cleared payment and order checks.",
+    "Estimated delivery time: 3–5 business days from dispatch.",
   );
   return parts.join(" ");
 }
@@ -620,6 +620,7 @@ export function createMerchantFeedHttpResult(options?: {
 
   for (const row of rows) {
     for (const column of REQUIRED_ROW_COLUMNS) {
+      if (row.id.startsWith("DMT-PVC") && (column === "min_transit_time" || column === "max_transit_time")) continue;
       if (!row[column]) {
         console.error(
           `[merchant-feed] eligible row ${row.id} is missing required column ${column}.`,

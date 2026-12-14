@@ -85,3 +85,15 @@ test("flag codes and long cost labels read plainly", () => {
   assert.equal(shortCostLabel("Sealant, liner clips, top trim"), "Sealant, liner clips, top trim");
   assert.equal(shortCostLabel("PVC liner 550 gsm"), "PVC liner 550 gsm");
 });
+
+test("checks the calculator's named price columns against the Supabase schema snapshot", async () => {
+  const { readFileSync } = await import("node:fs");
+  const schema = JSON.parse(readFileSync("supabase/pricing-columns.json", "utf8"));
+  const source = readFileSync("app/admin/pricing/reservoir-calculator/page.tsx", "utf8");
+  for (const table of Object.keys(schema)) {
+    const selections = [...source.matchAll(new RegExp('from\\("' + table + '"\\)\\.select\\("([^"]+)"', "g"))];
+    const names = selections.flatMap(match => match[1].split(",")).map(name => name.trim()).filter(name => name !== "*");
+    assert.ok(names.length, table);
+    for (const name of names) assert.ok(Object.hasOwn(schema[table], name), table + "." + name);
+  }
+});

@@ -1,3 +1,4 @@
+import { PVC_CANCELLATION, PVC_DAMAGE } from "./pvc-policy.ts";
 import { CANONICAL_ORIGIN } from "../site-url.ts";
 import { createOfferMerchantReturnPolicy } from "../catalogue/merchant-policies.ts";
 import {
@@ -29,14 +30,7 @@ export const PVC_LINER_MERCHANT_IMAGE: { src: string; alt: string } | null =
 export const PVC_LINER_SHIPPING_LABEL = "pvc-tank-liner";
 
 export const PVC_LINER_HANDLING_DAYS = { min: 3, max: 5 } as const;
-export const PVC_LINER_TRANSIT_DAYS = { min: 3, max: 5 } as const;
-
-/**
- * PVC liners have their own lead time (made in 3–5 business days, then 3–5 to
- * deliver), shorter than the Organization-level ShippingService used for the
- * reservoir catalogue, so each liner offer carries its own shipping details.
- * No shippingRate: the rand amount depends on the province (Merchant Center label).
- */
+// Transit is quoted individually. Only publish the handling window.
 export function pvcLinerOfferShippingDetails(): Record<string, unknown> {
   return {
     "@type": "OfferShippingDetails",
@@ -47,12 +41,6 @@ export function pvcLinerOfferShippingDetails(): Record<string, unknown> {
         "@type": "QuantitativeValue",
         minValue: PVC_LINER_HANDLING_DAYS.min,
         maxValue: PVC_LINER_HANDLING_DAYS.max,
-        unitCode: "DAY",
-      },
-      transitTime: {
-        "@type": "QuantitativeValue",
-        minValue: PVC_LINER_TRANSIT_DAYS.min,
-        maxValue: PVC_LINER_TRANSIT_DAYS.max,
         unitCode: "DAY",
       },
     },
@@ -98,7 +86,12 @@ function productNode(liner: PvcLiner): Record<string, unknown> {
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       shippingDetails: pvcLinerOfferShippingDetails(),
-      hasMerchantReturnPolicy: createOfferMerchantReturnPolicy(),
+      hasMerchantReturnPolicy: {
+        ...createOfferMerchantReturnPolicy(),
+        "@id": `${CANONICAL_ORIGIN}/returns/#pvc`,
+        merchantReturnLink: `${CANONICAL_ORIGIN}/returns/#pvc`,
+        description: `${PVC_CANCELLATION} ${PVC_DAMAGE}`,
+      },
     },
   };
 }
@@ -172,7 +165,7 @@ export function buildPvcLinerFeedRows(
   return ONLINE_LINERS.map((liner) => ({
     id: liner.sku,
     title: pvcLinerFeedTitle(liner),
-    description: `${liner.summary} Made to order in 3 to 5 business days, then delivered in South Africa. Installation not included.`,
+    description: `${liner.summary} Made to order in 3 to 5 business days, after payment and order checks. South African delivery quoted separately. Installation not included.`,
     link: pvcLinerVariantUrl(liner),
     image_link: `${CANONICAL_ORIGIN}${image.src}`,
     additional_image_link: `${CANONICAL_ORIGIN}${PVC_LINER_COLOUR_IMAGES.black.src}`,
@@ -187,8 +180,8 @@ export function buildPvcLinerFeedRows(
     product_type: "Water Storage > PVC Tank Liners",
     min_handling_time: String(PVC_LINER_HANDLING_DAYS.min),
     max_handling_time: String(PVC_LINER_HANDLING_DAYS.max),
-    min_transit_time: String(PVC_LINER_TRANSIT_DAYS.min),
-    max_transit_time: String(PVC_LINER_TRANSIT_DAYS.max),
+    min_transit_time: "",
+    max_transit_time: "",
     ships_from_country: "ZA",
     item_group_id: "DMT-PVC",
     size: sizeLabel(liner),
