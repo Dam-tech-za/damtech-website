@@ -55,6 +55,12 @@ export function PvcLinerPicker({
   const safeDiameter = diameters.includes(diameter) ? diameter : diameters[diameters.length - 1];
   const liner = getPvcLinerBySku(pvcLinerSku(gsm, safeDiameter, rows));
 
+  const standard = getPvcLinerBySku(pvcLinerSku(550, safeDiameter, rows));
+  const heavy = getPvcLinerBySku(pvcLinerSku(800, safeDiameter, rows));
+  const premium = standard && heavy && isPvcLinerSoldOnline(standard) && isPvcLinerSoldOnline(heavy)
+    ? formatZarExactAmount((heavy.priceInclVatCents - standard.priceInclVatCents) / 100)
+    : null;
+
   // Keep the address in step with the selection so each size can be shared
   // and matches the per-size link Google indexes.
   useEffect(() => {
@@ -122,7 +128,12 @@ export function PvcLinerPicker({
                   setGsm(option);
                 }}
               />
-              <span>{GSM_LABELS[option]}</span>
+              <span>
+                {GSM_LABELS[option]}
+                {option === 800 && premium && (
+                  <small className="pvc-picker__difference">+{premium} vs 550 gsm</small>
+                )}
+              </span>
             </label>
           ))}
         </fieldset>
@@ -142,6 +153,16 @@ export function PvcLinerPicker({
             </label>
           ))}
         </fieldset>
+        {liner && (
+          <div className="pvc-picker__running" aria-hidden="true">
+            <span>{safeDiameter} m × {liner.heightM.toFixed(2)} m</span>
+            <strong key={liner.sku}>
+              {isPvcLinerSoldOnline(liner)
+                ? `${formatZarExactAmount(liner.priceInclVatZar)} incl. VAT`
+                : "Price on request"}
+            </strong>
+          </div>
+        )}
       </div>
 
       {liner ? (
@@ -159,7 +180,7 @@ export function PvcLinerPicker({
               <p className="pvc-picker__name">
                 {liner.name}, {colour}
               </p>
-              <p className="pvc-picker__price">
+              <p className="pvc-picker__price" key={liner.sku}>
                 {isPvcLinerSoldOnline(liner) ? (
                   <>
                     {formatZarExactAmount(liner.priceInclVatZar)} <span>incl. VAT</span>

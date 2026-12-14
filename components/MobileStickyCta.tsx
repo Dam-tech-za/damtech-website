@@ -34,6 +34,22 @@ export function MobileStickyCta() {
     return () => observer.disconnect();
   }, []);
 
+  const [shopping, setShopping] = useState(false);
+  useEffect(() => {
+    const picker = document.querySelector(".pvc-picker");
+    if (!picker) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.toggleAttribute("data-picker-in-view", entry.isIntersecting);
+      setShopping(entry.isIntersecting);
+    });
+    observer.observe(picker);
+    return () => {
+      observer.disconnect();
+      document.body.removeAttribute("data-picker-in-view");
+      setShopping(false);
+    };
+  }, [pathname]);
+
   // The shareable quote link (/rq/) and the quote pages are themselves the quote form:
   // the bar would only cover the field being typed into.
   if (pathname?.startsWith("/rq") || pathname?.startsWith("/quote")) return null;
@@ -41,13 +57,13 @@ export function MobileStickyCta() {
   return (
     <div data-track-location="mobile_sticky_bar"
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] backdrop-blur transition-transform duration-200 ease-out motion-reduce:transition-none sm:px-3 lg:hidden ${
-        footerVisible || !pastIntro
+        footerVisible || shopping || !pastIntro
           ? "pointer-events-none translate-y-full"
           : "translate-y-0"
       }`}
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
-      inert={footerVisible || !pastIntro}
-      aria-hidden={footerVisible || !pastIntro}
+      inert={footerVisible || shopping || !pastIntro}
+      aria-hidden={footerVisible || shopping || !pastIntro}
       aria-label="Quick contact"
     >
       <div className="mx-auto flex max-w-lg gap-2">

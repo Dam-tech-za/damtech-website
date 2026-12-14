@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DamtechLogo } from "@/components/DamtechLogo";
 import { MobileNav } from "@/components/MobileNav";
 import { isNavItemActive, ServicesNavDropdown } from "@/components/ServicesNavDropdown";
@@ -132,6 +132,7 @@ function getServerScrollSnapshot(): ScrollHeaderState {
 
 export function Header() {
   const pathname = usePathname();
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const { visible, scrolled } = useSyncExternalStore(
     subscribeScroll,
@@ -210,6 +211,10 @@ export function Header() {
                   key={item.label}
                   item={item}
                   pathname={pathname}
+                  open={activeMenu === item.href}
+                  onOpenChange={next => setActiveMenu(current =>
+                    next ? item.href : current === item.href ? null : current
+                  )}
                 />
               );
             }
@@ -229,13 +234,22 @@ export function Header() {
         </nav>
 
         <div className="site-header__actions">
-          <a
-            href={`tel:${phoneTel}`}
-            className="site-header__icon-link"
-            aria-label={`Call Damtech on ${siteConfig.phone}`}
-          >
+          <a className="site-header__icon-link dt-phone-fallback" href={`tel:${phoneTel}`}
+            aria-label={`Call Damtech on ${siteConfig.phone}`}>
             <PhoneIcon />
           </a>
+          <button className="site-header__icon-link dt-phone-trigger" type="button"
+            aria-label="Choose a Damtech number to call" popoverTarget="regional-phones">
+            <PhoneIcon />
+          </button>
+          <div id="regional-phones" popover="auto" className="dt-phones">
+            <a href={`tel:${phoneTel}`}>Western Cape <strong>{siteConfig.phone}</strong></a>
+            {GAUTENG_PHONE && (
+              <a href={`tel:${GAUTENG_PHONE.replace(/\s/g, "")}`}>
+                Gauteng <strong>{GAUTENG_PHONE}</strong>
+              </a>
+            )}
+          </div>
           <a
             href={whatsAppUrl}
             target="_blank"

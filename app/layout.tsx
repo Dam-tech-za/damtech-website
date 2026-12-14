@@ -17,6 +17,7 @@ import {
 import "./globals.css";
 import "./brand.css";
 import "./brand-pages.css";
+import "./waterline-ux.css";
 
 const inter = Inter({
   subsets: ["latin"],
