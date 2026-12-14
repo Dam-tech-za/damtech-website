@@ -14,6 +14,7 @@
  *   node scripts/generate-sitemap-lastmod.mjs
  */
 import { execFileSync } from "node:child_process";
+import { PVC_LINERS, isPvcLinerSoldOnline, pvcLinerProductPath } from "../lib/shop/pvc-liners.ts";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -46,7 +47,7 @@ const libFiles = walk("lib").filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$|\.
 const libText = new Map(libFiles.map((f) => [f, read(f).split("\n")]));
 
 const uncommitted = new Set(
-  git(["status", "--porcelain", "--untracked-files=all", "--", "app", "lib"])
+  git(["status", "--porcelain", "--untracked-files=all", "--", "app", "lib", "components"])
     .split("\n")
     .filter(Boolean)
     .map((l) => l.slice(3).trim().replace(/\\/g, "/")),
@@ -177,10 +178,24 @@ for (const file of walk("app").filter((f) => f.endsWith("/page.tsx") || f === "a
   result[urlPath] = isoDate(routeContentTime(file, slug));
 }
 
+// Shared copy lives outside route files. Include only the affected groups.
+function includeSources(route, ...files) {
+  const dates = files.map(file => isoDate(fileTime(file)));
+  result[route] = [result[route] || "", ...dates].sort().at(-1);
+}
+includeSources("/", "components/HomeHero.tsx", "components/HomeWhyChooseSection.tsx");
+includeSources("/pvc-tank-liners", "lib/shop/pvc-liner-content.ts");
+for (const liner of PVC_LINERS.filter(isPvcLinerSoldOnline)) {
+  includeSources(pvcLinerProductPath(liner).slice(0, -1),
+    "lib/shop/pvc-liner-prices.generated.ts", "lib/shop/pvc-policy.ts", "lib/shop/pvc-merchant.ts");
+}
+for (const path of ["/terms", "/returns"]) includeSources(path, "lib/shop/pvc-policy.ts");
+
 const productsFile = "lib/catalogue/products.ts";
 const productRoute = "app/steel-water-storage-tanks/[slug]/page.tsx";
 for (const m of read(productsFile).matchAll(/^\s+slug:\s*"([^"]+)"/gm)) {
   result[`/steel-water-storage-tanks/${m[1]}`] = isoDate(routeContentTime(productRoute, m[1]));
+  includeSources(`/steel-water-storage-tanks/${m[1]}`, "lib/catalogue/availability.ts");
 }
 
 const projectRoute = "app/projects/[slug]/page.tsx";
@@ -196,7 +211,12 @@ const body = [
   ...Object.entries(sorted).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`),
   "};",
   "",
-].join("\r\n");
+].join("\n");
+if (process.argv.includes("--check")) {
+  if (git(["rev-parse", "--is-shallow-repository"]).trim() === "true") throw new Error("Full git history required");
+  if (read(path.relative(ROOT, OUT)) !== body) throw new Error("Stale sitemap dates. Run node scripts/generate-sitemap-lastmod.mjs and review the changes.");
+  process.exit(0);
+}
 fs.writeFileSync(OUT, body);
 console.log(`Wrote ${Object.keys(sorted).length} entries to ${path.relative(ROOT, OUT)}`);
 for (const [k, v] of Object.entries(sorted)) console.log(`${v}  ${k}`);

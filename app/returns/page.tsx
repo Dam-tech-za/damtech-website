@@ -1,3 +1,4 @@
+import { PVC_CANCELLATION, PVC_DAMAGE } from "@/lib/shop/pvc-policy";
 import { Hero } from "@/components/Hero";
 import { PageSeo } from "@/components/PageSeo";
 import { SiteSection } from "@/components/SiteSection";
@@ -10,7 +11,7 @@ const path = "/returns";
 export const metadata = createMetadata({
   title: "Returns and Cancellation | Damtech",
   description:
-    "Damtech accepts returns only for damaged or incorrect catalogue kits. Change-of-mind and correctly supplied made-to-order kits are not returnable.",
+    "How to cancel a PVC liner or catalogue kit order and report damaged or incorrect goods to Damtech.",
   path,
 });
 
@@ -27,10 +28,15 @@ export default function ReturnsPage() {
         compact
         eyebrow="Legal"
         title="Returns and cancellation"
-        description={MERCHANT_RETURN_POLICY_COPY.summary}
+        description="Cancellation and returns depend on the product you ordered."
       />
       <SiteSection>
         <div className="catalogue-prose space-y-4">
+          <h2 id="pvc" className="scroll-mt-32">PVC tank liners</h2>
+          <p>{PVC_CANCELLATION}</p>
+          <p>{PVC_DAMAGE}</p>
+          <p>To cancel or report a problem, email <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> or call {siteConfig.phone} with your order reference.</p>
+          <h2 id="kits">Supply-only catalogue kits</h2>
           <p>{MERCHANT_RETURN_POLICY_COPY.summary}</p>
           <h2>Before the invoice is paid</h2>
           <p>{MERCHANT_RETURN_POLICY_COPY.unpaidCancellation}</p>

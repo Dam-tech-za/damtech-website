@@ -375,8 +375,8 @@ export function OrderForm({ snapshot }: { snapshot: OrderPriceSnapshot }) {
             </div>
             <p>
               DamTech delivers throughout South Africa. Manufacturing takes
-              5–10 business days after cleared payment. Estimated delivery takes
-              a further 3–5 business days after manufacturing is complete.
+              5–10 business days after cleared payment and order checks. Estimated delivery takes
+              a further 3–5 business days from dispatch.
             </p>
             <p className="order-fulfilment-card__notice">
               Product price includes VAT. Delivery and installation are

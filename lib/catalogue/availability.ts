@@ -70,17 +70,17 @@ export function merchantAvailabilityDate(
 }
 
 export const CATALOGUE_AVAILABILITY_COPY =
-  "Made to order and available to order. Manufacturing takes 5–10 business days after cleared payment.";
+  "Made to order and available to order. Manufacturing takes 5–10 business days after cleared payment and order checks.";
 
 export const CATALOGUE_FULFILMENT_COPY = {
   fulfilment: "Delivery only",
   madeToOrder: "Made to order and available to order.",
   manufacturing:
-    "Manufacturing time: 5–10 business days after cleared payment.",
+    "Manufacturing time: 5–10 business days after cleared payment and order checks.",
   delivery:
-    "Estimated delivery time: 3–5 business days after manufacturing is complete.",
+    "Estimated delivery time: 3–5 business days from dispatch.",
   total:
-    "Estimated total fulfilment time: 8–15 business days after cleared payment.",
+    "Estimated total fulfilment time: 8–15 business days after cleared payment and order checks.",
   priceExclusions:
     "Product price includes VAT. Delivery and installation are excluded.",
   deliveryCharge:
@@ -97,9 +97,9 @@ export function catalogueManufacturingLeadTimeLabel(): string {
 }
 
 export function catalogueDeliveryLeadTimeLabel(): string {
-  return "3–5 business days after manufacturing";
+  return "3–5 business days from dispatch";
 }
 
 export function catalogueTotalFulfilmentLeadTimeLabel(): string {
-  return "8–15 business days after cleared payment";
+  return "8–15 business days after cleared payment and order checks";
 }

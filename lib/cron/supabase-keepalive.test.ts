@@ -248,6 +248,7 @@ describe("keepalive alert cooldown and recovery", () => {
   it("records outage on failure and clears it after recovery", async () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.RESEND_API_KEY;
 
     await notifyKeepaliveFailure({
       incidentId: "11111111-2222-4333-8444-555555555555",
@@ -268,12 +269,31 @@ describe("keepalive alert cooldown and recovery", () => {
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     process.env.RESEND_API_KEY = "re_test_key";
 
-    const result = await notifyKeepaliveFailure({
+    // Model Resend's idempotency contract, including replays within a window.
+    const keys: string[] = [];
+    const delivered = new Set<string>();
+    const deps = {
+      send: async (_payload: unknown, { idempotencyKey }: { idempotencyKey: string }) => {
+        keys.push(idempotencyKey);
+        delivered.add(idempotencyKey);
+        return { data: {}, error: null };
+      },
+    };
+    const incident = {
       incidentId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
       timestampIso: "2026-08-31T04:15:00.000Z",
-    });
-
-    assert.equal(result.outageRecorded, true);
-    assert.equal(typeof result.alertSent, "boolean");
+    };
+    const first = await notifyKeepaliveFailure(incident, deps);
+    assert.equal(first.outageRecorded, true);
+    assert.equal(keys.length, 1);
+    await notifyKeepaliveFailure(incident, deps);
+    assert.deepEqual(keys, [keys[0], keys[0]]);
+    assert.equal(delivered.size, 1);
+    const recovery = { timestampIso: "2026-08-31T12:15:00.000Z" };
+    assert.equal((await notifyKeepaliveRecovery(recovery, deps)).recoverySent, true);
+    assert.notEqual(keys[2], keys[0]);
+    assert.equal((await notifyKeepaliveRecovery(recovery, deps)).recoverySent, false);
+    assert.equal(keys.length, 3);
+    assert.equal(delivered.size, 2);
   });
 });

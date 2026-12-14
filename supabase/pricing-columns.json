@@ -1,0 +1,32 @@
+{
+  "pricing_rules": {
+    "key": "text not null",
+    "value": "numeric not null",
+    "unit": "text",
+    "note": "text",
+    "version": "text not null",
+    "updated_at": "timestamp with time zone not null"
+  },
+  "reservoir_price_grid": {
+    "diameter_m": "numeric not null",
+    "rows": "integer not null",
+    "height_m": "numeric not null",
+    "installed": "boolean not null",
+    "roof": "boolean not null",
+    "capacity_kl": "numeric",
+    "site_days": "numeric",
+    "crew": "integer",
+    "total_excl_vat": "numeric not null",
+    "vat": "numeric not null",
+    "total_incl_vat": "numeric not null",
+    "gp_pct": "numeric",
+    "lines": "jsonb not null",
+    "flags": "jsonb",
+    "anchors_version": "text not null",
+    "computed_at": "timestamp with time zone not null",
+    "cost_lines": "jsonb",
+    "fixed_lines": "jsonb",
+    "descriptions": "jsonb",
+    "labour_cost": "numeric"
+  }
+}

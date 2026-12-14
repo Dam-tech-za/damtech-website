@@ -57,7 +57,7 @@ const SHARED_WARRANTY =
   "Warranty for this supply-only kit is confirmed in writing on the invoice. Qualifying materials supplied by Damtech may carry a supplier-backed material warranty of up to 10 years where stated in that invoice or quotation and subject to the supplier’s terms. Damtech workmanship cover applies only when Damtech quotes and completes installation separately.";
 
 const SHARED_DELIVERY =
-  `Delivery only throughout South Africa. The listed price excludes delivery and installation. ${MERCHANT_SHIPPING_POLICY_COPY.deliveryCharge} Manufacturing takes 5–10 business days after cleared payment. Estimated delivery takes a further 3–5 business days after manufacturing is complete. Estimated total fulfilment time is 8–15 business days after cleared payment.`;
+  `Delivery only throughout South Africa. The listed price excludes delivery and installation. ${MERCHANT_SHIPPING_POLICY_COPY.deliveryCharge} Manufacturing takes 5–10 business days after cleared payment and order checks. Estimated delivery takes a further 3–5 business days from dispatch. Estimated total fulfilment time is 8–15 business days after cleared payment and order checks.`;
 
 const SHARED_AVAILABILITY = cataloguePublicAvailabilityCopy();
 

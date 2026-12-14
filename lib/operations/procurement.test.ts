@@ -5,6 +5,8 @@ import {
   costSummary,
   deliveryLabel,
   deliveryProgress,
+  receivedQuantity,
+  reconcileDelivery,
   lineOutstanding,
   lineTotalExclVat,
   orderTotals,
@@ -119,4 +121,21 @@ describe("deliveryLabel", () => {
     assert.equal(deliveryLabel("partially_received", deliveryProgress([line({ quantity_received: 10 })])), "Part (0 of 1 items)");
     assert.equal(deliveryLabel("collected_delivered", deliveryProgress([line({ quantity_received: 1000 })])), "All in");
   });
+});
+
+it("distinguishes a zero delivery from a missing or failed lookup", () => {
+  const data = { quantity_received: 0 };
+  assert.equal(receivedQuantity({ data, error: null }), 0);
+  assert.equal(receivedQuantity({ data, error: true }), null);
+  assert.equal(receivedQuantity({ data: null, error: null }), null);
+});
+
+it("never downgrades an order based on incomplete progress or reports a failed write as saved", async () => {
+  const result = { data: [{ quantity_received: 0, quantity_ordered: 1 }], count: 1, error: null };
+  for (const incomplete of [{ ...result, error: true }, { ...result, data: null }, { ...result, count: 2 }, { ...result, data: [], count: 0 }]) {
+    assert.equal(await reconcileDelivery("collected_delivered", incomplete, () => assert.fail()), null);
+  }
+  for (const saved of [{ data: null, error: true }, { data: null, error: null }, { data: { id: "1" }, error: null }]) {
+    assert.equal(await reconcileDelivery("collected_delivered", result, async () => saved), saved.data ? "ordered" : null);
+  }
 });

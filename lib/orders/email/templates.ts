@@ -106,7 +106,7 @@ export function buildCustomerOrderEmail(input: {
     "Product price excludes delivery",
     "Product price excludes installation",
     `Fulfilment: ${DELIVERY_FULFILMENT.label}`,
-    `Manufacturing: ${catalogueManufacturingLeadTimeLabel()} after cleared payment`,
+    `Manufacturing: ${catalogueManufacturingLeadTimeLabel()} after cleared payment and order checks`,
     `Delivery estimate: ${catalogueDeliveryLeadTimeLabel()}`,
     `Total estimate: ${catalogueTotalFulfilmentLeadTimeLabel()}`,
     "",
@@ -141,7 +141,7 @@ export function buildCustomerOrderEmail(input: {
         ${row("Delivery", "Excluded from product price")}
         ${row("Installation", "Excluded")}
         ${row("Fulfilment", DELIVERY_FULFILMENT.label)}
-        ${row("Manufacturing", `${catalogueManufacturingLeadTimeLabel()} after cleared payment`)}
+        ${row("Manufacturing", `${catalogueManufacturingLeadTimeLabel()} after cleared payment and order checks`)}
         ${row("Delivery estimate", catalogueDeliveryLeadTimeLabel())}
         ${row("Total estimate", catalogueTotalFulfilmentLeadTimeLabel())}
         ${row("Delivery address", delivery.join(", "))}
@@ -197,7 +197,7 @@ export function buildInternalOrderEmail(input: {
     `VAT: ${moneyAmount(snapshot.vatAmountZar)}`,
     `Total incl. VAT: ${moneyInclVat(snapshot.totalInclVatZar)}`,
     `Fulfilment: ${DELIVERY_FULFILMENT.label}`,
-    `Manufacturing: ${catalogueManufacturingLeadTimeLabel()} after cleared payment`,
+    `Manufacturing: ${catalogueManufacturingLeadTimeLabel()} after cleared payment and order checks`,
     `Delivery estimate: ${catalogueDeliveryLeadTimeLabel()}`,
     data.notes ? `Delivery instructions: ${data.notes}` : "Delivery instructions: —",
     `Supply-only confirmed: ${termsAcceptedAt}`,
@@ -229,7 +229,7 @@ export function buildInternalOrderEmail(input: {
         ${row("VAT amount", moneyAmount(snapshot.vatAmountZar))}
         ${row("Total incl. VAT", moneyInclVat(snapshot.totalInclVatZar))}
         ${row("Fulfilment", DELIVERY_FULFILMENT.label)}
-        ${row("Manufacturing", `${catalogueManufacturingLeadTimeLabel()} after cleared payment`)}
+        ${row("Manufacturing", `${catalogueManufacturingLeadTimeLabel()} after cleared payment and order checks`)}
         ${row("Delivery estimate", catalogueDeliveryLeadTimeLabel())}
         ${row("Delivery instructions", data.notes || "—")}
         ${row("Supply-only confirmed", termsAcceptedAt)}

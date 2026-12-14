@@ -12,12 +12,12 @@ import {
   ALLOWED_DOC_TYPES,
   MAX_DOC_BYTES,
   ORDER_STATUS_CHOICES,
-  deliveryProgress,
+  receivedQuantity,
   isDocType,
   parseQty,
   safeFileName,
   sniffMatchesType,
-  statusAfterReceipt,
+  reconcileDelivery,
 } from "@/lib/operations/procurement";
 import { loadOrderExtras, type OrderDocument, type OrderReceipt } from "@/lib/operations/procurement-store";
 import { MATERIAL_FULFILMENT, type MaterialFulfilment, type MaterialOrderStatus } from "@/lib/operations/types";
@@ -56,7 +56,8 @@ async function log(db: SupabaseClient, projectId: string, who: { id: string; lab
 }
 
 async function orderRow(db: SupabaseClient, id: string) {
-  const { data } = await db.from("ops_material_orders").select("id, project_id, status, supplier_name, version, received_date").eq("id", id).maybeSingle();
+  const { data, error } = await db.from("ops_material_orders").select("id, project_id, status, supplier_name, version, received_date").eq("id", id).maybeSingle();
+  if (error) throw error;
   return data as { id: string; project_id: string; status: MaterialOrderStatus; supplier_name: string; version: number | null; received_date: string | null } | null;
 }
 
@@ -177,11 +178,13 @@ export async function saveLineAction(_prev: AdminActionState, fd: FormData): Pro
       vat_rate: vat,
     };
     if (lineId) {
-      const { data: received } = await db.from("ops_order_line_progress").select("quantity_received").eq("line_id", lineId).maybeSingle();
-      if (received && Number(received.quantity_received) > quantity) {
-        return actionFailure(`${received.quantity_received} has already been received; the quantity cannot be lower than that.`);
+      const received = receivedQuantity(await db.from("ops_order_line_progress")
+        .select("quantity_received").eq("order_id", orderId).eq("line_id", lineId).single());
+      if (received === null) return actionFailure("Could not confirm the quantity received. Refresh and try again.");
+      if (received > quantity) {
+        return actionFailure(`${received} has already been received; the quantity cannot be lower than that.`);
       }
-      const { error } = await db.from("ops_order_lines").update(row).eq("id", lineId).eq("order_id", orderId);
+      const { error } = await db.from("ops_order_lines").update(row).eq("id", lineId).eq("order_id", orderId).select("id").single();
       if (error) return fail("update line", error);
     } else {
       const { count } = await db.from("ops_order_lines").select("id", { count: "exact", head: true }).eq("order_id", orderId);
@@ -200,7 +203,8 @@ export async function deleteLineAction(_prev: AdminActionState, fd: FormData): P
     const lineId = String(fd.get("line_id") ?? "");
     if (!UUID.test(lineId)) return actionFailure("That order line could not be found.");
     const { db } = await actor();
-    const { count } = await db.from("ops_order_receipts").select("id", { count: "exact", head: true }).eq("line_id", lineId);
+    const { count, error: lookupError } = await db.from("ops_order_receipts").select("id", { count: "exact", head: true }).eq("line_id", lineId);
+    if (lookupError || count === null) return actionFailure("Could not check deliveries. Refresh and try again.");
     if (count) return actionFailure("Deliveries were recorded against this line, so it cannot be removed. Reverse them first.");
     const { data, error } = await db.from("ops_order_lines").delete().eq("id", lineId).select("order_id").maybeSingle();
     if (error) return fail("delete line", error);
@@ -217,22 +221,31 @@ export async function deleteLineAction(_prev: AdminActionState, fd: FormData): P
 // ---------------------------------------------------------------------------
 
 async function settleStatus(db: SupabaseClient, orderId: string, receivedOn: string | null) {
-  const order = await orderRow(db, orderId);
-  if (!order) return null;
-  const { data } = await db.from("ops_order_line_progress").select("quantity_ordered, quantity_received").eq("order_id", orderId);
-  const progress = deliveryProgress(((data ?? []) as { quantity_ordered: number; quantity_received: number }[]).map((p) => ({ quantity: Number(p.quantity_ordered), quantity_received: Number(p.quantity_received) })));
-  const next = statusAfterReceipt(order.status, progress);
-  if (next !== order.status) {
-    await db
-      .from("ops_material_orders")
-      .update({
-        status: next,
-        received_date: next === "collected_delivered" ? (receivedOn ?? order.received_date) : null,
-        version: (order.version ?? 1) + 1,
-      })
-      .eq("id", orderId);
+  // The receipt or reversal has already committed. A transport failure must
+  // produce the same partial-success warning as a rejected database result.
+  try {
+    return await updateDeliveryStatus(db, orderId, receivedOn);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[procurement] order status could not be reconciled");
+    return null;
   }
-  return { order, next };
+}
+
+async function updateDeliveryStatus(db: SupabaseClient, orderId: string, receivedOn: string | null) {
+  const order = await orderRow(db, orderId);
+  if (!order || order.version === null) return null;
+  const progress = await db.from("ops_order_line_progress")
+    .select("quantity_ordered, quantity_received", { count: "exact" }).eq("order_id", orderId);
+  const version = order.version;
+  const next = await reconcileDelivery(order.status, progress, status =>
+    db.from("ops_material_orders").update({
+      status,
+      received_date: status === "collected_delivered" ? (receivedOn ?? order.received_date) : null,
+      version: version + 1,
+    }).eq("id", orderId).eq("version", version).select("id").single()
+  );
+  return next ? { order, next } : null;
 }
 
 /** One delivery or collection: accepted and rejected quantities per line. */
@@ -275,7 +288,8 @@ export async function recordReceiptAction(_prev: AdminActionState, fd: FormData)
     const settled = await settleStatus(db, orderId, receivedOn);
     await log(db, order.project_id, { id: admin.user.id, label }, "material.received", `${order.supplier_name}: delivery recorded (${rows.length} line${rows.length === 1 ? "" : "s"})`, { order_id: orderId });
     refresh(order.project_id);
-    return actionSuccess(settled && settled.next !== order.status ? `Delivery recorded. Status is now ${MATERIAL_STATUS_LABELS[settled.next]}.` : "Delivery recorded.");
+    if (!settled) return actionFailure("Delivery saved, but order status could not be confirmed. Refresh and check the status before continuing. Do not enter this delivery again.");
+    return actionSuccess(settled.next !== order.status ? `Delivery recorded. Status is now ${MATERIAL_STATUS_LABELS[settled.next]}.` : "Delivery recorded.");
   } catch (error) {
     return fail("record receipt", error);
   }
@@ -301,6 +315,10 @@ export async function reverseReceiptAction(_prev: AdminActionState, fd: FormData
     if (settled) {
       await log(db, settled.order.project_id, { id: admin.user.id, label }, "material.received", `${settled.order.supplier_name}: delivery reversed (${reason})`, { order_id: data.order_id });
       refresh(settled.order.project_id);
+    }
+    if (!settled) {
+      revalidatePath("/admin/operations/procurement/");
+      return actionFailure("Reversal saved, but order status could not be confirmed. Refresh and check the order before continuing.");
     }
     return actionSuccess("Delivery reversed.");
   } catch (error) {

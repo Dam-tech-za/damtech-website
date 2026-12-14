@@ -85,15 +85,17 @@ describe("Google visibility", () => {
     assert.equal(v?.offers.url, "https://www.dam-tech.co.za/pvc-tank-liners/dmt-pvc-550-05m-3r/");
   });
 
-  it("gives each liner offer its own 3–5 day make and 3–5 day delivery times and the returns policy", () => {
+  it("gives each liner offer its own 3–5 day manufacture, individually quoted delivery and the returns policy", () => {
     const product = buildPvcLinerProductSchema(getPvcLinerBySku("DMT-PVC-550-05M-3R")!) as {
       offers: {
-        shippingDetails: { deliveryTime: { handlingTime: { minValue: number; maxValue: number }; transitTime: { minValue: number; maxValue: number } } };
-        hasMerchantReturnPolicy: { "@type": string };
+        shippingDetails: { deliveryTime: { handlingTime: { minValue: number; maxValue: number }; transitTime?: unknown } };
+        hasMerchantReturnPolicy: { "@type": string; merchantReturnLink: string };
       };
     };
     const { handlingTime, transitTime } = product.offers.shippingDetails.deliveryTime;
-    assert.deepEqual([handlingTime.minValue, handlingTime.maxValue, transitTime.minValue, transitTime.maxValue], [3, 5, 3, 5]);
+    assert.deepEqual([handlingTime.minValue, handlingTime.maxValue], [3, 5]);
+    assert.equal(transitTime, undefined);
+    assert.equal(product.offers.hasMerchantReturnPolicy.merchantReturnLink, "https://www.dam-tech.co.za/returns/#pvc");
     assert.equal(product.offers.hasMerchantReturnPolicy["@type"], "MerchantReturnPolicy");
   });
 
@@ -102,6 +104,7 @@ describe("Google visibility", () => {
     const { rows } = parseMerchantFeedTsv(createMerchantFeedHttpResult().body);
     const liners = rows.filter((r) => r.id.startsWith("DMT-PVC"));
     assert.equal(liners.length, ONLINE_COUNT);
+    assert.ok(liners.every(row => !row.min_transit_time && !row.max_transit_time));
     assert.equal(liners[0].image_link, "https://www.dam-tech.co.za/images/blue-pvc-tank-liner-folded-damtech.webp");
     assert.equal(rows.length, ONLINE_COUNT + 7);
   });

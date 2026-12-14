@@ -710,6 +710,16 @@ body:has(.dt-hero) .site-header-spacer {
   backdrop-filter: none;
 }
 
+.dt-hero__prices {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-content: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+
 .dt-hero__phone {
   display: flex;
   align-items: center;
@@ -801,6 +811,11 @@ body:has(.dt-hero) .site-header-spacer {
 @media (min-width: 640px) {
   .dt-hero__details-inner {
     padding-inline: 1.5rem;
+  }
+  .dt-hero__prices {
+    order: 3;
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   .dt-hero__actions {
     grid-template-columns: repeat(2, max-content);
@@ -1863,6 +1878,8 @@ summary:focus-visible,
 /* ------------------------------------------------------------------ */
 
 .dt-verse {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 18rem;
   position: relative;
   overflow: hidden;
   margin-top: clamp(3.5rem, 7vw, 6rem);
@@ -1995,7 +2012,6 @@ summary:focus-visible,
 
 @keyframes dt-reveal {
   from {
-    opacity: 0.6;
     transform: translateY(var(--dt-rise));
   }
   to {

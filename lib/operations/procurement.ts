@@ -247,3 +247,26 @@ export function deliveryLabel(status: MaterialOrderStatus, progress: DeliveryPro
   if (progress.state === "partial") return `Part (${progress.received} of ${progress.ordered} items)`;
   return "Not yet";
 }
+
+export function receivedQuantity(result: { error: unknown; data: { quantity_received: number } | null }) {
+  const value = result.data?.quantity_received;
+  return result.error || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+}
+
+export async function reconcileDelivery(
+  status: MaterialOrderStatus,
+  result: { error: unknown; count: number | null; data: { quantity_ordered: number; quantity_received: number }[] | null },
+  save: (next: MaterialOrderStatus) => PromiseLike<{ error: unknown; data: unknown }>,
+) {
+  const { data, error, count } = result;
+  if (error || !data?.length || data.length !== count) return null;
+  if (data.some(line => !(Number(line.quantity_ordered) > 0) || receivedQuantity({ data: line, error }) === null)) return null;
+  const next = statusAfterReceipt(status, deliveryProgress(data.map(line => ({
+    quantity: Number(line.quantity_ordered), quantity_received: Number(line.quantity_received),
+  }))));
+  if (next !== status) {
+    const saved = await save(next);
+    if (saved.error || !saved.data) return null;
+  }
+  return next;
+}

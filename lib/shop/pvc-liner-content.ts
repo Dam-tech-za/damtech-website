@@ -34,8 +34,8 @@ export const PVC_LINER_SECTIONS: ServiceSection[] = [
     id: "ordering-and-delivery",
     heading: "Ordering, lead time and delivery",
     paragraphs: [
-      "Every liner is made to order for the tank size you choose, which takes 3 to 5 business days after payment. You pay online by card or Instant EFT through PayFast, and manufacture starts once the payment is confirmed.",
-      "Delivery is charged as a fixed fee per province and is shown at checkout before you pay. Installation is not included in the online price. If you would like Damtech to fit the liner, request a quote.",
+      "Every liner is made to order for the tank size you choose, which takes 3 to 5 business days after confirmed PayFast payment and order checks. Pay online by card or Instant EFT. You can cancel for a full refund until manufacturing starts.",
+      "Choose collection or delivery. We show delivery charges before payment and quote delivery timing separately. Installation is not included in the online price. If you would like Damtech to fit the liner, request a quote.",
     ],
   },
 ];
@@ -58,12 +58,12 @@ export const PVC_LINER_FAQS = [
   {
     question: "How long does a liner take to arrive?",
     answer:
-      "Liners are made to order in 3 to 5 business days after payment is confirmed, and are then delivered. Damtech contacts you to arrange the delivery.",
+      "Liners are made to order in 3 to 5 business days after payment confirmation and order checks. We quote delivery times separately or notify you when your liner is ready for collection.",
   },
   {
     question: "Is delivery included in the price?",
     answer:
-      "No. The liner price includes VAT but not delivery. Delivery is a fixed fee per province and is added at checkout, so you see the full total before you pay.",
+      "No. The liner price includes VAT but not delivery. Delivery is added at checkout, so you see the full total before you pay.",
   },
   {
     question: "Is installation included?",

@@ -1,3 +1,4 @@
+import { completeRows } from "./complete-rows";
 import { createClient } from "@/lib/supabase/server";
 import { formatQuantitySummaries, summariseAssetQuantities } from "@/lib/rfq/quantity-summary";
 import { todayIsoDateJohannesburg, addDaysToIsoDate } from "@/lib/quotes/totals";
@@ -29,7 +30,7 @@ const UNAVAILABLE_ATTENTION: AttentionCounts = {
 type CountResult = { count: number | null; error: unknown };
 
 function countOrNull(result: CountResult): number | null {
-  return result.error ? null : (result.count ?? 0);
+  return result.error ? null : result.count;
 }
 
 type DateWindow = {
@@ -290,24 +291,20 @@ export async function getDashboardMetrics(
         .select("*", { count: "exact", head: true })
         .eq("status", "internal_review")
         .eq("is_latest_revision", true),
-      supabase.from("rfqs").select("status").limit(5000),
-      supabase
-        .from("quotes")
-        .select("status, total_inc_vat")
-        .eq("is_latest_revision", true)
-        .limit(5000),
-      supabase
-        .from("rfq_assets")
+      completeRows((from, to) => supabase.from("rfqs")
+        .select("id, status", { count: "exact" }).order("id").range(from, to)),
+      completeRows((from, to) => supabase.from("quotes")
+        .select("id, status, total_inc_vat", { count: "exact" })
+        .eq("is_latest_revision", true).order("id").range(from, to)),
+      completeRows((from, to) => supabase.from("rfq_assets")
         .select(
-          "rfq_id, asset_type, quantity, measurement_status, measurement_method, calculated_outputs, confirmed_material_area_m2, confirmed_installation_area_m2, confirmed_capacity_kl, estimator_confirmed",
-        )
-        .limit(3000),
-      supabase
-        .from("rfqs")
-        .select("service_required, province")
-        .gte("submitted_at", fromIso)
-        .lte("submitted_at", toIso)
-        .limit(2000),
+          "id, rfq_id, asset_type, quantity, measurement_status, measurement_method, calculated_outputs, confirmed_material_area_m2, confirmed_installation_area_m2, confirmed_capacity_kl, estimator_confirmed",
+          { count: "exact" },
+        ).order("id").range(from, to)),
+      completeRows((from, to) => supabase.from("rfqs")
+        .select("id, service_required, province", { count: "exact" })
+        .gte("submitted_at", fromIso).lte("submitted_at", toIso)
+        .order("id").range(from, to)),
       supabase
         .from("rfqs")
         .select(
@@ -331,7 +328,7 @@ export async function getDashboardMetrics(
         .lte("valid_until", in7),
       supabase
         .from("rfqs")
-        .select("submitted_at")
+        .select("submitted_at", { count: "exact" })
         .eq("status", "new")
         .order("submitted_at", { ascending: true })
         .limit(1),
@@ -364,9 +361,7 @@ export async function getDashboardMetrics(
         .limit(1),
     ]);
 
-    const newCount = stageRows.error
-      ? null
-      : (stageRows.data ?? []).filter((row) => row.status === "new").length;
+    const newCount = countOrNull(oldestNew);
     const failedRfq = countOrNull(failedRfqEmails);
     const failedOrders = countOrNull(failedOrderEmails);
     const failedRfqId = failedRfqEmails.data?.[0]?.rfq_id as string | undefined;
@@ -390,7 +385,10 @@ export async function getDashboardMetrics(
       quotesAwaitingApproval: countOrNull(reviewCount),
       quotesExpiringSoon: countOrNull(expiring),
     };
-    const loadError = Boolean(newInPeriod.error || stageRows.error || recentRfqsResult.error);
+    const loadError = [newInPeriod, newPrevious, readyCount, reviewCount, expiring]
+      .some(result => countOrNull(result) === null) ||
+      newInPeriod.count !== periodRfqs.data.length ||
+      Boolean(recentRfqsResult.error || activityResult.error);
 
     const stageOrder: Array<{ status: string; label: string }> = [
       { status: "new", label: "New" },

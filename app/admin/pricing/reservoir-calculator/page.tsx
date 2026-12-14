@@ -48,7 +48,10 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
     // Reservoir-only rules (e.g. reservoir_gp_pct, reservoir_round_to): editing one re-prices the grid in the database.
     db.from("pricing_rules").select("*").like("key", "reservoir\\_%").order("key"),
   ]);
-  if (anchorsRes.error || rulesRes.error || gridTimesRes.error || rowRes.error || reservoirRulesRes.error) {
+  const reads = { anchors: anchorsRes, travelRules: rulesRes, gridTimes: gridTimesRes, selectedPrice: rowRes, reservoirRules: reservoirRulesRes };
+  const failed = Object.entries(reads).filter(([, result]) => result.error).map(([name]) => name);
+  if (failed.length) {
+    console.error("[reservoir-calculator] failed reads", failed);
     return <AdminErrorState title="Could not load the reservoir calculator" message="Try again. If it keeps failing, check that your role may view internal costs." />;
   }
   const anchors = (anchorsRes.data ?? []) as CostAnchor[];

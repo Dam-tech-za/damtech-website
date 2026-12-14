@@ -42,9 +42,9 @@ function table(rows: Array<[string, string]>): string {
 export function buildPvcPaidCustomerEmail(order: PvcOrderRecord): Content {
   const intro = `Thank you, ${order.customerName}. We have received your PayFast payment for order ${order.orderReference}.`;
   const next = isCollectionMethod(order.fulfilmentMethod)
-    ? `${PVC_LINER_MANUFACTURE_LABEL}. We will contact you on ${order.phone} with the collection address and time when it is ready.`
+    ? `${PVC_LINER_MANUFACTURE_LABEL}. We will contact you on ${order.phone} with the collection address and time when it is ready. Bring your order confirmation.`
     : `${PVC_LINER_MANUFACTURE_LABEL}. We will contact you on ${order.phone} to confirm the delivery date.`;
-  const help = `Questions: ${CONTACT_PHONE} or ${CONTACT_EMAIL}. Please quote ${order.orderReference}.`;
+  const help = `Manufacture starts after order checks. Cancel before manufacture for a full refund. Questions: ${CONTACT_PHONE} or ${CONTACT_EMAIL}. Please quote ${order.orderReference}.`;
   return {
     subject: `Payment received: ${order.orderReference}`,
     text: [intro, "", ...lines(order).map(([k, v]) => `${k}: ${v}`), "", next, "", help].join("\n"),
@@ -55,8 +55,8 @@ export function buildPvcPaidCustomerEmail(order: PvcOrderRecord): Content {
 export function buildPvcPaidInternalEmail(order: PvcOrderRecord, adminUrl: string): Content {
   const intro = `Paid online order ${order.orderReference} from ${order.customerName} (${order.email}, ${order.phone}).`;
   const action = isCollectionMethod(order.fulfilmentMethod)
-    ? `Start manufacture (3 to 5 business days), then arrange ${fulfilmentLabel(order.fulfilmentMethod, order.province).toLowerCase()}.`
-    : "Start manufacture (3 to 5 business days) and arrange delivery.";
+    ? `Complete order checks before starting manufacture (3 to 5 business days), then arrange ${fulfilmentLabel(order.fulfilmentMethod, order.province).toLowerCase()}.`
+    : "Complete order checks before starting manufacture (3 to 5 business days) and arrange delivery.";
   return {
     subject: `PAID PVC liner order ${order.orderReference}: ${order.productName}`,
     text: [intro, "", ...lines(order).map(([k, v]) => `${k}: ${v}`), "", action, adminUrl].join("\n"),
@@ -97,7 +97,7 @@ export function buildPvcTrackingEmail(order: TrackingEmailOrder): Content {
   if (order.expectedDeliveryOn) rows.push(["Expected delivery", longDate(order.expectedDeliveryOn)]);
   const track = order.trackingUrl ? `Track your delivery: ${order.trackingUrl}` : "";
   const note = "The expected date comes from the courier and can change. The courier will contact you on the phone number you gave us.";
-  const help = `Questions: ${CONTACT_PHONE} or ${CONTACT_EMAIL}. Please quote ${order.orderReference}.`;
+  const help = `Manufacture starts after order checks. Cancel before manufacture for a full refund. Questions: ${CONTACT_PHONE} or ${CONTACT_EMAIL}. Please quote ${order.orderReference}.`;
   return {
     subject: `Your order is on its way: ${order.orderReference}`,
     text: [intro, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", ...(track ? [track, ""] : []), note, "", help].join("\n"),
