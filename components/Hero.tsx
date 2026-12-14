@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import type { BreadcrumbItem } from "@/lib/seo";
-import { SITE_IMAGES, type SiteImage } from "@/lib/images";
+import { ROOF_WATERPROOFING_HERO, SITE_IMAGES, type SiteImage } from "@/lib/images";
 
 type HeroTone = "cream" | "blue" | "ink";
 
@@ -46,7 +46,7 @@ const serviceFrames: Partial<Record<string, ServiceFrame>> = {
   "/waterproofing": { layout: "residential" },
   "/roof-waterproofing": {
     layout: "split",
-    image: SITE_IMAGES.metalRoofFlashing,
+    image: ROOF_WATERPROOFING_HERO,
     imagePosition: "center 62%",
   },
 };

@@ -94,7 +94,6 @@ export const IMAGE_PATHS = {
     "/images/western-cape-corrugated-steel-reservoir-12m-prepared-sand-base.webp",
   barbertonHdpeDamLiningPecanFarm:
     "/images/barberton-mpumalanga-hdpe-dam-lining-pecan-nut-farm-1000m2.webp",
-  metalRoofFlashing: "/images/metal-roof-waterproofing-flashing.webp",
   flatRoofWaterproofingMembrane: "/images/flat-roof-waterproofing-membrane.webp",
   risingDampCausesDiagram: "/images/rising-damp-causes-damp-walls-south-africa.webp",
   foundationLeakPointsDiagram: "/images/foundation-waterproofing-leak-points-diagram.webp",
@@ -174,8 +173,6 @@ export const IMAGE_ALTS: Record<ImagePath, string> = {
     "Diagram of common foundation leak points: failed waterproofing membrane, cracks in walls and floor slab, mortar joints, pipe penetrations, the floor-to-wall joint and water pressure from wet soil",
   [IMAGE_PATHS.roofLeakCausesDiagram]:
     "Diagram of common flat roof leak causes in South African homes: cracked waterproofing membrane, failed lap joints and flashings, ponding water, blocked outlets, parapet wall cracks and unsealed pipe penetrations, with ceiling damp stains and mould inside",
-  [IMAGE_PATHS.metalRoofFlashing]:
-    "Grey ribbed metal roof with flashing around a raised water tank platform",
   [IMAGE_PATHS.flatRoofWaterproofingMembrane]:
     "Flat concrete roof waterproofed with overlapping reflective bitumen membrane sheets and a sealed parapet wall upstand",
   [IMAGE_PATHS.hdpeDamLiningAfterGeotextile]:
@@ -341,11 +338,6 @@ export const SITE_IMAGES = {
     IMAGE_PATHS.roofLeakCausesDiagram,
     IMAGE_ALTS[IMAGE_PATHS.roofLeakCausesDiagram],
   ),
-  metalRoofFlashing: siteImage(
-    metalRoofFlashing,
-    IMAGE_PATHS.metalRoofFlashing,
-    IMAGE_ALTS[IMAGE_PATHS.metalRoofFlashing],
-  ),
   flatRoofWaterproofing: siteImage(
     flatRoofWaterproofingMembrane,
     IMAGE_PATHS.flatRoofWaterproofingMembrane,
@@ -417,3 +409,9 @@ export const BLOG_IMAGE_REWRITES: Record<string, { src: ImagePath; alt: string }
 export function altForImagePath(path: string): string {
   return IMAGE_ALTS[path as ImagePath] ?? "";
 }
+
+/** Used only by the residential roof hero, separate from shared page artwork. */
+export const ROOF_WATERPROOFING_HERO = {
+  image: metalRoofFlashing,
+  alt: "Grey ribbed metal roof with flashing around a raised water tank platform",
+} satisfies Pick<SiteImage, "image" | "alt">;
