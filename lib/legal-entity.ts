@@ -2,10 +2,10 @@
  * Public supplier identity for ECT Act s43 and POPIA.
  *
  * Street addresses stay out of LocalBusiness schema (service-area business).
- * The registered physical address is published on legal and order pages only.
+ * The registered physical address is published in the footer and on legal and order pages.
  *
- * Phone, email and the Betty's Bay address must stay aligned with
- * `siteConfig` and `HEAD_OFFICE` in `lib/site.ts`.
+ * Registered office confirmed by the owner as the Pretoria address.
+ * Public service-area listings remain separate from this legal notice.
  *
  * `registrationNumber` is omitted until the owner supplies the CIPC number.
  * Do not invent one.
@@ -23,11 +23,11 @@ export const LEGAL_ENTITY = {
   email: "info@dam-tech.co.za",
   website: SITE_URL,
   registeredAddress: {
-    streetAddress: "2484 Anglers Rd",
-    suburb: "Betty's Bay",
-    city: "Betty's Bay",
-    province: "Western Cape",
-    postalCode: "7141",
+    streetAddress: "926, 33rd Avenue",
+    suburb: "Villieria",
+    city: "Pretoria",
+    province: "Gauteng",
+    postalCode: "0186",
     country: "South Africa",
   },
   walkInNote:
@@ -36,10 +36,7 @@ export const LEGAL_ENTITY = {
 
 export function formatRegisteredAddressLines(): string[] {
   const address = LEGAL_ENTITY.registeredAddress;
-  const locality =
-    address.suburb && address.suburb !== address.city
-      ? `${address.suburb}, ${address.city}`
-      : address.city;
+  const locality = `${address.suburb}, ${address.city}`;
   return [
     address.streetAddress,
     `${locality} ${address.postalCode}`,

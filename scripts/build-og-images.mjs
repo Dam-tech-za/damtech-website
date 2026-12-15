@@ -11,7 +11,7 @@
  * at a derivative that actually exists.
  *
  * Sources = every og:image found by the last live crawl
- * (docs/audit/01-route-inventory.json) plus lib/images.ts DEFAULT_OG_IMAGE.
+ * (docs/audit/01-route-inventory.json), DEFAULT_OG_IMAGE and newer page sources.
  * Re-run after adding a page that uses a new og image.
  */
 import fs from "node:fs";
@@ -22,7 +22,14 @@ const MAX_BYTES = 300 * 1024;
 const OUT_DIR = "public/og";
 const inventory = JSON.parse(fs.readFileSync("docs/audit/01-route-inventory.json", "utf8"));
 
-const sources = new Set(["/images/hdpe-dam-lining-field-installation.webp"]);
+const sources = new Set([
+  "/images/hdpe-dam-lining-field-installation.webp",
+  // Regional and project previews added after the saved route inventory.
+  "/images/hdpe-dam-lining-before-installation.webp",
+  "/images/hdpe-dam-lining-after-geotextile.webp",
+  "/images/western-cape-corrugated-steel-reservoir-12m-completed-shade-net-cover.webp",
+  "/images/barberton-mpumalanga-hdpe-dam-lining-pecan-nut-farm-1000m2.webp",
+]);
 for (const route of Object.values(inventory.routes)) {
   const image = route.desktop?.og?.image;
   if (image) sources.add(new URL(image).pathname);

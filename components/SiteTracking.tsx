@@ -30,12 +30,12 @@ function linkLocation(anchor: HTMLAnchorElement): string {
  * pushes click-to-call, WhatsApp and email clicks to the GTM dataLayer.
  * Mounted once in the public chrome (never on admin routes).
  */
-export function SiteTracking() {
+export function SiteTracking({ marketing }: { marketing: boolean }) {
   const pathname = usePathname();
   const skipInitialPageView = useRef(true);
 
   useEffect(() => {
-    captureFirstTouchAttribution();
+    if (marketing) captureFirstTouchAttribution();
 
     function onClick(event: MouseEvent) {
       const target = event.target as Element | null;
@@ -63,7 +63,7 @@ export function SiteTracking() {
 
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
-  }, []);
+  }, [marketing]);
 
   useEffect(() => {
     if (skipInitialPageView.current) {

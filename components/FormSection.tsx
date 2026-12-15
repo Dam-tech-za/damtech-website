@@ -2,6 +2,7 @@
 
 import { clientUuid } from "@/lib/client-uuid";
 import { checkRequiredFields } from "@/lib/form-required";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { submitLead } from "@/app/actions/submit-lead";
@@ -45,7 +46,7 @@ function Field({
         {required ? <span className="text-red-600"> *</span> : null}
       </label>
       {children}
-      {hint ? <p className="text-xs text-subtle">{hint}</p> : null}
+      {hint ? <p id={`${id}-hint`} className="text-xs text-subtle">{hint}</p> : null}
     </div>
   );
 }
@@ -260,6 +261,7 @@ export function FormSection({
         >
           <textarea
             id={`${id}-message`}
+            aria-describedby={`${id}-message-hint`}
             name="message"
             required
             rows={prefill?.message ? 8 : 4}
@@ -334,9 +336,19 @@ export function FormSection({
           </p>
         ) : null}
 
-        <p className="text-xs text-subtle">
-          Your details are only used to respond to your enquiry.
-        </p>
+        <div>
+          <p className="text-sm leading-relaxed text-slate-700">
+            Your details are only used to respond to your enquiry.
+          </p>
+          <Link
+            href="/privacy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Privacy policy (opens in a new tab)
+          </Link>
+        </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
           <button

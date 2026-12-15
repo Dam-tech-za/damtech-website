@@ -1,3 +1,4 @@
+import { CookieSettings } from "@/components/TrackingGate";
 import Link from "next/link";
 import { FooterCtaBand } from "@/components/FooterCtaBand";
 import {
@@ -117,6 +118,13 @@ export function Footer() {
                 <p key={line}>{line}</p>
               ))}
               <a href={`tel:${office.phone.replace(/\s/g, "")}`}>{office.phone}</a>
+              <p>
+                <a className="dt-footer__profile" href={office.googleBusinessProfileUrl}
+                  target="_blank" rel="noopener noreferrer"
+                  aria-label={`View on Google · Damtech ${office.address.province} (opens in a new tab)`}>
+                  View on Google <span aria-hidden>↗</span>
+                </a>
+              </p>
             </div>
           ))}
           <p style={{ margin: 0 }}>
@@ -131,11 +139,12 @@ export function Footer() {
             as {LEGAL_ENTITY.tradingName}. All rights reserved.
           </p>
           <p className="dt-footer__entity">
-            {formatRegisteredAddressOneLine()}. {LEGAL_ENTITY.walkInNote}
+            Registered office · {formatRegisteredAddressOneLine()}. {LEGAL_ENTITY.walkInNote}
           </p>
           <div className="dt-footer__legal-row">
             <p>Dam linings · Steel reservoirs · Waterproofing</p>
             <ul className="dt-footer__legal-links">
+              <li><CookieSettings /></li>
               {LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} scroll={true}>

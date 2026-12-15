@@ -1,3 +1,4 @@
+import { canTrack } from "./consent.ts";
 import {
   ATTRIBUTION_STORAGE_KEY,
   buildFirstTouch,
@@ -6,7 +7,7 @@ import {
 
 /** Store first-touch attribution once per browser session (sessionStorage only). */
 export function captureFirstTouchAttribution() {
-  if (typeof window === "undefined") return;
+  if (!canTrack("marketing")) return;
   try {
     if (window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY)) return;
     const record = buildFirstTouch(
@@ -21,7 +22,7 @@ export function captureFirstTouchAttribution() {
 }
 
 export function readLeadAttribution(): LeadAttribution {
-  if (typeof window === "undefined") return {};
+  if (!canTrack("marketing")) return {};
   let stored: LeadAttribution = {};
   try {
     const raw = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);

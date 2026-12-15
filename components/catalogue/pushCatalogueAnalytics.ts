@@ -1,3 +1,4 @@
+import { pushDataLayerEvent } from "@/lib/analytics/events";
 import {
   metaEventForDataLayer,
   metaParamsFromCatalogueItem,
@@ -14,11 +15,7 @@ export function pushCatalogueAnalytics(
   extra: Record<string, unknown> = {},
 ) {
   if (typeof window === "undefined") return;
-  const w = window as Window & {
-    dataLayer?: Array<Record<string, unknown>>;
-  };
-  w.dataLayer = w.dataLayer || [];
-  w.dataLayer.push({
+  pushDataLayerEvent(event, {
     ...buildCatalogueAnalyticsPayload(event, item),
     ...extra,
   });

@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         compact
         eyebrow="Legal"
         title="Privacy policy"
-        description="Damtech collects only the details needed to quote, invoice and fulfil supply-only kit orders."
+        description="How Damtech uses your details for quotes and orders, and how you can control optional analytics and advertising."
       />
       <SiteSection>
         <div className="catalogue-prose space-y-4">
@@ -46,9 +46,9 @@ export default function PrivacyPage() {
             business name, email address, phone number, billing address,
             delivery address, VAT number, purchase-order number and project
             notes. Catalogue orders also store the SKU, quantity and price
-            snapshot for that order. When you send an enquiry we also store
-            the first page and campaign tags that brought you to the form, so
-            we can see how the enquiry reached us.
+            snapshot for that order. If you allow marketing, your enquiry
+            may also include your entry page, referring site, campaign tags and
+            advertising click identifiers so we can see how you found us.
           </p>
           <h2>How we use it</h2>
           <p>
@@ -71,11 +71,19 @@ export default function PrivacyPage() {
           </p>
           <h2>Analytics</h2>
           <p>
-            This website uses Google Tag Manager, Google Analytics and the
-            Meta Pixel to measure visits and advertising. Those tools may set
-            cookies or similar identifiers and receive your IP address and
-            page URL. We do not use them to collect card numbers or banking
-            details.
+            You can request a quote or place an order without allowing optional
+            cookies. We store your choice in this browser until you change it
+            or clear your site data. Use Cookie settings in the footer to
+            change your choices or withdraw consent.
+          </p>
+          <p>
+            With analytics enabled, we use Google Tag Manager, Google Analytics
+            and Vercel Speed Insights to measure visits and site performance.
+            With marketing enabled, we use Meta Pixel to measure advertising
+            and store campaign details for your browser session. These services
+            may receive your IP address and page URL and may set cookies or
+            similar identifiers. Withdrawal stops future tracking in this
+            browser. It cannot recall information already sent.
           </p>
           <h2>What we do not collect online</h2>
           <p>

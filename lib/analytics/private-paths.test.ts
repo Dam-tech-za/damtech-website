@@ -23,3 +23,100 @@ describe("analytics path rules", () => {
     assert.equal(isTrackablePath("/auth/callback/"), false);
   });
 });
+
+import { allows, canTrack, clearDeclinedData, parseChoice, revoked } from "./consent.ts";
+import { pushDataLayerEvent } from "./events.ts";
+import { trackMetaEvent } from "./meta-pixel.ts";
+
+describe("optional measurement consent", () => {
+  it("requires a recognised choice and keeps categories independent", () => {
+    for (const value of [null, "", "granted", "true", "essential", "ALL"]) {
+      assert.equal(allows(parseChoice(value), "analytics"), false);
+      assert.equal(allows(parseChoice(value), "marketing"), false);
+    }
+    assert.equal(allows("analytics", "analytics"), true);
+    assert.equal(allows("analytics", "marketing"), false);
+    assert.equal(allows("marketing", "analytics"), false);
+    assert.equal(allows("marketing", "marketing"), true);
+    assert.equal(revoked("analytics", "all"), false);
+    assert.equal(revoked("all", "marketing"), true);
+    assert.equal(revoked("marketing", "analytics"), true);
+    assert.equal(revoked("all", null), true);
+  });
+
+  it("does not queue events on refusal, storage failure or navigation to private pages", () => {
+    const dataLayer: unknown[] = [];
+    const pixel: unknown[] = [];
+    let value = "essential";
+    const location = { pathname: "/" };
+    const browser = {
+      location,
+      localStorage: { getItem() {
+        if (value === "blocked") throw new Error("Storage blocked");
+        return value;
+      } },
+      dataLayer,
+      fbq(...args: unknown[]) { pixel.push(args); },
+    };
+    const hit = () => {
+      pushDataLayerEvent("phone_click");
+      trackMetaEvent("Contact");
+    };
+    Object.defineProperty(globalThis, "window", { value: browser, configurable: true });
+    try {
+      hit();
+      value = "blocked";
+      hit();
+      value = "analytics";
+      hit();
+      assert.deepEqual([dataLayer.length, pixel.length], [1, 0]);
+      value = "marketing";
+      hit();
+      assert.deepEqual([dataLayer.length, pixel.length], [1, 1]);
+      value = "all";
+      for (const path of ["/admin/", "/auth/", "/q/token/", "/quote/info/token/", "/quote/RFQ-101/upload/"]) {
+        location.pathname = path;
+        hit();
+      }
+      assert.deepEqual([dataLayer.length, pixel.length], [1, 1]);
+      location.pathname = "/quote/";
+      hit();
+      assert.deepEqual([dataLayer.length, pixel.length], [2, 2]);
+      value = "essential";
+      assert.equal(canTrack("analytics"), false);
+      hit();
+      assert.deepEqual([dataLayer.length, pixel.length], [2, 2]);
+    } finally {
+      Reflect.deleteProperty(globalThis, "window");
+    }
+  });
+
+  it("only removes declined identifiers and leaves functional cookies alone", () => {
+    const clears: string[] = [];
+    const removed: string[] = [];
+    const browser = {
+      location: { hostname: "www.dam-tech.co.za" },
+      sessionStorage: { removeItem(key: string) { removed.push(key); } },
+    };
+    const doc = {
+      get cookie() { return "cart=x; _ga=1; _ga_123=1; _fbp=2; _fbc=2; session=3"; },
+      set cookie(value: string) { clears.push(value); },
+    };
+    Object.defineProperty(globalThis, "window", { value: browser, configurable: true });
+    Object.defineProperty(globalThis, "document", { value: doc, configurable: true });
+    try {
+      clearDeclinedData("analytics");
+      assert.deepEqual(removed, ["damtech_lead_attribution"]);
+      assert.ok(clears.some(line => line === "_fbp=; Max-Age=0; Path=/; Domain=dam-tech.co.za"));
+      assert.ok(clears.every(line => line.startsWith("_fb")));
+      clears.length = 0;
+      clearDeclinedData("marketing");
+      assert.equal(removed.length, 1);
+      assert.ok(clears.some(line => line.startsWith("_ga_123=")));
+      assert.ok(clears.every(line => line.startsWith("_ga")));
+    } finally {
+      Reflect.deleteProperty(globalThis, "window");
+      Reflect.deleteProperty(globalThis, "document");
+    }
+  });
+});

@@ -8,20 +8,19 @@ import {
   DropletIcon,
   LayersIcon,
 } from "@/components/icons/StrokeIcons";
-import {
-  LazyBenefitCardGrid as BenefitCardGrid,
-  LazyComparisonTable as ComparisonTable,
-  LazyCTA as CTA,
-  LazyInfoCardGrid as InfoCardGrid,
-  LazyInternalServiceLinks as InternalServiceLinks,
-  LazyProcessStepsSection as ProcessStepsSection,
-  LazyProjectProofStrip as ProjectProofStrip,
-  LazyRelatedPageLinks as RelatedPageLinks,
-  LazySectionCta as SectionCta,
-  LazyServiceFaqSection as ServiceFaqSection,
-  LazyServiceIntroSection as ServiceIntroSection,
-  LazyServiceProseSections as ServiceProseSections,
-} from "@/components/lazy";
+// Keep primary section content inside <main> in the initial HTML, including
+// the FAQ. Streaming fallbacks require JS to move those sections into place.
+import { BenefitCardGrid } from "@/components/BenefitCardGrid";
+import { ComparisonTable } from "@/components/ComparisonTable";
+import { CTA } from "@/components/CTA";
+import { FAQ } from "@/components/FAQ";
+import { InfoCardGrid } from "@/components/InfoCardGrid";
+import { InternalServiceLinks } from "@/components/InternalServiceLinks";
+import { ProcessStepsSection } from "@/components/ProcessStepsSection";
+import { ProjectProofStrip } from "@/components/ProjectProofStrip";
+import { SectionCta } from "@/components/SectionCta";
+import { ServiceIntroSection } from "@/components/ServiceIntroSection";
+import { RelatedPageLinks, ServiceProseSections } from "@/components/ServicePageSections";
 import { createFaqPageSchema, createServiceSchema } from "@/lib/seo";
 import { createPageMetadata, PAGE_SEO } from "@/lib/pages";
 import { getProjectsMatching } from "@/lib/projects";
@@ -199,7 +198,7 @@ export default function DamLinersPage() {
         </ul>
       </SiteSection>
 
-      <ServiceFaqSection faqs={FAQS} />
+      <FAQ items={FAQS} />
 
       <SiteSection tone="muted">
         <RelatedPageLinks links={DAM_LINERS_CONTENT.relatedLinks} />

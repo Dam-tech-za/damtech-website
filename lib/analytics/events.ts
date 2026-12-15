@@ -1,3 +1,4 @@
+import { canTrack } from "./consent.ts";
 /**
  * GTM dataLayer events for conversion measurement.
  *
@@ -119,7 +120,7 @@ export function leadEventParams(params: {
 type DataLayerWindow = Window & { dataLayer?: Array<Record<string, unknown>> };
 
 export function pushDataLayerEvent(event: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
+  if (!canTrack("analytics")) return;
   const w = window as DataLayerWindow;
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...params });

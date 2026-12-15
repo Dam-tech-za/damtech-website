@@ -96,6 +96,18 @@ function noindexReason(path: string): string | undefined {
   return route ? `noindex metadata in ${route.file}` : undefined;
 }
 
+describe("regional contact details", () => {
+  it("uses the matching service-area line on every office schema", async () => {
+    const { OFFICES } = await import("./site.ts");
+    const { createOfficeLocalBusinessSchemas } = await import("./seo.ts");
+    for (const office of OFFICES) {
+      const schemas = createOfficeLocalBusinessSchemas({ officeIds: [office.id] });
+      assert.equal(schemas.length, 1);
+      assert.equal(schemas[0].telephone, office.phone.replace(/\s/g, ""));
+    }
+  });
+});
+
 describe("seo guards: data sources load", () => {
   it("reads non-empty sitemap, llms.txt and robots data", () => {
     assert.ok(sitemapPaths.length > 50, `sitemap has ${sitemapPaths.length} URLs`);
