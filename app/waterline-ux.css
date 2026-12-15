@@ -372,3 +372,14 @@ main:has(.dt-hero--waterline) {
   .dt-hero__phone { width: calc(50% - var(--hero-gutter)); }
   .dt-hero__stage > .dt-hero__services { max-width: calc(50% - var(--hero-gutter)); gap: .25rem; }
 }
+
+/* Homeowners reach the residential pathway directly from the photograph. */
+.dt-hero__stage > .dt-hero__services {
+  max-width: calc(50% - var(--hero-gutter));
+  text-align: right;
+  text-wrap: balance;
+  line-height: 1.55;
+  text-underline-offset: .2em;
+}
+.dt-hero__stage > .dt-hero__services svg { flex: none; }
+.dt-services .dt-split-header .dt-arrow-link { margin-top: 1rem; }

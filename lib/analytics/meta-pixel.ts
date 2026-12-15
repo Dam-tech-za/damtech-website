@@ -1,3 +1,4 @@
+import { canTrack } from "./consent.ts";
 /**
  * Meta Pixel helpers. Smart Setup / automatic events stay off in the base
  * snippet (`fbq.disableSmartSetup` + `autoConfig: false`). Conversion events
@@ -31,7 +32,7 @@ type FbqFn = ((...args: unknown[]) => void) & {
 type FbqWindow = Window & { fbq?: FbqFn };
 
 function getFbq(): FbqFn | undefined {
-  if (typeof window === "undefined") return undefined;
+  if (!canTrack("marketing")) return undefined;
   return (window as FbqWindow).fbq;
 }
 

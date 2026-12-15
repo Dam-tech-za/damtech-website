@@ -42,7 +42,7 @@ import {
 } from "@/lib/form";
 import { phoneTel, siteConfig, whatsAppUrl } from "@/lib/site";
 import { appendLeadAttribution } from "@/lib/analytics/attribution-client";
-import { trackLeadSubmitted } from "@/lib/analytics/events";
+import { pushDataLayerEvent, trackLeadSubmitted } from "@/lib/analytics/events";
 import { rememberRfqSuccess } from "@/components/QuoteSuccessUpload";
 
 type SimpleQuoteFormProps = {
@@ -78,7 +78,7 @@ function Field({
         {required ? <span className="text-red-600"> *</span> : null}
       </label>
       {children}
-      {hint ? <p className="text-xs text-subtle">{hint}</p> : null}
+      {hint ? <p id={`${id}-hint`} className="text-xs text-subtle">{hint}</p> : null}
     </div>
   );
 }
@@ -173,12 +173,7 @@ function pushQuoteAnalytics(
   service?: string,
 ) {
   if (typeof window === "undefined") return;
-  const w = window as Window & {
-    dataLayer?: Array<Record<string, unknown>>;
-  };
-  w.dataLayer = w.dataLayer || [];
-  w.dataLayer.push({
-    event: CATALOGUE_ANALYTICS_EVENTS.rfqSubmitted,
+  pushDataLayerEvent(CATALOGUE_ANALYTICS_EVENTS.rfqSubmitted, {
     rfq_channel: catalogueLine
       ? "catalogue_invoice_request"
       : "simple_public_rfq",
@@ -524,14 +519,19 @@ export function SimpleQuoteForm({
         {isInvoiceRequest ? null : (
           <fieldset
             className="dt-quote-scope"
-            aria-required="true"
             aria-invalid={scopeInvalid || undefined}
           >
-            <legend className="form-label">
+            <legend id={`${id}-scope-label`} className="form-label">
               Supply or supply and install?
               <span className="text-red-600"> *</span>
             </legend>
-            <div className="dt-quote-scope__options">
+            <div
+              className="dt-quote-scope__options"
+              role="radiogroup"
+              aria-labelledby={`${id}-scope-label`}
+              aria-required="true"
+              aria-describedby={scopeInvalid ? `${id}-scope-error` : undefined}
+            >
               {PROJECT_SCOPE_OPTIONS.map((option) => (
                 <label key={option} className="dt-quote-scope__option">
                   <input
@@ -550,7 +550,9 @@ export function SimpleQuoteForm({
               ))}
             </div>
             {scopeInvalid ? (
-              <p className="dt-quote-scope__error">{PROJECT_SCOPE_REQUIRED_MESSAGE}</p>
+              <p id={`${id}-scope-error`} className="dt-quote-scope__error">
+                {PROJECT_SCOPE_REQUIRED_MESSAGE}
+              </p>
             ) : null}
           </fieldset>
         )}
@@ -581,6 +583,7 @@ export function SimpleQuoteForm({
             >
               <textarea
                 id={`${id}-delivery`}
+                aria-describedby={`${id}-delivery-hint`}
                 name="deliveryAddress"
                 required
                 rows={3}
@@ -615,6 +618,7 @@ export function SimpleQuoteForm({
               >
                 <input
                   id={`${id}-size`}
+                  aria-describedby={`${id}-size-hint`}
                   name="projectSize"
                   type="text"
                   placeholder="e.g. 5 000 m² liner or 250 kL tank"
@@ -754,6 +758,7 @@ export function SimpleQuoteForm({
         >
           <textarea
             id={`${id}-message`}
+            aria-describedby={`${id}-message-hint`}
             name="message"
             required
             rows={4}
@@ -772,13 +777,14 @@ export function SimpleQuoteForm({
           <label htmlFor={`${id}-files`} className="form-label">
             Site photos or drawings <span className="dt-quote-files__optional">optional</span>
           </label>
-          <p className="dt-quote-files__hint">
+          <p id={`${id}-files-hint`} className="dt-quote-files__hint">
             Up to 5 files: JPG, PNG, WebP or PDF, 20 MB each. Photos of the dam,
             tank or roof help us quote faster.
           </p>
           <input
             ref={fileInputRef}
             id={`${id}-files`}
+            aria-describedby={`${id}-files-hint`}
             type="file"
             multiple
             accept={SITE_FILE_TYPES.join(",")}
@@ -877,18 +883,28 @@ export function SimpleQuoteForm({
           </p>
         ) : null}
 
-        <p className="text-xs text-subtle">
-          Your details are only used to respond to your enquiry. Exact site
-          measurements are confirmed later by Damtech — you do not need them to
-          request a quote.{" "}
+        <div>
+          <p className="text-sm leading-relaxed text-slate-700">
+            Your details are only used to respond to your enquiry. Exact site
+            measurements are confirmed later by Damtech — you do not need them to
+            request a quote.{" "}
+            <Link
+              href="/calculators/#project-budget"
+              className="underline hover:text-navy"
+            >
+              Or request a detailed quote
+            </Link>
+            .
+          </p>
           <Link
-            href="/calculators/#project-budget"
-            className="underline hover:text-navy"
+            href="/privacy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            Or request a detailed quote
+            Privacy policy (opens in a new tab)
           </Link>
-          .
-        </p>
+        </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
           <button

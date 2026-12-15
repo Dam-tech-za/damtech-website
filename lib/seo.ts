@@ -498,7 +498,7 @@ export function createOfficeLocalBusinessSchemas(
       "@id": `${siteConfig.domain}/#office-${office.id}`,
       name: `${siteConfig.name} — ${office.name}`,
       url: siteConfig.domain,
-      telephone: phoneTel,
+      telephone: office.phone.replace(/\s/g, ""),
       email: siteConfig.email,
       image: absoluteAssetUrl(IMAGE_PATHS.damtechLogo),
       parentOrganization: {

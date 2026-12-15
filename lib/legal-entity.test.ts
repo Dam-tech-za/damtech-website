@@ -9,15 +9,16 @@ import {
 } from "./legal-entity.ts";
 
 describe("legal entity facts", () => {
-  it("publishes the confirmed legal name and Betty's Bay physical address", () => {
+  it("publishes the confirmed legal name and Pretoria registered office", () => {
     assert.equal(
       LEGAL_ENTITY.legalName,
       "Damtech Structural Solutions (Pty) Ltd",
     );
     assert.equal(LEGAL_ENTITY.tradingName, "Damtech");
-    assert.match(formatRegisteredAddressOneLine(), /2484 Anglers Rd/);
-    assert.match(formatRegisteredAddressOneLine(), /Betty's Bay/);
-    assert.match(formatRegisteredAddressOneLine(), /7141/);
+    assert.equal(
+      formatRegisteredAddressOneLine(),
+      "926, 33rd Avenue, Villieria, Pretoria 0186, Gauteng, South Africa",
+    );
   });
 
   it("does not invent a CIPC registration number", () => {
@@ -25,9 +26,9 @@ describe("legal entity facts", () => {
     assert.equal(hasPublishedRegistrationNumber(), false);
   });
 
-  it("stays aligned with the Betty's Bay head-office record", () => {
+  it("stays aligned with the Pretoria address and main contact details", () => {
     const site = readFileSync(join(process.cwd(), "lib/site.ts"), "utf8");
-    assert.match(site, /2484 Anglers Rd/);
+    assert.ok(site.includes(LEGAL_ENTITY.registeredAddress.streetAddress));
     assert.match(site, /\+27 82 853 1026/);
     assert.match(site, /info@dam-tech\.co\.za/);
   });

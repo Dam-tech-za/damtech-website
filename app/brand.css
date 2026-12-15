@@ -1536,7 +1536,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   margin: 1.25rem 0 0;
   max-width: 30rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--dt-white);
 }
 
 .dt-index__links {
@@ -1803,6 +1803,12 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   }
 }
 
+.dt-footer__office .dt-footer__profile {
+  color: #9cd7ff;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
 .dt-footer__office-name {
   margin: 0 0 0.35rem;
   font-weight: 700;
@@ -1824,7 +1830,7 @@ body:has(.dt-hero--waterline) .site-header--overlay :is(.site-header__icon-link,
   letter-spacing: -0.03em;
   text-transform: uppercase;
   text-align: center;
-  color: var(--dt-ink-2);
+  color: #527993;
   user-select: none;
   transform: translateY(0.12em);
 }

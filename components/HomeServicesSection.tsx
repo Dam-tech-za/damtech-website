@@ -97,6 +97,10 @@ export function HomeServicesSection() {
             <h2 id="damtech-services-heading" className="dt-display dt-display--xl">
               What We Offer
             </h2>
+            <Link href="/services" className="dt-arrow-link">
+              View Our Services
+              <ArrowRightIcon className="dt-arrow-link__icon" aria-hidden />
+            </Link>
           </div>
           <p className="dt-lede">
             Damtech provides practical water storage, waterproofing and dam

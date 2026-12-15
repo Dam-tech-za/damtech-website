@@ -11,7 +11,7 @@ import {
 import { FEATURED_PROJECT_IMAGES, IMAGE_ALTS, IMAGE_PATHS } from "@/lib/images";
 import { phoneTel, siteConfig } from "@/lib/site";
 
-const HERO_EYEBROW = "SOUTH AFRICA'S DAM LINING & WATER STORAGE SPECIALISTS";
+const HERO_EYEBROW = "SOUTH AFRICA’S DAM LINING, WATER STORAGE & WATERPROOFING SPECIALISTS";
 
 const HERO_DESCRIPTION =
   "HDPE and PVC dam linings, corrugated steel reservoirs and waterproofing solutions for farms, mines, estates and commercial properties.";
@@ -47,7 +47,7 @@ export function HomeHero() {
   return (
     <section
       className="dt-hero dt-hero--waterline"
-      aria-label="Dam lining and water storage solutions in South Africa"
+      aria-label="Dam lining, steel reservoirs and roof waterproofing in South Africa"
     >
       <div className="dt-hero__stage">
         <div className="dt-hero__media">
@@ -97,8 +97,8 @@ export function HomeHero() {
             </a>
           </span>
         </p>
-        <Link href="/services" className="dt-hero__services">
-          View Our Services
+        <Link href="/waterproofing/" className="dt-hero__services">
+          Roof &amp; home waterproofing
           <ArrowRightIcon className="dt-btn__icon" aria-hidden />
         </Link>
       </div>
