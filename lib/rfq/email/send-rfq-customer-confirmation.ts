@@ -1,8 +1,9 @@
 import { Resend } from "resend";
 import { getRfqEmailConfig } from "./config";
 import type { EmailSendResult } from "./types";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, whatsAppUrl, SITE_URL } from "@/lib/site";
 import { type EnquiryChannel } from "@/lib/rfq/enquiry-channel";
+import { buildSeasonalConfirmation, currentSeason } from "./seasonal";
 
 let resend: Resend | null = null;
 
@@ -169,15 +170,32 @@ export async function sendRfqCustomerConfirmation(input: {
         <p><em>Preliminary estimating values only. No quotation has been issued yet.</em></p>
         <p>Damtech · ${escapeHtml(config.replyToEmail)}</p>`;
 
+  // Festive season and January: the seasonal reply replaces the quote-request confirmation
+  // (owner, 18 Dec 2026). Invoice requests keep their own wording.
+  const season = isInvoice ? null : currentSeason();
+  const seasonal = season
+    ? buildSeasonalConfirmation(season, {
+        customerName: input.customerName,
+        rfqNumber: input.rfqNumber,
+        serviceRequired: input.serviceRequired,
+        projectLocation: input.projectLocation,
+        assetSummaries: isSimple ? [] : input.assetSummaries,
+        replyTo: config.replyToEmail,
+        phone: siteConfig.phone,
+        whatsAppUrl,
+        siteUrl: SITE_URL,
+      })
+    : null;
+
   try {
     const { data, error } = await withTimeout(
       client.emails.send({
         from: `Damtech Quotes <${config.fromEmail}>`,
         to: [input.to],
         replyTo: config.replyToEmail,
-        subject,
-        text,
-        html,
+        subject: seasonal?.subject ?? subject,
+        text: seasonal?.text ?? text,
+        html: seasonal?.html ?? html,
       }),
       "customer confirmation",
     );
