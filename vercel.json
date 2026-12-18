@@ -40,10 +40,6 @@
       "schedule": "45 4 * * *"
     },
     {
-      "path": "/api/cron/ops-reminders/",
-      "schedule": "15 5 * * *"
-    },
-    {
       "path": "/api/cron/courier-tracking/",
       "schedule": "30 5 * * *"
     },
