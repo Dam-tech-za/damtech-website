@@ -3,13 +3,12 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { buildQuotePdfPayload } from "@/lib/quotes/pdf-service";
 import { formatQuoteNumber } from "@/lib/quotes/types";
 import { formatZar } from "@/lib/estimating/money";
-import { GeneratePdfButton } from "@/components/admin/GeneratePdfButton";
 import { AdminButton, AdminPanel } from "@/components/admin/ui";
 
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function AdminQuotePreviewPage({ params }: PageProps) {
-  await requireAdmin();
+  await requireAdmin({ roles: ["owner"] });
   const { id } = await params;
   const built = await buildQuotePdfPayload(id);
   if (!built.ok) notFound();
@@ -23,7 +22,6 @@ export default async function AdminQuotePreviewPage({ params }: PageProps) {
       description="Preview uses the same snapshot fields as the generated PDF. Cost and margin are never included."
       actions={
         <>
-          <GeneratePdfButton quoteId={id} />
           <AdminButton href={`/admin/quotes/${id}/`} variant="secondary">
             Back to quote
           </AdminButton>

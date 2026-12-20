@@ -16,7 +16,7 @@ export default async function AdminQuoteRevisionsPage({
   params,
   searchParams,
 }: PageProps) {
-  await requireAdmin();
+  await requireAdmin({ roles: ["owner"] });
   const { id } = await params;
   const { compare } = await searchParams;
   const supabase = await createClient();

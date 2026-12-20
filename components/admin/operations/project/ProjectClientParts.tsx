@@ -21,7 +21,7 @@ export function LeadSelect({ projectId, current, options }: { projectId: string;
         className="admin-select"
         value={value}
         disabled={saving}
-        aria-label="Project lead"
+        aria-label="Site lead name only"
         onChange={async (e) => {
           setSaving(true);
           setError(null);

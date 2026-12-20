@@ -68,11 +68,8 @@ export async function revokeMobileDevice(token: string): Promise<void> {
 
 const prefsSchema = z.object({
   stage: z.boolean(),
-  payment: z.boolean(),
   new_project: z.boolean(),
   schedule: z.boolean(),
-  invoice: z.boolean(),
-  details: z.boolean(),
 });
 
 /** Phone notifications: each switch maps to one event type. */
@@ -84,7 +81,7 @@ export async function saveNotificationPrefs(input: unknown): Promise<{ ok: true 
   const supabase = await createClient();
   const { error } = await supabase
     .from("mobile_notification_prefs")
-    .upsert({ user_id: admin.profile.id, ...parsed.data, updated_at: new Date().toISOString() });
+    .upsert({ user_id: admin.profile.id, ...parsed.data, payment: false, invoice: false, details: false, updated_at: new Date().toISOString() });
   if (error) {
     console.error("[mobile] save prefs:", error.message);
     return { error: "Your notification settings could not be saved. Try again." };

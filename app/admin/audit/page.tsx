@@ -173,7 +173,7 @@ function describe(row: AuditRow): { verb: string; object: string } {
 function entityHref(type: string, id: string | null): string | null {
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   if (type === "rfq") return `/admin/rfqs/${id}/`;
-  if (type === "quote") return `/admin/quotes/${id}/`;
+
   if (type === "customer") return `/admin/customers/${id}/`;
   if (type === "ops_project") return `/admin/operations/projects/${id}/`;
   return null;

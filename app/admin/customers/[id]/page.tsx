@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { STAGE_LABELS } from "@/lib/operations/lifecycle";
 import type { ProjectStage } from "@/lib/operations/types";
-import { formatOpsDate, formatOpsMoney } from "@/components/admin/operations/ops-format";
+import { xeroStatusLabel } from "@/lib/rfq/origin";
+import { formatOpsDate } from "@/components/admin/operations/ops-format";
 import { upsertCustomerAction } from "../actions";
 import {
   AdminButton,
@@ -24,7 +25,7 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-type Item = { key: string; date: string | null; kind: string; title: string; href: string; status: { value: string; domain?: "rfq" | "quote"; label?: string; tone?: string }; meta?: string };
+type Item = { key: string; date: string | null; kind: string; title: string; href: string; status: { value: string; domain?: "rfq"; label?: string; tone?: string }; meta?: string };
 
 /** South African numbers for wa.me: 082… → 2782…. */
 function whatsappHref(phone: string | null): string | null {
@@ -32,11 +33,7 @@ function whatsappHref(phone: string | null): string | null {
   return digits.length >= 10 ? `https://wa.me/${digits}` : null;
 }
 
-/**
- * One customer: how to reach them, what they've been billed and owe on their
- * projects (from Xero), and everything for them in one list, newest first.
- * Contact details are edited behind "Edit".
- */
+/** Operational records and Xero statuses. Financial analysis lives on the dashboard. */
 export default async function AdminCustomerDetailPage({ params }: PageProps) {
   const admin = await requireAdmin({ permission: "manageCustomers" });
   const role = admin.profile.role;
@@ -51,19 +48,12 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
   const names = [...new Set([customer.company_name, customer.name].filter((n): n is string => Boolean(n?.trim())).map((n) => n.trim()))];
   const dupFilters = [customer.email ? `email.eq.${customer.email}` : null, customer.phone ? `phone.eq.${customer.phone}` : null].filter(Boolean);
 
-  const [{ data: rfqs }, { data: quotes }, duplicates, projectsLoad] = await Promise.all([
+  const [{ data: rfqs }, duplicates, projectsLoad] = await Promise.all([
     supabase
       .from("rfqs")
-      .select("id, rfq_number, status, submitted_at, service_required, town")
+      .select("id, rfq_number, status, submitted_at, service_required, town, xero_quote_number, xero_quote_status, xero_quote_allocated_at")
       .eq("customer_id", id)
       .order("submitted_at", { ascending: false })
-      .limit(30),
-    supabase
-      .from("quotes")
-      .select("id, quote_number, revision_number, status, title, updated_at")
-      .eq("customer_id", id)
-      .eq("is_latest_revision", true)
-      .order("updated_at", { ascending: false })
       .limit(30),
     dupFilters.length && !/[,()]/.test(dupFilters.join(""))
       ? supabase.from("customers").select("id, name, company_name").neq("id", id).or(dupFilters.join(",")).limit(5)
@@ -71,7 +61,7 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
     canOps && names.length
       ? createServiceRoleClient()
           .from("ops_projects")
-          .select("id, title, stage, created_at, site_location, quoted_total_incl_vat, ops_xero_invoice_links(invoice_number, xero_status, total_incl_vat, amount_paid, amount_due, invoice_date, due_date)")
+          .select("id, title, stage, created_at, site_location, ops_xero_invoice_links(id, invoice_number, xero_status, invoice_date)")
           .or(names.map((n) => `customer_name.ilike.${n.replace(/[,()%*\\"]/g, " ")}`).join(","))
           .limit(30)
       : Promise.resolve({ data: [] as never[] }),
@@ -83,14 +73,10 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
     stage: ProjectStage;
     created_at: string;
     site_location: string | null;
-    ops_xero_invoice_links: { invoice_number: string | null; xero_status: string; total_incl_vat: number; amount_paid: number; amount_due: number; invoice_date: string | null; due_date: string | null }[];
+    ops_xero_invoice_links: { id: string; invoice_number: string | null; xero_status: string; invoice_date: string | null }[];
   };
   const projects = (projectsLoad.data ?? []) as unknown as ProjectRow[];
   const invoices = projects.flatMap((p) => p.ops_xero_invoice_links.map((i) => ({ ...i, project: p })));
-  const live = invoices.filter((i) => i.xero_status === "AUTHORISED" || i.xero_status === "PAID");
-  const billed = live.reduce((sum, i) => sum + Number(i.total_incl_vat), 0);
-  const owed = live.reduce((sum, i) => sum + Number(i.amount_due), 0);
-
   const items: Item[] = [
     ...(rfqs ?? []).map((r) => ({
       key: `rfq-${r.id}`,
@@ -101,13 +87,14 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
       status: { value: r.status, domain: "rfq" as const },
       meta: r.town ?? undefined,
     })),
-    ...(quotes ?? []).map((q) => ({
-      key: `quote-${q.id}`,
-      date: q.updated_at,
-      kind: "Website quote",
-      title: `${q.quote_number}${q.revision_number ? ` Rev ${q.revision_number}` : ""}${q.title ? ` · ${q.title}` : ""}`,
-      href: `/admin/quotes/${q.id}/`,
-      status: { value: q.status, domain: "quote" as const },
+    ...(rfqs ?? []).filter((r) => r.xero_quote_number).map((r) => ({
+      key: `xero-quote-${r.id}`,
+      date: r.xero_quote_allocated_at,
+      kind: "Xero quote",
+      title: r.xero_quote_number ?? "Xero quote",
+      href: `/admin/rfqs/${r.id}/#rfq-xero-quote`,
+      status: { value: "ops-info", label: xeroStatusLabel(r.xero_quote_status) || "Status pending" },
+      meta: r.rfq_number,
     })),
     ...projects.map((p) => ({
       key: `project-${p.id}`,
@@ -119,17 +106,15 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
       meta: p.site_location ?? undefined,
     })),
     ...invoices.map((i) => ({
-      key: `inv-${i.invoice_number}-${i.project.id}`,
+      key: `inv-${i.id}`,
       date: i.invoice_date,
       kind: "Xero invoice",
-      title: `${i.invoice_number ?? "Invoice"} · ${formatOpsMoney(Number(i.total_incl_vat))}`,
+      title: i.invoice_number ?? "Invoice",
       href: `/admin/operations/projects/${i.project.id}/?tab=financials`,
-      status:
-        i.xero_status === "PAID"
-          ? { value: "ops-good", label: "Paid" }
-          : i.xero_status === "VOIDED"
-            ? { value: "ops-neutral", label: "Voided" }
-            : { value: Number(i.amount_due) > 0 ? "ops-warn" : "ops-good", label: Number(i.amount_due) > 0 ? `${formatOpsMoney(Number(i.amount_due))} due` : "Paid" },
+      status: {
+        value: i.xero_status === "PAID" ? "ops-good" : "ops-neutral",
+        label: i.xero_status === "PAID" ? "Paid" : i.xero_status || "Status pending",
+      },
       meta: i.project.title,
     })),
   ].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
@@ -178,20 +163,7 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
         </AdminInfoBanner>
       ) : null}
 
-      {canOps && invoices.length ? (
-        <div className="ops-money" aria-label="Money on this customer's projects">
-          <div className="ops-money__cell">
-            <span className="ops-money__label">Billed (Xero)</span>
-            <strong>{formatOpsMoney(billed)}</strong>
-          </div>
-          <div className="ops-money__cell">
-            <span className="ops-money__label">Owed (Xero)</span>
-            <strong>{formatOpsMoney(owed)}</strong>
-          </div>
-        </div>
-      ) : null}
-
-      <AdminPanel title="Everything for this customer" description={canOps ? "Enquiries, quotes, projects and Xero invoices, newest first. Projects are matched on the customer name." : undefined}>
+      <AdminPanel title="Everything for this customer" description={canOps ? "Enquiries, linked Xero quotes and invoices, and projects. Verify projects matched by customer name." : undefined}>
         {items.length === 0 ? (
           <AdminEmptyState compact title="Nothing yet." description="Enquiries and projects for this customer will show here." />
         ) : (
@@ -201,7 +173,7 @@ export default async function AdminCustomerDetailPage({ params }: PageProps) {
                 <Link href={item.href} className="admin-search-results__link cust-item">
                   <span className="cust-item__main">
                     <span className="ops-table__meta">
-                      {item.kind} · {formatOpsDate(item.date ? item.date.slice(0, 10) : null)}
+                      {item.kind}{item.date ? ` · ${formatOpsDate(item.date.slice(0, 10))}` : ""}
                     </span>
                     <strong>{item.title}</strong>
                     {item.meta ? <span className="ops-table__meta">{item.meta}</span> : null}

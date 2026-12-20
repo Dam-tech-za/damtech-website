@@ -140,7 +140,7 @@ export async function getAdminPdfSignedUrl(
   quoteId: string,
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   try {
-    await assertAdmin();
+    await assertAdmin({ roles: ["owner"] });
     const supabase = await createClient();
     const { data: quote } = await supabase
       .from("quotes")

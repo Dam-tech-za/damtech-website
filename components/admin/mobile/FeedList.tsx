@@ -5,10 +5,8 @@ import { formatOpsDateTime } from "@/components/admin/operations/ops-format";
 
 const CATEGORY_LABELS: Record<FeedItem["category"], string> = {
   stage: "Stage",
-  payment: "Payment",
   new_project: "New project",
   schedule: "Schedule",
-  invoice: "Invoice",
   details: "Details",
 };
 

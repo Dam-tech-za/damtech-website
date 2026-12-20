@@ -386,7 +386,9 @@ function Backlog({ backlog, canEdit, open, onToggle, onBook }: { backlog: Backlo
                   {p.warnings.length ? p.warnings[0] : "Ready to schedule"}
                 </span>
               </div>
-              {canEdit ? <AdminButton size="sm" variant="outline" onClick={() => onBook(p.id)}>Book</AdminButton> : null}
+              {canEdit && p.needs_review ? (
+                <Link href={`/admin/operations/projects/${p.id}/#project-review`} className="pj-link">Review</Link>
+              ) : canEdit ? <AdminButton size="sm" variant="outline" onClick={() => onBook(p.id)}>Book</AdminButton> : null}
             </li>
           ))}
         </ul>
@@ -469,6 +471,9 @@ function BookingDrawer({ draft, teams, projects, outlookCalendars, onClose }: { 
         {kind !== "site_inspection" && project?.warnings.length ? (
           <ul className="ops-cal-warnings" role="note">
             {project.warnings.map((w) => <li key={w}>{w}</li>)}
+            {project.needs_review ? (
+              <li><Link href={`/admin/operations/projects/${project.id}/#project-review`}>Review project details</Link></li>
+            ) : null}
           </ul>
         ) : null}
 
@@ -544,7 +549,7 @@ function BookingDrawer({ draft, teams, projects, outlookCalendars, onClose }: { 
         </label>
 
         <div className="ops-cal-form__actions">
-          <AdminButton type="submit" variant="primary" disabled={pending}>{b ? "Save changes" : "Add booking"}</AdminButton>
+          <AdminButton type="submit" variant="primary" disabled={pending || (kind !== "site_inspection" && project?.needs_review)}>{b ? "Save changes" : "Add booking"}</AdminButton>
           {b ? <AdminButton type="submit" name="cancel_booking" value="1" variant="danger" disabled={pending}>Cancel booking</AdminButton> : null}
           <AdminButton type="button" variant="ghost" onClick={onClose}>Close</AdminButton>
         </div>

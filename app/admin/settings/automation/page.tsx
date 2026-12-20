@@ -33,7 +33,7 @@ function describeConditions(rule: AuthorityRule): string {
 }
 
 export default async function AutomationSettingsPage() {
-  const admin = await requireAdmin({ roles: ["owner", "admin"] });
+  const admin = await requireAdmin({ permission: "approveQuotes" });
   const isOwner = admin.profile.role === "owner";
   let rules: OpsRule[] = [];
   let authority: AuthorityRule[] = [];

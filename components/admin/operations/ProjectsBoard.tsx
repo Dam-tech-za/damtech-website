@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AdminActionForm } from "@/components/admin/ui";
 import { createProjectQuickAction } from "@/app/admin/operations/project-actions";
@@ -205,6 +206,7 @@ export function ProjectsBoard({
   const [peekId, setPeekId] = useState<string | null>(null);
   const [xeroGroup, setXeroGroup] = useState<ProjectGroup | null>(null);
   const [linkId, setLinkId] = useState<string | null>(null);
+  const pickerRequest = useRef(0);
   const [xeroQuotes, setXeroQuotes] = useState<XeroStartItem[]>([]);
   const [xeroError, setXeroError] = useState<string | null>(null);
   const [xeroLoading, setXeroLoading] = useState(false);
@@ -224,20 +226,30 @@ export function ProjectsBoard({
 
   const peek = peekId ? rows.find((p) => p.id === peekId) ?? null : null;
 
+  // A project may have claimed a quote more recently than the server cache.
+  const availableQuotes = useMemo(() => {
+    if (!xeroQuotes.length) return xeroQuotes;
+    const claimed = new Set(rows.flatMap((row) => row.xero_quote_numbers.map((n) => n.trim().toUpperCase())));
+    return xeroQuotes.filter((item) => !claimed.has(item.number.trim().toUpperCase()));
+  }, [rows, xeroQuotes]);
+
   const openXeroPicker = async (next: { group?: ProjectGroup | null; linkId?: string | null }) => {
+    if (!canEdit) return;
+    const request = ++pickerRequest.current;
+    setXeroQuotes([]);
     setXeroGroup(next.group ?? null);
     setLinkId(next.linkId ?? null);
     setXeroLoading(true);
     setXeroError(null);
     try {
       const result = await loadBoardXeroQuotesAction();
+      if (request !== pickerRequest.current) return;
       setXeroQuotes(result.items);
       setXeroError(result.error);
     } catch {
-      setXeroQuotes([]);
-      setXeroError("Xero quotes could not be loaded.");
+      if (request === pickerRequest.current) setXeroError("Xero quotes could not be loaded.");
     } finally {
-      setXeroLoading(false);
+      if (request === pickerRequest.current) setXeroLoading(false);
     }
   };
 
@@ -253,19 +265,6 @@ export function ProjectsBoard({
   const toggleGroup = (group: ProjectGroup) => {
     writeCollapsed(collapsed.includes(group) ? collapsed.filter((g) => g !== group) : [...collapsed, group]);
   };
-
-  // Warm the 30-day Xero quote cache so Add from Xero opens quickly.
-  useEffect(() => {
-    if (!canEdit) return;
-    void loadBoardXeroQuotesAction()
-      .then((result) => {
-        setXeroQuotes(result.items);
-        setXeroError(result.error);
-      })
-      .catch(() => {
-        // Leave picker to load on demand if prefetch fails.
-      });
-  }, [canEdit]);
 
   // Keep Payment sticky offset and sticky stage/add row width in sync with the scroller.
   useEffect(() => {
@@ -437,7 +436,9 @@ export function ProjectsBoard({
                         ) : null}
                         {!hide("next") ? (
                           <td className="ops-sheet__c-next" data-label="Next on site">
-                            <NextOnSiteCell next={p.nextOnSite} />
+                            {p.needs_review && canEdit ? (
+                              <Link prefetch={false} className="pj-link" href={`/admin/operations/projects/${p.id}/#project-review`}>Review details</Link>
+                            ) : <NextOnSiteCell next={p.nextOnSite} />}
                           </td>
                         ) : null}
                         {!hide("lead") ? (
@@ -546,21 +547,25 @@ export function ProjectsBoard({
         />
       ) : null}
 
-      <AddFromXeroDialog
-        open={xeroGroup !== null || linkId !== null}
-        onClose={() => {
-          setXeroGroup(null);
-          setLinkId(null);
-        }}
-        items={xeroQuotes}
-        error={xeroError}
-        loading={xeroLoading}
-        group={xeroGroup}
-        linkProjectId={linkId}
-        existingKeys={rows.map(
-          (p) => `${(p.customer_name ?? "").trim().toLowerCase()}|${(p.title ?? "").trim().toLowerCase()}`,
-        )}
-      />
+      {canEdit && (xeroGroup !== null || linkId !== null) && (
+        <AddFromXeroDialog
+          open
+          onClose={() => {
+            pickerRequest.current += 1;
+            setXeroQuotes([]);
+            setXeroGroup(null);
+            setLinkId(null);
+          }}
+          items={availableQuotes}
+          error={xeroError}
+          loading={xeroLoading}
+          group={xeroGroup}
+          linkProjectId={linkId}
+          existingKeys={rows.map(
+            (p) => `${(p.customer_name ?? "").trim().toLowerCase()}|${(p.title ?? "").trim().toLowerCase()}`,
+          )}
+        />
+      )}
 
       <ProjectPeekDrawer
         project={peek}

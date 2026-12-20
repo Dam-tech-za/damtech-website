@@ -28,14 +28,6 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/expire-quotes/",
-      "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/cron/quote-reminders/",
-      "schedule": "30 4 * * *"
-    },
-    {
       "path": "/api/cron/xero-sync/",
       "schedule": "45 4 * * *"
     },

@@ -8,6 +8,7 @@ export type PhoneProjectRow = {
   id: string;
   title: string;
   stage: string;
+  on_hold: boolean;
   next_action: string | null;
   next_action_due: string | null;
   site_town: string | null;
@@ -34,7 +35,7 @@ type BookingRow = Omit<PhoneBooking, "teams" | "project"> & { ops_booking_teams:
 export async function loadPhoneProjects(db: SupabaseClient, scope: ProjectScope): Promise<PhoneProjectRow[]> {
   const { data, error } = await db
     .from("ops_projects")
-    .select("id, title, stage, next_action, next_action_due, site_town, project_lead_id, archived_at")
+    .select("id, title, stage, on_hold, next_action, next_action_due, site_town, project_lead_id, archived_at")
     .is("archived_at", null)
     .limit(500);
   if (error) {

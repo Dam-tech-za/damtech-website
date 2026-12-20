@@ -144,10 +144,10 @@ describe("public token hashing", () => {
 });
 
 describe("quote workflow permissions", () => {
-  it("requires approval roles for approveQuotes", () => {
+  it("does not permit local quote approvals or sending", () => {
     assert.equal(canPerform("sales", "approveQuotes"), false);
-    assert.equal(canPerform("admin", "approveQuotes"), true);
-    assert.equal(canPerform("sales", "sendQuotes"), true);
+    assert.equal(canPerform("admin", "approveQuotes"), false);
+    assert.equal(canPerform("sales", "sendQuotes"), false);
     assert.equal(canPerform("sales", "viewQuoteMargin"), false);
   });
 });

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { canPerform } from "@/lib/auth/permissions";
+import { canAssignProjectLead, isAssignableLead } from "@/lib/operations/lead-assignment";
 import { getOpsProject } from "@/lib/operations/queries";
 import { SERVICE_LABELS, stageLabel, stagePath, todayInSouthAfrica } from "@/lib/operations/lifecycle";
 import { DOCUMENT_KINDS, PROJECT_SERVICES, type OpsTask } from "@/lib/operations/types";
@@ -19,6 +20,7 @@ import {
   linkXeroNumbersAction,
   removeDocumentAction,
   toggleTaskAction,
+  assignProjectLeadAction,
   updateProjectPeopleAction,
 } from "@/app/admin/operations/project-actions";
 import { addChecklistAction } from "@/app/admin/operations/checklist-actions";
@@ -223,9 +225,12 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
   const installStart = nextBooking ? saDate(nextBooking.start_at) : (p.scheduled_start ?? null);
   const crew = [...new Set(bookings.flatMap((b) => b.teams))];
 
-  // The board stores the lead as a name (Person list); older projects used an admin account.
+  // The site label and the account that receives assigned work are independent.
   const profileLead = leads.find((l) => l.id === p.project_lead_id);
-  const leadName = p.project_lead_name?.trim() || p.crew?.trim() || profileLead?.full_name || profileLead?.email || null;
+  const siteLead = p.project_lead_name?.trim() || p.crew?.trim() || null;
+  const leadName = profileLead?.full_name || profileLead?.email || siteLead;
+  const assignable = leads.filter(isAssignableLead);
+  const canAssign = canEdit && canAssignProjectLead(admin.profile.role) && !p.archived_at && p.stage !== "completed";
   const leadOptions = mergeLeadSuggestions([], savedLeads ?? undefined);
 
   const orders = procurement.state === "ok" ? procurement.orders : [];
@@ -417,7 +422,8 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
       {existing ? <AdminInfoBanner tone="muted">That Xero record was already on this project.</AdminInfoBanner> : null}
       {p.needs_review ? (
         <AdminInfoBanner tone="warning">
-          {p.source === "xero_quote" ? "Created automatically from an accepted Xero quote. Check the service, site and scope, then save the details." : "Migrated from Monday. Check the stage and details, then save the details."}
+          {p.source === "xero_quote" ? "Accepted Xero quote · " : ""}Review required before scheduling.{" "}
+          {canEdit ? <Link className="pj-link" href={`${href("overview")}#project-review`}>Check and confirm project details</Link> : "Ask a project manager to confirm the details."}
         </AdminInfoBanner>
       ) : null}
       {p.archived_at ? <AdminInfoBanner tone="muted">Archived on {formatOpsDate(p.archived_at.slice(0, 10))}.</AdminInfoBanner> : null}
@@ -456,7 +462,8 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
         canEdit={canEdit}
         nextAction={p.next_action}
         nextActionDue={p.next_action_due}
-        bookHref={`/admin/operations/calendar/?view=week&date=${nextBooking ? saDate(nextBooking.start_at) : today}`}
+        needsReview={p.needs_review}
+        bookHref={p.needs_review ? `${href("overview")}#project-review` : `/admin/operations/calendar/?view=week&date=${nextBooking ? saDate(nextBooking.start_at) : today}`}
         contact={(() => {
           const links = contactLinks(p.contact_phone);
           return links ? { name: p.contact_person, ...links } : null;
@@ -546,7 +553,7 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
                   <div><dt>Site</dt><dd>{locationText ?? "—"}</dd></div>
                   <div><dt>Site readiness</dt><dd><Progress tasks={readinessTasks} /></dd></div>
                 </dl>
-                <Link href={nextBooking ? `/admin/operations/calendar/?view=week&date=${saDate(nextBooking.start_at)}` : "/admin/operations/calendar/"} className="pj-link">{nextBooking ? "Open in calendar" : "Book in the calendar"}</Link>
+                {p.needs_review && !nextBooking ? <Link className="pj-link" href="#project-review">Review before booking</Link> : <Link href={nextBooking ? `/admin/operations/calendar/?view=week&date=${saDate(nextBooking.start_at)}` : "/admin/operations/calendar/"} className="pj-link">{nextBooking ? "Open in calendar" : "Book in the calendar"}</Link>}
               </section>
             ) : null}
 
@@ -555,14 +562,35 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
               <dl className="pj-facts">
                 <div><dt>Service</dt><dd>{SERVICE_LABELS[p.service]}{p.is_supply_only ? " (supply only)" : ""}</dd></div>
                 <div><dt>Customer</dt><dd>{p.customer_name}</dd></div>
-                <div><dt>Project lead</dt><dd>{canEdit ? <LeadSelect projectId={p.id} current={leadName} options={leadOptions} /> : leadName ?? "—"}</dd></div>
+                <div><dt>Site lead (name only)</dt><dd>{canEdit ? <LeadSelect projectId={p.id} current={siteLead} options={leadOptions} /> : siteLead ?? "—"}</dd></div>
+                <div><dt>Assigned account</dt><dd>{profileLead && isAssignableLead(profileLead) ? profileLead.full_name || profileLead.email : p.project_lead_id ? "Account unavailable" : "Unassigned"}</dd></div>
                 <div><dt>Contact</dt><dd>{[p.contact_person, p.contact_phone, p.contact_email].filter(Boolean).join(" · ") || "—"}</dd></div>
                 <div><dt>Site address</dt><dd>{p.site_location || locationText || "—"}{p.one_way_km ? ` (${p.one_way_km} km one way)` : ""}</dd></div>
                 {p.onedrive_url ? <div><dt>Files</dt><dd><a href={p.onedrive_url} target="_blank" rel="noopener noreferrer" className="pj-link">OneDrive folder ↗</a></dd></div> : null}
               </dl>
+              {canAssign ? (
+                <details className="pj-edit">
+                  <summary>Assign a project lead</summary>
+                  <AdminActionForm key={p.project_lead_id ?? "unassigned"} action={assignProjectLeadAction} className="ops-form">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="expected_lead_id" value={p.project_lead_id ?? ""} />
+                    <AdminField label="Staff account for project access and work alerts" htmlFor="assigned-lead">
+                      <AdminSelect id="assigned-lead" name="project_lead_id" defaultValue="" required>
+                        <option disabled value="">Choose an account</option>
+                        {assignable.filter((lead) => lead.id !== p.project_lead_id).map((lead) => (
+                          <option key={lead.id} value={lead.id}>{lead.full_name ? `${lead.full_name} · ${lead.email}` : lead.email}</option>
+                        ))}
+                        {p.project_lead_id ? <option value="unassign">Remove assignment</option> : null}
+                      </AdminSelect>
+                    </AdminField>
+                    <p className="pj-muted">Sales and estimating staff gain access to this project when assigned. Changing the site lead name alone does not send alerts.</p>
+                    <AdminSubmitButton variant="secondary">Save assignment</AdminSubmitButton>
+                  </AdminActionForm>
+                </details>
+              ) : null}
               {p.scope ? <p className="pj-scope">{p.scope}</p> : null}
               {canEdit ? (
-                <details className="pj-edit" open={p.needs_review || created !== undefined}>
+                <details id="project-review" className="pj-edit" open={p.needs_review || created !== undefined}>
                   <summary>Edit project details</summary>
                   <AdminActionForm action={updateProjectDetailsAction} className="ops-form ops-form--grid">
                     <input type="hidden" name="id" value={p.id} />
@@ -591,20 +619,25 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
                       <AdminInput id="contact_email" name="contact_email" type="email" defaultValue={p.contact_email ?? ""} maxLength={200} />
                     </AdminField>
                     <input type="hidden" name="crew" value={p.crew ?? ""} />
+                    {!p.needs_review ? (<>
                     <AdminField label="Planned start (before booking)" htmlFor="scheduled_start">
                       <AdminDateInput id="scheduled_start" name="scheduled_start" defaultValue={p.scheduled_start ?? ""} />
                     </AdminField>
                     <AdminField label="Planned end" htmlFor="scheduled_end">
                       <AdminDateInput id="scheduled_end" name="scheduled_end" defaultValue={p.scheduled_end ?? ""} />
                     </AdminField>
+                    </>) : null}
                     <AdminField label="Job description / scope" htmlFor="scope" className="ops-form__full">
                       <AdminTextarea id="scope" name="scope" rows={5} defaultValue={p.scope ?? ""} maxLength={8000} />
                     </AdminField>
+                    {p.needs_review ? (
+                      <AdminCheckbox name="confirm_review" className="ops-form__full"
+                        label="I have checked the customer, service, site and scope. Release this project for scheduling when I save." />
+                    ) : null}
                     <AdminSubmitButton>Save details</AdminSubmitButton>
                   </AdminActionForm>
                   <AdminActionForm action={updateProjectPeopleAction} className="ops-form ops-form--grid">
                     <input type="hidden" name="id" value={p.id} />
-                    <input type="hidden" name="project_lead_id" value={p.project_lead_id ?? ""} />
                     <AdminField label="Project name" htmlFor="people-title" required>
                       <AdminInput id="people-title" name="title" defaultValue={p.title} maxLength={200} />
                     </AdminField>
@@ -649,7 +682,8 @@ export default async function OpsProjectPage({ params, searchParams }: PageProps
                 ) : (
                   <p className="pj-muted">Not booked yet. {p.scheduled_start ? `Planned ${formatOpsDate(p.scheduled_start)} – ${formatOpsDate(p.scheduled_end)}.` : ""}</p>
                 )}
-                <Link href="/admin/operations/calendar/" className="pj-link">{bookings.length ? "Calendar" : "Book in the calendar"}</Link>
+                {p.needs_review && !bookings.length ? <Link href={`${href("overview")}#project-review`} className="pj-link">Review before booking</Link> :
+                  <Link href="/admin/operations/calendar/" className="pj-link">{bookings.length ? "Calendar" : "Book in the calendar"}</Link>}
               </section>
             ) : null}
 

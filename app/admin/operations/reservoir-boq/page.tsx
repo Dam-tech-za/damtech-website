@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminOpsDb } from "@/lib/operations/admin-db";
 import { designDiameter, type BoqSelection } from "@/lib/reservoir-boq/boq";
 import { loadReservoirDesign, loadReservoirSettings } from "@/lib/reservoir-boq/store";
@@ -35,6 +36,7 @@ function formValues(sp: Search): ReservoirBoqFormValues {
 }
 
 export default async function ReservoirBoqPage(props: PageProps) {
+  await requireAdmin({ roles: ["owner"] });
   try {
     return await ReservoirBoqPageInner(props);
   } catch (error) {

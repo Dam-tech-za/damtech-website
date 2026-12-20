@@ -462,8 +462,8 @@ function QuoteForm({ initial, depots, courierReady, onClose, onDone }: Omit<Prop
             <div className="lc-find">
               <AdminInput
                 value={lookup}
-                placeholder="Fill from RFQ or quote number"
-                aria-label="RFQ or quote number"
+                placeholder="Fill from RFQ number"
+                aria-label="RFQ number"
                 onChange={(event) => setLookup(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {

@@ -223,10 +223,10 @@ describe("operations navigation", () => {
 });
 
 describe("section menu", () => {
-  it("shows owners nine sections with sub-pages as tabs", async () => {
+  it("shows owner archive alongside the current sections with sub-pages as tabs", async () => {
     const { visibleSections } = await import("./navigation.ts");
     const sections = visibleSections(getNavItemsForRole("owner"));
-    assert.deepEqual(sections.map((s) => s.section.label), ["Overview", "Enquiries", "Online purchases", "Liner courier", "Projects", "Customers", "Accounting", "Settings", "Install Damtech App"]);
+    assert.deepEqual(sections.map((s) => s.section.label), ["Sales overview", "Enquiries", "Online purchases", "Liner courier", "Projects", "Customers", "Xero insights", "Settings", "Owner archive", "Install Damtech App"]);
     assert.equal(sections.find((s) => s.section.id === "projects")?.href, "/admin/operations/projects/");
   });
 
@@ -276,11 +276,21 @@ describe("section menu", () => {
   it("highlights exactly one section for a page, including detail pages", async () => {
     const { activeSectionId } = await import("./navigation.ts");
     const items = getNavItemsForRole("owner");
-    assert.equal(activeSectionId("/admin/quotes/abc/", items), "enquiries");
+    assert.equal(activeSectionId("/admin/quotes/abc/", items), "archive");
     assert.equal(activeSectionId("/admin/operations/procurement/", items), "projects");
     assert.equal(activeSectionId("/admin/operations/xero-review/", items), "money");
     assert.equal(activeSectionId("/admin/pricing/materials/", items), "settings");
     assert.equal(activeSectionId("/admin/", items), "overview");
+  });
+
+  it("groups historical quotes and both calculators in the owner archive", async () => {
+    const { visibleSections } = await import("./navigation.ts");
+    const sections = (role: Parameters<typeof getNavItemsForRole>[0]) =>
+      visibleSections(getNavItemsForRole(role)).find((s) => s.section.id === "archive");
+    assert.deepEqual(sections("owner")?.tabs.map((t) => t.item.id), ["quotes", "reservoir-calculator", "reservoir-boq"]);
+    for (const role of ["admin", "sales", "estimator", "viewer"] as const) {
+      assert.equal(sections(role), undefined);
+    }
   });
 
   it("hides Accounting from sales except the unmatched Xero tab", async () => {

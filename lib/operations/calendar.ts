@@ -7,6 +7,8 @@
  * local date and time to an instant without a timezone library.
  */
 
+import { REVIEW_REQUIRED } from "./project-review.ts";
+
 export const CALENDAR_TZ = "Africa/Johannesburg";
 const SA_OFFSET = "+02:00";
 
@@ -345,6 +347,7 @@ export function describeBookingSaveError(error: { code?: string; message?: strin
 }
 
 export type ReadinessInput = {
+  needs_review?: boolean;
   stage: string;
   on_hold: boolean;
   payment_status: string | null;
@@ -356,15 +359,18 @@ export type ReadinessInput = {
 const MATERIALS_READY = new Set(["collected_delivered", "ready_for_collection", "cancelled"]);
 
 /**
- * Warnings shown before a booking is confirmed. Warnings, not blocks: the
- * manager decides. Payment status comes from Xero and is never changed here.
+ * Project review is enforced again on the server. Other warnings are advisory.
  */
 export function readinessWarnings(p: ReadinessInput): string[] {
   const warnings: string[] = [];
+  if (p.needs_review) warnings.push(REVIEW_REQUIRED);
   if (p.on_hold) warnings.push("The project is on hold.");
   if (p.stage === "completed") warnings.push("The project is already marked completed.");
-  const depositIn = p.payment_status === "part_paid" || p.payment_status === "paid_in_full";
-  if (p.stage === "awaiting_deposit" && !depositIn) warnings.push("Deposit not received yet (per Xero). Keep the booking tentative.");
+  // A part-payment may cover only a fraction of the deposit. An overdue
+  // balance may be a later invoice. Do not claim Xero says no money arrived.
+  if (p.stage === "awaiting_deposit" && p.payment_status !== "paid_up_to_date" && p.payment_status !== "paid_in_full") {
+    warnings.push("Check the deposit in Xero before confirming the booking.");
+  }
   if (!p.materials_by_client) {
     const open = p.material_statuses.filter((s) => !MATERIALS_READY.has(s));
     if (open.length) warnings.push(`${open.length} supplier order${open.length === 1 ? " is" : "s are"} not ready yet.`);

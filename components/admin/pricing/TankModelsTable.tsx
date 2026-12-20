@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AdminButton, AdminInput, AdminSelect, AdminStatusBadge } from "@/components/admin/ui";
+import { AdminInput, AdminSelect, AdminStatusBadge } from "@/components/admin/ui";
 import { formatZar } from "@/lib/estimating/money";
 
 export type TankModelListRow = {
@@ -130,7 +130,6 @@ export function TankModelsTable({ rows }: { rows: TankModelListRow[] }) {
                   <th>Supplier</th>
                   <th>Price</th>
                   <th>Active</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,11 +155,6 @@ export function TankModelsTable({ rows }: { rows: TankModelListRow[] }) {
                         <AdminStatusBadge status={ps.status} label={ps.label} domain="pricing" />
                       </td>
                       <td>{r.isActive ? "Yes" : "No"}</td>
-                      <td>
-                        <AdminButton href="/admin/quotes/new/" size="sm" variant="ghost">
-                          Add to quote
-                        </AdminButton>
-                      </td>
                     </tr>
                   );
                 })}
@@ -187,11 +181,6 @@ export function TankModelsTable({ rows }: { rows: TankModelListRow[] }) {
                     Steel {money(r.steelSell)} · Liner {money(r.linerSell)} · Total{" "}
                     {money(r.totalSell)}
                     {r.perKl != null ? ` · ${formatZar(r.perKl)}/kL` : ""}
-                  </div>
-                  <div className="admin-mobile-card__actions">
-                    <AdminButton href="/admin/quotes/new/" size="sm" variant="secondary">
-                      Add to quote
-                    </AdminButton>
                   </div>
                 </article>
               );

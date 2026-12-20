@@ -1,3 +1,4 @@
+import { REVIEW_REQUIRED, reviewBlocksStage } from "./project-review.ts";
 import type {
   MaterialFulfilment,
   MaterialOrderStatus,
@@ -123,11 +124,12 @@ export type StageChangeCheck = { ok: true } | { ok: false; reason: string };
  * buying materials without a deposit is the costly mistake.
  */
 export function checkStageChange(
-  project: Pick<OpsProject, "stage" | "is_supply_only" | "payment_status">,
+  project: Pick<OpsProject, "stage" | "is_supply_only" | "payment_status"> & { needs_review?: boolean },
   next: ProjectStage,
   options: { allowWithoutDeposit?: boolean } = {},
 ): StageChangeCheck {
   if (project.stage === next) return { ok: false, reason: "The project is already at that stage." };
+  if (reviewBlocksStage(Boolean(project.needs_review), next)) return { ok: false, reason: REVIEW_REQUIRED };
   if (!stagePath(project.is_supply_only).includes(next)) {
     return {
       ok: false,
@@ -220,7 +222,7 @@ export function buildAttentionList(
         detail: "Created from Xero. Check the service, site and scope.",
         due,
       });
-    } else if (p.stage === "awaiting_deposit" && p.payment_status !== "part_paid" && p.payment_status !== "paid_in_full") {
+    } else if (p.stage === "awaiting_deposit" && p.payment_status !== "paid_up_to_date" && p.payment_status !== "paid_in_full") {
       items.push({ projectId: p.id, title: p.title, reason: "awaiting_deposit", detail: p.next_action ?? "", due });
     }
   }

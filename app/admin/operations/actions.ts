@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin/action-state";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { adminOpsDb, isMissingColumnError } from "@/lib/operations/admin-db";
+import { REVIEW_REQUIRED } from "@/lib/operations/project-review";
 import { locationPatch } from "@/lib/operations/distance";
 import {
   checkNextAction,
@@ -72,6 +73,7 @@ type LoadedProject = {
   id: string;
   title: string;
   stage: ProjectStage;
+  needs_review: boolean;
   is_supply_only: boolean;
   payment_status: PaymentStatus;
   next_action: string | null;
@@ -81,7 +83,7 @@ type LoadedProject = {
 async function loadProject(db: SupabaseClient, id: string): Promise<LoadedProject | null> {
   const { data, error } = await db
     .from("ops_projects")
-    .select("id, title, stage, is_supply_only, payment_status, next_action, next_action_due")
+    .select("id, title, stage, needs_review, is_supply_only, payment_status, next_action, next_action_due")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -197,6 +199,10 @@ export async function updateProjectDetailsAction(_prev: AdminActionState, formDa
     const { db, admin } = await adminOpsDb({ permission: "manageOperations" });
     const project = await loadProject(db, id);
     if (!project) return actionFailure("This project no longer exists.");
+    const confirmingReview = project.needs_review && formData.get("confirm_review") === "on";
+    if (project.needs_review && (start || end)) return actionFailure(REVIEW_REQUIRED);
+    const dates = project.needs_review ? {} : { scheduled_start: start, scheduled_end: end };
+    const review = confirmingReview ? { needs_review: false } : {};
     const supplyOnly = formData.get("is_supply_only") === "on";
     if (supplyOnly && (project.stage === "in_progress" || project.stage === "handover")) {
       return actionFailure("Move the project out of installation stages before marking it supply-only.");
@@ -214,10 +220,9 @@ export async function updateProjectDetailsAction(_prev: AdminActionState, formDa
       contact_phone: optionalText(formData, "contact_phone", 40),
       contact_email: optionalText(formData, "contact_email", 200),
       crew: optionalText(formData, "crew", 300),
-      scheduled_start: start,
-      scheduled_end: end,
+      ...dates,
       scope: optionalText(formData, "scope", 8000),
-      needs_review: false,
+      ...review,
     };
     const { error } = await db.from("ops_projects").update(detailsPatch).eq("id", id);
     if (error && isMissingColumnError(error)) {
@@ -232,19 +237,21 @@ export async function updateProjectDetailsAction(_prev: AdminActionState, formDa
           contact_phone: detailsPatch.contact_phone,
           contact_email: detailsPatch.contact_email,
           crew: detailsPatch.crew,
-          scheduled_start: detailsPatch.scheduled_start,
-          scheduled_end: detailsPatch.scheduled_end,
+          ...dates,
           scope: detailsPatch.scope,
-          needs_review: detailsPatch.needs_review,
+          ...review,
         })
         .eq("id", id);
       if (retry.error) throw retry.error;
     } else if (error) {
       throw error;
     }
-    await logActivity(db, id, { id: admin.user.id, label: admin.profile.full_name || admin.profile.email }, "details.updated", "Project details updated");
+    await logActivity(db, id, { id: admin.user.id, label: admin.profile.full_name || admin.profile.email },
+      "details.updated", confirmingReview ? "Project details confirmed for scheduling" : "Project details updated",
+      { review_confirmed: confirmingReview });
+    if (confirmingReview) revalidatePath("/admin/operations/calendar/");
     refresh(id);
-    return actionSuccess("Details saved.");
+    return actionSuccess(confirmingReview ? "Details confirmed. You can now schedule this project." : "Details saved.");
   } catch (error) {
     unstable_rethrow(error);
     console.error("[operations] details:", error);

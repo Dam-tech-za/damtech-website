@@ -17,7 +17,7 @@ export function AdminNotifications({ items }: AdminNotificationsProps) {
   const ref = useRef<HTMLDetailsElement>(null);
   const count = attentionBadgeCount(items);
   const badge = formatAttentionBadge(count);
-  const label = count === 0 ? "Notifications, none" : `Notifications, ${badge}`;
+  const label = count === 0 ? "Work queues" : `Work queues, ${badge} priority ${count === 1 ? "category" : "categories"}`;
 
   useEffect(() => {
     function close(event: MouseEvent | KeyboardEvent) {

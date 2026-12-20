@@ -33,8 +33,7 @@ export function AppInstallCard({ available, version, detail }: { available: bool
       <div className="dt-app-card__body">
         <h2 id="dt-app-title" className="dt-app-card__title">DamTech Ops</h2>
         <p className="dt-app-card__lead">
-          Your projects in your pocket: see every job by stage, get a notification when a project moves on, and keep the latest
-          updates on your home screen with the widget.
+          Check your schedule and project progress, and see the latest updates on your home screen.
         </p>
         {detail ? <p className="dt-app-card__meta">{detail} · Android</p> : null}
 
@@ -65,7 +64,7 @@ export function AppInstallCard({ available, version, detail }: { available: bool
 }
 
 // ---------------------------------------------------------------------------
-// Phone notifications: six switches
+// Phone notifications for assignments and blockers
 // ---------------------------------------------------------------------------
 
 export function PhoneNotificationsCard({ initial }: { initial: NotificationPrefs }) {
@@ -94,7 +93,7 @@ export function PhoneNotificationsCard({ initial }: { initial: NotificationPrefs
       <header className="admin-section__header">
         <div>
           <h2 id="dt-app-prefs-title" className="admin-section__title">Phone notifications</h2>
-          <p className="admin-section__description">Which changes make your phone ring. The widget always shows the latest updates you may see.</p>
+          <p className="admin-section__description">Choose when to be interrupted. Routine changes stay in the activity feed.</p>
         </div>
       </header>
       <ul className="dt-switches">
@@ -115,7 +114,7 @@ export function PhoneNotificationsCard({ initial }: { initial: NotificationPrefs
           </li>
         ))}
       </ul>
-      <p className="dt-app-note">Xero sync and daily/weekly reminders are never sent to the phone.</p>
+      <p className="dt-app-note">Payment updates stay on the dashboard.</p>
       <p className="dt-app-note" role="status" aria-live="polite">
         {message ? <span className={message.ok ? "dt-ok" : "dt-bad"}>{message.text}</span> : null}
       </p>

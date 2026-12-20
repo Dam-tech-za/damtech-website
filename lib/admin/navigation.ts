@@ -13,23 +13,24 @@ export type AdminNavGroup = {
 };
 
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
-  { id: "overview", label: "Overview", itemIds: ["dashboard"] },
-  { id: "operations", label: "Operations", itemIds: ["operations", "ops-projects", "online-purchases", "liner-courier", "ops-calendar", "procurement", "reservoir-boq", "xero-review", "financials"] },
+  { id: "overview", label: "Sales overview", itemIds: ["dashboard"] },
+  { id: "operations", label: "Operations", itemIds: ["operations", "ops-projects", "online-purchases", "liner-courier", "ops-calendar", "procurement", "xero-review", "financials"] },
   {
     id: "sales",
     label: "Sales",
-    itemIds: ["rfqs", "quotes", "approvals", "customers"],
+    itemIds: ["rfqs", "customers"],
   },
   {
     id: "estimating",
     label: "Estimating",
-    itemIds: ["pricing", "price-bands", "reservoir-calculator", "project-templates", "suppliers"],
+    itemIds: ["pricing", "price-bands", "project-templates", "suppliers"],
   },
   {
     id: "administration",
     label: "Administration",
     itemIds: ["settings", "automation", "team", "audit"],
   },
+  { id: "archive", label: "Owner archive", itemIds: ["quotes", "approvals", "reservoir-calculator", "reservoir-boq"] },
   { id: "app", label: "Phone app", itemIds: ["install-app"] },
 ];
 
@@ -162,7 +163,7 @@ export function adminPageTitle(pathname: string): string {
 // the page, so the menu stays short however many pages exist.
 // ---------------------------------------------------------------------------
 
-export type AdminSectionId = "overview" | "enquiries" | "shop" | "courier-quotes" | "projects" | "customers" | "money" | "settings" | "install-app";
+export type AdminSectionId = "overview" | "enquiries" | "shop" | "courier-quotes" | "projects" | "customers" | "money" | "archive" | "settings" | "install-app";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -174,27 +175,26 @@ export type AdminSection = {
 };
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-  { id: "overview", label: "Overview", itemIds: ["dashboard"] },
+  { id: "overview", label: "Sales overview", itemIds: ["dashboard"] },
   {
     id: "enquiries",
     label: "Enquiries",
-    itemIds: ["rfqs", "quotes", "approvals", "reservoir-calculator"],
-    tabLabels: { rfqs: "Enquiries", quotes: "Quotations", approvals: "Approvals", "reservoir-calculator": "Reservoir calculator" },
+    itemIds: ["rfqs"],
   },
   { id: "shop", label: "Online purchases", itemIds: ["online-purchases"] },
   { id: "courier-quotes", label: "Liner courier", itemIds: ["liner-courier"] },
   {
     id: "projects",
     label: "Projects",
-    itemIds: ["ops-projects", "operations", "procurement", "ops-calendar", "reservoir-boq"],
-    tabLabels: { "ops-projects": "All projects", operations: "To do", procurement: "Supplier orders", "ops-calendar": "Calendar", "reservoir-boq": "Reservoir BOQ" },
+    itemIds: ["ops-projects", "operations", "procurement", "ops-calendar"],
+    tabLabels: { "ops-projects": "All projects", operations: "To do", procurement: "Supplier orders", "ops-calendar": "Calendar" },
   },
   { id: "customers", label: "Customers", itemIds: ["customers", "suppliers"], tabLabels: { customers: "Customers", suppliers: "Suppliers" } },
   {
     id: "money",
-    label: "Accounting",
+    label: "Xero insights",
     itemIds: ["financials", "xero-review"],
-    tabLabels: { financials: "Dashboard", "xero-review": "Unmatched Xero" },
+    tabLabels: { financials: "Analysis", "xero-review": "Unmatched Xero" },
   },
   {
     id: "settings",
@@ -202,6 +202,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     itemIds: ["settings", "automation", "team", "pricing", "price-bands", "project-templates", "audit"],
     tabLabels: { settings: "Settings", automation: "Automation", team: "Team", pricing: "Pricing", "price-bands": "Price bands", "project-templates": "Project templates", audit: "Activity log" },
   },
+  { id: "archive", label: "Owner archive", itemIds: ["quotes", "approvals", "reservoir-calculator", "reservoir-boq"] },
   { id: "install-app", label: "Install Damtech App", itemIds: ["install-app"] },
 ];
 

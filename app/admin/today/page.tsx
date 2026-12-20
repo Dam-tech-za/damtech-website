@@ -51,7 +51,8 @@ function BookingList({ bookings, empty }: { bookings: PhoneBooking[]; empty: str
 }
 
 /** Phone home screen (DamTech Ops app v2): stage counts, next actions, today and tomorrow's bookings, latest updates. */
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ assigned?: string }> }) {
+  const assigned = (await searchParams).assigned === "1";
   const { db, admin } = await adminOpsDb();
   const today = todayInSouthAfrica();
   const tomorrow = addDays(today, 1);
@@ -63,7 +64,9 @@ export default async function TodayPage() {
   ]);
   const bookings = await loadPhoneBookings(db, scope, projects, today, 2);
   const counts = stageCounts(projects).filter((c) => c.stage !== "completed" || c.count > 0);
-  const due = nextActionsDue(projects, today).slice(0, 8);
+  const due = assigned
+    ? nextActionsDue(projects.filter(p => p.project_lead_id === admin.profile.id && !p.on_hold), today, 0)
+    : nextActionsDue(projects, today).slice(0, 8);
 
   return (
     <PullToRefresh>
@@ -88,7 +91,8 @@ export default async function TodayPage() {
         </nav>
 
         <section className="dt-card" aria-labelledby="dt-due">
-          <h2 id="dt-due" className="dt-card__title">Next actions due</h2>
+          <h2 id="dt-due" className="dt-card__title">{assigned ? "My actions due" : "Next actions due"}</h2>
+          {assigned && <Link className="dt-link" href="/admin/today/#dt-due">View all upcoming actions</Link>}
           {due.length ? (
             <ul className="dt-list">
               {due.map((p) => (
@@ -108,7 +112,7 @@ export default async function TodayPage() {
               ))}
             </ul>
           ) : (
-            <p className="dt-muted">Nothing due in the next 7 days.</p>
+            <p className="dt-muted">{assigned ? "No actions due on your projects." : "Nothing due in the next 7 days."}</p>
           )}
         </section>
 

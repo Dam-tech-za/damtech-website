@@ -10,12 +10,12 @@ import { mapRfqToInput, type MappingOverrides } from "@/lib/ops-pricing/rfq-mapp
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { REQUEST_FLAGS, type RequestFlag } from "@/lib/ops-pricing/pipeline-core";
 
-/** Full-access admins only (owner decision 1 Dec 2026: André and Anro). */
-const APPROVERS = ["owner", "admin"] as const;
+/** Retired local approval and automation actions. */
+
 
 export async function decideApprovalAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const id = String(form.get("id") ?? "");
     const decision = form.get("decision") === "approve" ? "approved" : "rejected";
     const note = String(form.get("note") ?? "").trim() || null;
@@ -38,7 +38,7 @@ export async function decideApprovalAction(_state: AdminActionState, form: FormD
 
 export async function setAutoSendAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: ["owner"] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const on = form.get("auto_send") === "on";
     await saveOpsRule("auto_send_enabled", on, admin.profile.id, on ? "Switched on in the admin panel" : "Switched off in the admin panel");
     await writeAuditLog({ actorUserId: admin.user.id, actorEmail: admin.profile.email, action: "ops_auto_send_changed", entityType: "ops_rule", entityId: "auto_send_enabled", afterData: { value: on } });
@@ -51,7 +51,7 @@ export async function setAutoSendAction(_state: AdminActionState, form: FormData
 
 export async function saveRuleAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const key = String(form.get("key") ?? "");
     if (!key || key === "auto_send_enabled") return actionFailure("This setting cannot be changed here.");
     let value: unknown;
@@ -72,7 +72,7 @@ export async function saveRuleAction(_state: AdminActionState, form: FormData): 
 
 export async function toggleAuthorityRuleAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const id = String(form.get("id") ?? "");
     const enabled = form.get("enabled") === "true";
     await setAuthorityRuleEnabled(id, enabled, admin.profile.id);
@@ -89,7 +89,7 @@ const ENGINE_NAMES = ["pvc", "torch_on", "hdpe", "ringbeam", "reservoir"] as con
 /** Price an enquiry by hand: calculator input in, reviewed quote into the inbox. Nothing is sent. */
 export async function runPipelineAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const engine = String(form.get("engine") ?? "") as (typeof ENGINE_NAMES)[number];
     if (!ENGINE_NAMES.includes(engine)) return actionFailure("Choose a product.");
     let input: Record<string, unknown>;
@@ -121,7 +121,7 @@ export async function runPipelineAction(_state: AdminActionState, form: FormData
 /** Price a website enquiry: the enquiry fills the calculator input; the estimator adds what is missing. */
 export async function priceRfqAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ roles: [...APPROVERS] });
+    const admin = await assertAdmin({ permission: "approveQuotes" });
     const ref = String(form.get("rfq") ?? "").trim();
     if (!ref) return actionFailure("Enter the enquiry number.");
     const db = createServiceRoleClient();

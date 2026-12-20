@@ -94,6 +94,25 @@ describe("buildAllocateXeroQuotePatch", () => {
     assert.equal(result.previousStatusKept, false);
   });
 
+  it("links Xero drafts without counting them as sent", () => {
+    const result = buildAllocateXeroQuotePatch({
+      quote: { ...quote, status: "DRAFT" },
+      currentStatus: "ready_for_quote",
+    });
+    assert.ok(result.ok);
+    assert.equal(result.patch.status, "ready_for_quote");
+    assert.equal(result.patch.xero_quote_status, "DRAFT");
+    assert.equal(result.previousStatusKept, true);
+  });
+
+  it("rejects a deleted Xero document returned by ID", () => {
+    const result = buildAllocateXeroQuotePatch({
+      quote: { ...quote, status: "DELETED" },
+      currentStatus: "reviewing",
+    });
+    assert.equal(result.ok, false);
+  });
+
   it("blocks closed enquiries", () => {
     const result = buildAllocateXeroQuotePatch({
       quote,

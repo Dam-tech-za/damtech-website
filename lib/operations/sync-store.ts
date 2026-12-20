@@ -95,7 +95,7 @@ export function createSupabaseSyncStore(db: SupabaseClient): OpsSyncStore {
       const { data, error } = await db
         .from("ops_projects")
         .select(
-          "id, customer_name, stage, xero_quote_numbers, xero_invoice_numbers, quoted_total_incl_vat, payment_status, amount_invoiced, amount_paid, amount_due, created_at, ops_xero_quote_links(quote_date)",
+          "id, customer_name, xero_contact_id, stage, xero_quote_numbers, xero_invoice_numbers, quoted_total_incl_vat, payment_status, amount_invoiced, amount_paid, amount_due, created_at, ops_xero_quote_links(quote_date)",
         );
       fail("read projects", error);
       return (data ?? []).map((p): SyncProject => {
@@ -106,6 +106,7 @@ export function createSupabaseSyncStore(db: SupabaseClient): OpsSyncStore {
         return {
           id: p.id,
           customer_name: p.customer_name,
+          xero_contact_id: p.xero_contact_id,
           stage: p.stage,
           xero_quote_numbers: p.xero_quote_numbers ?? [],
           xero_invoice_numbers: p.xero_invoice_numbers ?? [],

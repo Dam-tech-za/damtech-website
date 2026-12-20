@@ -129,12 +129,9 @@ export const WIDGET_HIDDEN_KINDS = ["xero_restore", "xero.review_applied"] as co
 /** Activity kinds that have a phone category (anything else is never shown). */
 export const WIDGET_KINDS = [
   "stage.changed",
-  "payment.status_changed",
   "project.created",
   "project.created_from_quote",
   "calendar",
-  "invoice.linked",
-  "invoice.linked_manually",
   "details.updated",
 ] as const;
 
@@ -142,23 +139,18 @@ export const WIDGET_KINDS = [
 export const CREW_WIDGET_KINDS = ["stage.changed", "calendar"] as const;
 
 /** Update types on the phone (same as the database function mobile_activity_category). */
-export type ActivityCategory = "stage" | "payment" | "new_project" | "schedule" | "invoice" | "details";
+export type ActivityCategory = "stage" | "new_project" | "schedule" | "details";
 
 /** Activity kind to phone category; null = never shown or pushed (Xero housekeeping, notes, anything new). */
 export function activityCategory(kind: string): ActivityCategory | null {
   switch (kind) {
     case "stage.changed":
       return "stage";
-    case "payment.status_changed":
-      return "payment";
     case "project.created":
     case "project.created_from_quote":
       return "new_project";
     case "calendar":
       return "schedule";
-    case "invoice.linked":
-    case "invoice.linked_manually":
-      return "invoice";
     case "details.updated":
       return "details";
     default:
@@ -225,12 +217,9 @@ export const isWidgetKey = (key: unknown): key is string => typeof key === "stri
 
 /** Phone notification switches (Settings → Phone notifications). */
 export const NOTIFICATION_PREFS = [
-  { key: "stage", label: "Stage changed", defaultOn: true },
-  { key: "payment", label: "Payment status changed", defaultOn: true },
-  { key: "new_project", label: "New project", defaultOn: true },
-  { key: "schedule", label: "Schedule / crew booking", defaultOn: false },
-  { key: "invoice", label: "Invoice linked", defaultOn: false },
-  { key: "details", label: "Details edited", defaultOn: false },
+  { key: "new_project", label: "Projects assigned to me", defaultOn: true },
+  { key: "schedule", label: "Confirmed bookings for my team or projects", defaultOn: true },
+  { key: "stage", label: "My projects placed on hold", defaultOn: true },
 ] as const;
 
 export type NotificationPrefKey = (typeof NOTIFICATION_PREFS)[number]["key"];
@@ -240,7 +229,7 @@ export function defaultNotificationPrefs(): NotificationPrefs {
   return Object.fromEntries(NOTIFICATION_PREFS.map((p) => [p.key, p.defaultOn])) as NotificationPrefs;
 }
 
-/** Saved row (or nothing yet) to the six switches, filling defaults. */
+/** Saved row (or nothing yet) to the supported switches, filling defaults. */
 export function prefsFromRow(row: Partial<Record<string, unknown>> | null | undefined): NotificationPrefs {
   const prefs = defaultNotificationPrefs();
   for (const p of NOTIFICATION_PREFS) {

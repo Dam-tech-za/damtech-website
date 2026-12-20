@@ -55,11 +55,11 @@ function filterParams(
 }
 
 export default async function AdminQuotesPage({ searchParams }: PageProps) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin({ roles: ["owner"] });
   const filters = await searchParams;
   const showMargin = canViewCostMargin(admin.profile.role);
   const canExport = canPerform(admin.profile.role, "exportQuotes");
-  const canManage = canPerform(admin.profile.role, "manageQuotes");
+
 
   const [result, statusCounts, sentValue, viewedValue, acceptedValue] =
     await Promise.all([
@@ -90,13 +90,8 @@ export default async function AdminQuotesPage({ searchParams }: PageProps) {
   return (
     <div className="admin-stack--page">
       <AdminPageHeader
-        title="Quotes"
-        description="Create, approve, send and track customer quotations."
-        primaryAction={
-          canManage
-            ? { href: "/admin/quotes/new/", label: "New Quote" }
-            : undefined
-        }
+        title="Historical quotes"
+        description="Read-only website quotations. Create and manage current quotes and invoices in Xero."
         secondaryAction={
           canExport
             ? { href: exportHref, label: "Export", variant: "secondary" }
@@ -105,8 +100,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps) {
       />
 
       <AdminInfoBanner tone="muted">
-        Pipeline values below are quotation totals, not cash received. Accepted
-        does not mean paid.
+        Historical values are excluded from the Xero sales pipeline.
       </AdminInfoBanner>
 
       <AdminMetricStrip label="Quote workflow summary">
@@ -241,9 +235,9 @@ export default async function AdminQuotesPage({ searchParams }: PageProps) {
         {result.rows.length === 0 ? (
           <AdminEmptyState
             title="No quotations match the selected filters."
-            description="Create a quote from an enquiry, or start a blank one."
-            actionHref={canManage ? "/admin/quotes/new/" : undefined}
-            actionLabel={canManage ? "New Quote" : undefined}
+            description="Try a different search or clear the filters."
+
+
           />
         ) : (
           <AdminTable>

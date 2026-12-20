@@ -44,27 +44,27 @@ export function RfqActionMenu({
     ...(canManage
       ? ([
           { id: "sep-workflow", label: "", separator: true },
-          { id: "assign", label: "Assign", href: `${detailHref}#assign` },
+          { id: "assign", label: "Assign", href: `${detailHref}#rfq-workflow` },
           {
             id: "status",
             label: "Update status",
-            href: `${detailHref}#status`,
+            href: `${detailHref}#rfq-workflow`,
           },
           {
             id: "info",
             label: "Request information",
-            href: `${detailHref}#information`,
+            href: `${detailHref}#rfq-info-request`,
           },
           {
-            id: "convert",
-            label: "Convert to quote",
-            href: `${detailHref}#rfq-prepare-quote`,
+            id: "xero-quote",
+            label: "Xero quote",
+            href: `${detailHref}#rfq-xero-quote`,
           },
           { id: "sep-close", label: "", separator: true },
           {
             id: "close",
             label: "Close enquiry",
-            href: `${detailHref}#status`,
+            href: `${detailHref}#rfq-workflow`,
             tone: "danger",
           },
         ] satisfies AdminPortalMenuItem[])

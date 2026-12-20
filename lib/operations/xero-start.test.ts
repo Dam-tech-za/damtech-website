@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { createBoardQuoteCache } from "./board-quote-cache.ts";
 import { stageFromInvoice, unclaimedXeroItems, type ClaimedXero } from "./xero-start.ts";
 import type { XeroInvoiceSummary, XeroQuoteSummary } from "./xero-bridge.ts";
 
@@ -62,5 +63,57 @@ describe("start a project from Xero", () => {
   it("starts at awaiting deposit until something is paid", () => {
     assert.equal(stageFromInvoice(0), "awaiting_deposit");
     assert.equal(stageFromInvoice(1000), "planning");
+  });
+});
+
+describe("board quote picker cache", () => {
+  const success = { items: unclaimedXeroItems([quote({})], [], none()), error: null };
+
+  it("loads on demand, coalesces concurrent opens and leaves fresh hits alone", async () => {
+    let calls = 0;
+    let now = 0;
+    const cache = createBoardQuoteCache(async () => {
+      calls++;
+      return success;
+    }, () => now);
+    assert.equal(calls, 0);
+    assert.deepEqual(await Promise.all([cache.read(), cache.read()]), [success, success]);
+    now = 59_999;
+    assert.equal(await cache.read(), success);
+    assert.equal(calls, 1);
+    now = 60_000;
+    await Promise.all([cache.read(), cache.read()]);
+    assert.equal(calls, 2);
+    cache.invalidate();
+    await cache.read();
+    assert.equal(calls, 3);
+  });
+
+  it("allows immediate retries after failed and rejected lookups", async () => {
+    let calls = 0;
+    const cache = createBoardQuoteCache(async () => {
+      calls++;
+      if (calls === 1) return { items: [], error: "Unavailable" };
+      if (calls === 2) throw new Error("Offline");
+      return success;
+    });
+    assert.equal((await cache.read()).error, "Unavailable");
+    await assert.rejects(cache.read(), /Offline/);
+    assert.equal(await cache.read(), success);
+  });
+
+  it("does not let a slow response replace newer data after invalidation", async () => {
+    let finish!: (value: typeof success) => void;
+    const pending = new Promise<typeof success>((resolve) => { finish = resolve; });
+    const newer = { items: [], error: null };
+    let calls = 0;
+    const cache = createBoardQuoteCache(async () => ++calls === 1 ? pending : newer);
+    const old = cache.read();
+    cache.invalidate();
+    assert.equal(await cache.read(), newer);
+    finish(success);
+    await old;
+    assert.equal(await cache.read(), newer);
+    assert.equal(calls, 2);
   });
 });

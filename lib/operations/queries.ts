@@ -165,7 +165,7 @@ export type ProjectDetail = {
   project: OpsProject;
   tasks: OpsTask[];
   documents: OpsDocument[];
-  leads: StaffOption[];
+  leads: (StaffOption & { role: string; is_active: boolean })[];
   payment: PaymentPicture;
   materialsStatus: MaterialsRollup;
   materials: OpsMaterialOrder[];
@@ -184,7 +184,7 @@ export async function getOpsProject(id: string): Promise<OpsLoad<ProjectDetail |
     db.from("ops_project_activity").select("id, project_id, at, actor_label, kind, summary").eq("project_id", id).order("at", { ascending: false }).limit(100),
     db.from("ops_project_tasks").select("*").eq("project_id", id).order("done").order("due_date", { ascending: true, nullsFirst: false }).order("created_at"),
     db.from("ops_project_documents").select("id, project_id, title, url, kind, created_at").eq("project_id", id).order("created_at", { ascending: false }),
-    db.from("admin_profiles").select("id, email, full_name").eq("is_active", true).order("email"),
+    db.from("admin_profiles").select("id, email, full_name, role, is_active").eq("is_active", true).order("email"),
   ]);
   const err = project.error ?? materials.error ?? invoices.error ?? quotes.error ?? activity.error ?? tasks.error ?? documents.error ?? leads.error;
   if (err) return failure(err, "project detail");
@@ -205,7 +205,7 @@ export async function getOpsProject(id: string): Promise<OpsLoad<ProjectDetail |
       project: projectRow,
       tasks: (tasks.data ?? []) as OpsTask[],
       documents: (documents.data ?? []) as OpsDocument[],
-      leads: (leads.data ?? []) as StaffOption[],
+      leads: leads.data ?? [],
       payment: paymentPicture(invoiceRows, projectRow.quoted_total_incl_vat, todayInSouthAfrica()),
       materialsStatus: materialsRollup(materialRows, projectRow.materials_by_client),
       materials: materialRows,
