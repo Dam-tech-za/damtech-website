@@ -14,6 +14,7 @@ type RecentRfqsProps = {
 
 function formatSubmitted(iso: string): string {
   return new Date(iso).toLocaleString("en-ZA", {
+    timeZone: "Africa/Johannesburg",
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -45,6 +46,7 @@ export function RecentRfqs({ rows }: RecentRfqsProps) {
                 <th>Service</th>
                 <th>Location</th>
                 <th>Status</th>
+                <th>Xero quote</th>
                 <th>Submitted</th>
                 <th className="admin-table__actions-col">
                   <span className="sr-only">Actions</span>
@@ -61,10 +63,11 @@ export function RecentRfqs({ rows }: RecentRfqsProps) {
                   <td>{row.service}</td>
                   <td>{row.location}</td>
                   <td>
-                    <span className={`admin-status admin-status--${row.status}`}>
-                      {row.status}
+                    <span className={`admin-status admin-status--${row.status.replaceAll("_", " ")}`}>
+                      {row.status.replaceAll("_", " ")}
                     </span>
                   </td>
+                  <td>{row.xeroQuote ? [row.xeroQuote, row.xeroStatus].filter(Boolean).join(" · ") : "—"}</td>
                   <td>{formatSubmitted(row.submittedAt)}</td>
                   <td className="admin-table__actions-col">
                     <AdminTableActions>
@@ -88,11 +91,12 @@ export function RecentRfqs({ rows }: RecentRfqsProps) {
               <li key={`card-${row.id}`} className="dash-rfq-card">
                 <div className="dash-rfq-card__top">
                   <Link href={`/admin/rfqs/${row.id}/`}>{row.rfqNumber}</Link>
-                  <span className={`admin-status admin-status--${row.status}`}>
-                    {row.status}
+                  <span className={`admin-status admin-status--${row.status.replaceAll("_", " ")}`}>
+                    {row.status.replaceAll("_", " ")}
                   </span>
                 </div>
                 <p>{row.customer}</p>
+                {row.xeroQuote && <p>Xero · {[row.xeroQuote, row.xeroStatus].filter(Boolean).join(" · ")}</p>}
                 <p className="dash-rfq-card__meta">
                   {row.service} · {row.location}
                 </p>

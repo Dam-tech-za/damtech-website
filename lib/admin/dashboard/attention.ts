@@ -16,6 +16,7 @@ export type AttentionCounts = {
   quotesAwaitingApproval: number | null;
   quotesExpiringSoon: number | null;
   /** Operations and Xero. Undefined = not shown for this role. */
+  assignedDue?: number | null;
   opsOverdueActions?: number | null;
   opsNoNextAction?: number | null;
   opsSupplierOrders?: number | null;
@@ -95,7 +96,7 @@ export function buildAttentionItems(
       count: counts.ordersAwaitingInvoice,
       label: (n) => `${n} ${plural(n, "order", "orders")} awaiting an invoice`,
       hint: () =>
-        "Online kit orders are invoice-only. Send the invoice, then update the order status (or cancel test orders).",
+        "Issue the invoice in Xero, then update the order status.",
       href: "/admin/operations/online-purchases/?stage=awaiting_payment",
       unavailableLabel: "Orders awaiting invoice",
     },
@@ -122,33 +123,27 @@ export function buildAttentionItems(
       action: "Quote",
       count: counts.readyForQuote,
       label: (n) => `${n} ${plural(n, "enquiry is", "enquiries are")} ready to quote`,
-      hint: () => "Everything needed is in. Prepare the quotation.",
+      hint: () => "Prepare the quotation in Xero, then link it to the enquiry.",
       href: "/admin/rfqs/?status=ready_for_quote",
       unavailableLabel: "Ready to quote",
-    },
-    {
-      id: "quotes-awaiting-approval",
-      action: "Approve",
-      count: counts.quotesAwaitingApproval,
-      label: (n) => `${n} ${plural(n, "quotation", "quotations")} awaiting approval`,
-      hint: () => "Approve before sending to the customer.",
-      href: "/admin/quotes/?status=internal_review",
-      unavailableLabel: "Quotations awaiting approval",
-    },
-    {
-      id: "quotes-expiring",
-      action: "Follow up",
-      count: counts.quotesExpiringSoon,
-      label: (n) => `${n} sent ${plural(n, "quotation expires", "quotations expire")} within 7 days`,
-      hint: () => "Follow up before the price validity runs out.",
-      href: "/admin/quotes/?status=sent",
-      unavailableLabel: "Expiring quotations",
     },
   ];
 
   // Operations and Xero (only when the caller loaded them for this role).
   const optional = (v: number | null | undefined) => (v === undefined ? undefined : v);
   const ops: (Spec | null)[] = [
+    counts.assignedDue
+      ? {
+          id: "assigned-due",
+          action: "Open",
+          count: counts.assignedDue,
+          label: (n) => `${n} ${plural(n, "project you lead needs", "projects you lead need")} action`,
+          hint: () => "Your next steps due today or earlier.",
+          href: "/admin/today/?assigned=1#dt-due",
+          urgent: true,
+          unavailableLabel: "Your projects",
+        }
+      : null,
     optional(counts.opsOverdueActions) === undefined
       ? null
       : {
@@ -158,7 +153,6 @@ export function buildAttentionItems(
           label: (n) => `${n} ${plural(n, "project has", "projects have")} an overdue next step`,
           hint: () => "Do it, or move the date, from Operations.",
           href: "/admin/operations/",
-          urgent: true,
           unavailableLabel: "Overdue project steps",
         },
     optional(counts.opsNoNextAction) === undefined
@@ -222,24 +216,12 @@ export function buildAttentionItems(
       tone: spec.urgent ? "urgent" : "normal",
     });
   }
-  const debt = counts.overdueDebtors;
-  if (debt && debt > 0) {
-    items.splice(1, 0, {
-      id: "overdue-debtors",
-      label: `R${Math.round(debt).toLocaleString("en-ZA")} is overdue from customers`,
-      count: null,
-      hint: "Customers who are late paying, from the last Xero refresh.",
-      href: "/admin/operations/financials/",
-      action: "See who",
-      tone: "urgent",
-    });
-  }
   return items;
 }
 
-/** Number shown on the header bell: one badge per notification row. */
+/** Only explicit blockers and due assignments interrupt. All other rows remain available on demand. */
 export function attentionBadgeCount(items: ReadonlyArray<AttentionItem>): number {
-  return items.length;
+  return items.filter(item => item.tone === "urgent" && (item.id === "assigned-due" || item.id === "failed-emails")).length;
 }
 
 export function formatAttentionBadge(count: number): string {

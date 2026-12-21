@@ -84,7 +84,7 @@ function ApprovalCard({ item }: { item: ApprovalRow }) {
 }
 
 export default async function ApprovalsPage() {
-  await requireAdmin({ roles: ["owner", "admin"] });
+  await requireAdmin({ permission: "approveQuotes" });
   let pending: ApprovalRow[] = [];
   let decided: ApprovalRow[] = [];
   let autoSend = false;

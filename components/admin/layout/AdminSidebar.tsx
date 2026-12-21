@@ -21,6 +21,7 @@ const SECTION_ICON: Record<AdminSectionId, IconId> = {
   projects: "projects",
   customers: "customers",
   money: "money",
+  archive: "quotes",
   settings: "settings",
   "install-app": "install-app",
 };

@@ -1,3 +1,4 @@
+import { requiresBookingReview } from "./project-review.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -648,5 +649,41 @@ describe("Monday migration mapping", () => {
     assert.equal(m?.cost_excl_vat, null);
     assert.match(m?.notes ?? "", /R7020/);
     assert.equal(migrateMondayMaterial({ ...m!, id: "x", name: "x", projectItemId: null, supplier: null, status: null, materials: null, supplierRef: null, date: null, deliveryNote: null, cost: null, notes: null }), null);
+  });
+});
+
+describe("Xero review before scheduling", () => {
+  it("allows planning but requires explicit review even if a payment override is requested", () => {
+    const p = { stage: "awaiting_deposit" as const, is_supply_only: false, payment_status: "paid_up_to_date" as const, needs_review: true };
+    assert.equal(checkStageChange(p, "planning").ok, true);
+    for (const stage of ["scheduled", "in_progress", "handover", "completed"] as const) {
+      assert.equal(checkStageChange(p, stage, { allowWithoutDeposit: true }).ok, false);
+    }
+    assert.equal(checkStageChange({ ...p, needs_review: false }, "scheduled").ok, true);
+  });
+
+  it("checks linked bookings including tentative slots, and allows cancellation and independent inspections", () => {
+    const booking = { project_id: "p1", kind: "project", status: "tentative" };
+    assert.equal(requiresBookingReview(booking), true);
+    assert.equal(requiresBookingReview({ ...booking, status: "confirmed" }), true);
+    assert.equal(requiresBookingReview({ ...booking, status: "cancelled" }), false);
+    assert.equal(requiresBookingReview({ ...booking, kind: "site_inspection" }), false);
+    assert.equal(requiresBookingReview({ ...booking, kind: "other", project_id: null }), false);
+  });
+
+  it("flags a repeated project number instead of linking to the oldest project", async () => {
+    const mem = memoryStore();
+    const state = { quotes: [] as XeroQuoteSummary[], invoices: [] as XeroInvoiceSummary[] };
+    const { bridge } = fakeBridge(state);
+    await runXeroProjectSync(bridge, mem.store, { trigger: "manual", today: TODAY, baseline: true });
+    state.quotes.push(quote("q1", "QU0401", "ACCEPTED"));
+    await runXeroProjectSync(bridge, mem.store, { trigger: "cron", today: TODAY });
+    mem.projects.push({ ...mem.projects[0], id: "duplicate" });
+    state.quotes.push(quote("q2", "QU0401", "ACCEPTED"));
+    const result = await runXeroProjectSync(bridge, mem.store, { trigger: "cron", today: TODAY });
+    assert.equal(result.status, "partial");
+    assert.match(result.errors[0], /conflicting project details/);
+    assert.equal(mem.quoteLinks.has("q2"), false);
+    assert.equal(mem.projects.length, 2);
   });
 });

@@ -143,13 +143,13 @@ describe("widget feed", () => {
 
   it("admin: newest first, Xero kinds and amounts removed, with category and stage", () => {
     const feed = widgetFeed(activity, ALL.map((p) => ({ ...p, stage: p.id === "p2" ? "scheduled" : "planning" })), { kind: "all" });
-    assert.deepEqual(feed.map((f) => f.id), ["a2", "a1", "a5", "a6"]);
-    assert.equal(feed[0].change, "Deposit paid");
-    assert.equal(feed[0].title, "Jones liner");
-    assert.equal(feed[0].category, "payment");
-    assert.equal(feed[0].stage, "scheduled");
-    assert.equal(feed[2].category, "schedule");
-    assert.equal(feed[3].change, "Value", "stray amount removed");
+    assert.deepEqual(feed.map((f) => f.id), ["a1", "a5", "a6"]);
+    assert.ok(!feed.some(f => f.id === "a2"));
+    assert.equal(feed[1].title, "Jones liner");
+    assert.equal(feed[0].category, "stage");
+    assert.equal(feed[1].stage, "scheduled");
+    assert.equal(feed[1].category, "schedule");
+    assert.equal(feed[2].change, "Value", "stray amount removed");
     assert.deepEqual(Object.keys(feed[0]).sort(), ["at", "category", "change", "id", "project_id", "stage", "title"]);
   });
 
@@ -176,11 +176,11 @@ describe("widget feed", () => {
 });
 
 describe("notification switches", () => {
-  it("defaults: stage, payment and new project on; the rest off", () => {
-    assert.deepEqual(defaultNotificationPrefs(), { stage: true, payment: true, new_project: true, schedule: false, invoice: false, details: false });
+  it("only assignment and blocker switches are available", () => {
+    assert.deepEqual(defaultNotificationPrefs(), { stage: true, new_project: true, schedule: true });
   });
   it("saved values win, junk is ignored", () => {
-    assert.deepEqual(prefsFromRow({ stage: false, schedule: true, invoice: "yes" }), { stage: false, payment: true, new_project: true, schedule: true, invoice: false, details: false });
+    assert.deepEqual(prefsFromRow({ stage: false, schedule: true, invoice: true, payment: true }), { stage: false, new_project: true, schedule: true });
     assert.deepEqual(prefsFromRow(null), defaultNotificationPrefs());
   });
 });
@@ -222,12 +222,12 @@ describe("phone categories (same as mobile_activity_category)", () => {
   it("maps every kind like the database function", () => {
     const cases: [string, string | null][] = [
       ["stage.changed", "stage"],
-      ["payment.status_changed", "payment"],
+      ["payment.status_changed", null],
       ["project.created", "new_project"],
       ["project.created_from_quote", "new_project"],
       ["calendar", "schedule"],
-      ["invoice.linked", "invoice"],
-      ["invoice.linked_manually", "invoice"],
+      ["invoice.linked", null],
+      ["invoice.linked_manually", null],
       ["details.updated", "details"],
       ["xero_restore", null],
       ["xero.review_applied", null],

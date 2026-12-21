@@ -25,6 +25,7 @@ import { documentKindOf, getXeroDocumentWithContact, XeroDocumentError } from "@
 import { createXeroBridgeClient, xeroBridgeConfigFromEnv } from "@/lib/operations/xero-bridge";
 import { refreshProjectXeroCache } from "@/lib/operations/xero-money-refresh";
 import { todayInSouthAfrica } from "@/lib/operations/lifecycle";
+import { REVIEW_REQUIRED, reviewBlocksStage } from "@/lib/operations/project-review";
 import { PROJECT_SERVICES } from "@/lib/operations/types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,7 +108,7 @@ export async function updateBoardFieldAction(payload: BoardFieldPayload): Promis
     const { data: row, error: readError } = await db
       .from("ops_projects")
       .select(
-        "id, scope, crew, project_lead_name, payment_label_override, manual_fields, quoted_total_manual, contact_person, contact_phone, customer_name, site_location, site_province, site_town",
+        "id, needs_review, scope, crew, project_lead_name, payment_label_override, manual_fields, quoted_total_manual, contact_person, contact_phone, customer_name, site_location, site_province, site_town",
       )
       .eq("id", id)
       .maybeSingle();
@@ -117,7 +118,7 @@ export async function updateBoardFieldAction(payload: BoardFieldPayload): Promis
     if (!project || readError) {
       const fallback = await db
         .from("ops_projects")
-        .select("id, scope, crew, contact_person, contact_phone, customer_name, site_location, site_province, site_town")
+        .select("id, needs_review, scope, crew, contact_person, contact_phone, customer_name, site_location, site_province, site_town")
         .eq("id", id)
         .maybeSingle();
       if (fallback.error) throw fallback.error;
@@ -284,6 +285,7 @@ export async function updateBoardFieldAction(payload: BoardFieldPayload): Promis
       case "stage": {
         const allowed = ["awaiting_deposit", "planning", "scheduled", "in_progress", "handover", "completed"];
         if (!allowed.includes(value)) return actionFailure("Choose a stage.");
+        if (reviewBlocksStage(project.needs_review !== false, value)) return actionFailure(REVIEW_REQUIRED);
         patch.stage = value;
         if (value === "completed") patch.completed_at = new Date().toISOString();
         break;
@@ -295,9 +297,6 @@ export async function updateBoardFieldAction(payload: BoardFieldPayload): Promis
     const result = await applyPatch(db, id, patch);
     if (!result.ok) return actionFailure(result.message);
     if (manualFields.length) await markManual(db, id, manualFields, manualCols as Record<string, unknown>);
-
-    // Clear needs_review once staff touch the row.
-    await db.from("ops_projects").update({ needs_review: false }).eq("id", id);
 
     refresh(id);
     return actionSuccess("Saved");
@@ -315,7 +314,7 @@ export async function refreshProjectFromXeroAction(payload: { id: string }): Pro
     const { data: project, error } = await db
       .from("ops_projects")
       .select(
-        "id, customer_name, contact_person, contact_phone, contact_email, xero_contact_id, site_province, site_town, site_location, quoted_total_incl_vat, quoted_total_manual, manual_fields, scope, xero_quote_numbers, xero_invoice_numbers",
+        "id, updated_at, customer_name, contact_person, contact_phone, contact_email, xero_contact_id, site_province, site_town, site_location, quoted_total_incl_vat, quoted_total_manual, manual_fields, scope, xero_quote_numbers, xero_invoice_numbers",
       )
       .eq("id", id)
       .maybeSingle();
@@ -375,19 +374,21 @@ export async function refreshProjectFromXeroAction(payload: { id: string }): Pro
       patch.quoted_total_incl_vat = found.document.total;
     }
 
-    // Re-read the linked invoices and quotes so paid / owed are current.
-    const cache = await refreshProjectXeroCache(db, bridge, id, todayInSouthAfrica());
-    const money = cache.invoices || cache.quotes
-      ? ` Invoices and quotes refreshed (${cache.invoices + cache.quotes}).${cache.errors.length ? ` Not refreshed: ${cache.errors.join("; ")}.` : ""}`
-      : "";
-    if (!Object.keys(patch).length) {
-      refresh(id);
-      return actionSuccess(`Nothing empty to fill from Xero.${money}`);
+    // Save the quote value before computing payment status. Never overwrite
+    // edits made by staff while the Xero request was in flight.
+    const filled = Object.keys(patch).length > 0;
+    if (filled) {
+      const saved = await db.from("ops_projects").update(patch)
+        .eq("id", id).eq("updated_at", project.updated_at).select("id").single();
+      if (saved.error || !saved.data) return actionFailure("Could not fill empty fields. Reload the project and try again.");
     }
-    const result = await applyPatch(db, id, patch);
-    if (!result.ok) return actionFailure(result.message);
+
+    const cache = await refreshProjectXeroCache(db, bridge, id, todayInSouthAfrica());
     refresh(id);
-    return actionSuccess(`Empty fields filled from Xero.${money}`);
+    if (!cache.ok) return actionFailure((filled ? "Empty fields were filled. " : "") + cache.message);
+    const count = cache.invoices + cache.quotes;
+    const money = count ? ` Invoices and quotes refreshed (${count}).` : " No linked documents to refresh.";
+    return actionSuccess((filled ? "Empty fields filled from Xero." : "Nothing empty to fill from Xero.") + money);
   } catch (error) {
     return actionFailure(describeActionError(error));
   }

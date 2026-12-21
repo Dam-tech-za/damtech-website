@@ -28,6 +28,7 @@ import type { InvoiceKind, PaymentStatus } from "./types.ts";
 export type SyncTrigger = "cron" | "manual";
 
 export type SyncProject = InvoiceMatchProject & {
+  xero_contact_id?: string | null;
   quoted_total_incl_vat: number | null;
   payment_status: PaymentStatus;
   amount_invoiced: number;
@@ -208,6 +209,21 @@ async function syncQuotes(
     if (!claimed && options.createProjects === false) continue;
     try {
       const detail = await bridge.call<XeroQuoteDetail>("get_quote", { quote_id: quote.id });
+      if (detail.id !== quote.id || detail.number !== quote.number || !["ACCEPTED", "INVOICED"].includes(detail.status.toUpperCase())) {
+        errors.push(`Quote ${quote.number} changed in Xero. Review it before importing.`);
+        continue;
+      }
+      // The legacy RPC takes the first exact claim. Do not guess when a
+      // project number is shared, formatted differently or names another contact.
+      const normalized = detail.number.trim().toUpperCase().replace("-", "");
+      const claims = projects.filter((p) =>
+        p.xero_quote_numbers.some((n) => n.trim().toUpperCase().replace("-", "") === normalized));
+      const owner = claims[0];
+      if (claims.length > 1 || (owner && (!owner.xero_quote_numbers.includes(detail.number) ||
+          (owner.xero_contact_id && owner.xero_contact_id !== detail.contact_id)))) {
+        errors.push(`Quote ${detail.number} has conflicting project details. Review the quote number and Xero contact.`);
+        continue;
+      }
       const { projectId, created } = await store.importQuote(buildQuoteImportPayload(detail, options.today));
       known.add(quote.id);
       if (created) {

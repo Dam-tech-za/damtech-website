@@ -1,7 +1,7 @@
 import { completeRows } from "./complete-rows";
 import { createClient } from "@/lib/supabase/server";
 import { formatQuantitySummaries, summariseAssetQuantities } from "@/lib/rfq/quantity-summary";
-import { todayIsoDateJohannesburg, addDaysToIsoDate } from "@/lib/quotes/totals";
+import { getEnquiryCounts } from "./enquiry-counts";
 import {
   DASHBOARD_RANGE_OPTIONS,
   type DashboardActivityItem,
@@ -11,28 +11,6 @@ import {
   type DashboardRecentRfq,
   type DashboardStageRow,
 } from "./types";
-import type { AttentionCounts } from "./attention";
-import { adminOrdersDb } from "@/lib/orders/admin-db";
-
-const UNAVAILABLE_ATTENTION: AttentionCounts = {
-  newEnquiries: null,
-  oldestNewSubmittedAt: null,
-  informationRequired: null,
-  siteMeasurement: null,
-  readyForQuote: null,
-  ordersAwaitingInvoice: null,
-  failedEmails: null,
-  failedEmailHref: null,
-  quotesAwaitingApproval: null,
-  quotesExpiringSoon: null,
-};
-
-type CountResult = { count: number | null; error: unknown };
-
-function countOrNull(result: CountResult): number | null {
-  return result.error ? null : result.count;
-}
-
 type DateWindow = {
   from: Date;
   to: Date;
@@ -177,7 +155,6 @@ function entityHref(
 ): string | null {
   if (!entityType || !entityId) return null;
   if (entityType === "rfq") return `/admin/rfqs/${entityId}/`;
-  if (entityType === "quote") return `/admin/quotes/${entityId}/`;
   if (entityType === "customer") return `/admin/customers/${entityId}/`;
   if (entityType === "catalogue_order") return `/admin/operations/online-purchases/?order=${entityId}`;
   return null;
@@ -208,22 +185,20 @@ function entityLabel(
 
 export async function getDashboardMetrics(
   rangeId: DashboardRangeId = "30d",
+  details = false,
 ): Promise<DashboardMetrics> {
   const window = resolveWindow(rangeId);
   const empty: DashboardMetrics = {
     loadError: true,
-    attention: UNAVAILABLE_ATTENTION,
     rangeId,
     rangeLabel: window.label,
     primary: {
       newRfqs: 0,
       newRfqsDelta: null,
       readyForQuote: 0,
-      awaitingApproval: 0,
-      acceptedValue: 0,
+      siteMeasurement: 0,
     },
     rfqStages: [],
-    quotePipeline: [],
     provisional: {
       linerAreaM2: 0,
       tankCapacityKl: 0,
@@ -233,44 +208,22 @@ export async function getDashboardMetrics(
     provinces: [],
     recentRfqs: [],
     recentActivity: [],
-    expiringQuotesCount: 0,
   };
 
   try {
     const supabase = await createClient();
-    // Orders are service-role only (see lib/orders/admin-db.ts); a role without
-    // order access gets "unavailable" for those two items, never fake zeros.
-    const ordersDb = await adminOrdersDb().catch(() => null);
-    const ordersUnavailable = Promise.resolve({
-      data: null,
-      count: null,
-      error: new Error("orders unavailable"),
-    });
     const fromIso = window.from.toISOString();
     const toIso = window.to.toISOString();
     const prevFromIso = window.previousFrom.toISOString();
     const prevToIso = window.previousTo.toISOString();
-    const today = todayIsoDateJohannesburg();
-    const in7 = addDaysToIsoDate(today, 7);
-
     const [
       newInPeriod,
       newPrevious,
-      readyCount,
-      reviewCount,
-      stageRows,
-      quoteRows,
+      enquiries,
       assets,
       periodRfqs,
       recentRfqsResult,
       activityResult,
-      expiring,
-      oldestNew,
-      infoRequired,
-      siteMeasurement,
-      ordersAwaitingInvoice,
-      failedRfqEmails,
-      failedOrderEmails,
     ] = await Promise.all([
       supabase
         .from("rfqs")
@@ -282,113 +235,36 @@ export async function getDashboardMetrics(
         .select("*", { count: "exact", head: true })
         .gte("submitted_at", prevFromIso)
         .lte("submitted_at", prevToIso),
-      supabase
-        .from("rfqs")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "ready_for_quote"),
-      supabase
-        .from("quotes")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "internal_review")
-        .eq("is_latest_revision", true),
-      completeRows((from, to) => supabase.from("rfqs")
-        .select("id, status", { count: "exact" }).order("id").range(from, to)),
-      completeRows((from, to) => supabase.from("quotes")
-        .select("id, status, total_inc_vat", { count: "exact" })
-        .eq("is_latest_revision", true).order("id").range(from, to)),
-      completeRows((from, to) => supabase.from("rfq_assets")
+      getEnquiryCounts(),
+      details ? completeRows((from, to) => supabase.from("rfq_assets")
         .select(
           "id, rfq_id, asset_type, quantity, measurement_status, measurement_method, calculated_outputs, confirmed_material_area_m2, confirmed_installation_area_m2, confirmed_capacity_kl, estimator_confirmed",
           { count: "exact" },
-        ).order("id").range(from, to)),
-      completeRows((from, to) => supabase.from("rfqs")
+        ).order("id").range(from, to)) : { data: [] },
+      details ? completeRows((from, to) => supabase.from("rfqs")
         .select("id, service_required, province", { count: "exact" })
         .gte("submitted_at", fromIso).lte("submitted_at", toIso)
-        .order("id").range(from, to)),
+        .order("id").range(from, to)) : { data: [] },
       supabase
         .from("rfqs")
         .select(
-          "id, rfq_number, contact_name, company_name, service_required, project_location, province, status, submitted_at",
+          "id, xero_quote_number, xero_quote_status, rfq_number, contact_name, company_name, service_required, project_location, province, status, submitted_at",
         )
         .order("submitted_at", { ascending: false })
         .limit(8),
-      supabase
+      details ? supabase
         .from("audit_log")
         .select(
           "id, action, entity_type, entity_id, actor_email, after_data, created_at",
         )
+        .neq("entity_type", "quote")
         .order("created_at", { ascending: false })
-        .limit(10),
-      supabase
-        .from("quotes")
-        .select("*", { count: "exact", head: true })
-        .in("status", ["sent", "viewed"])
-        .eq("is_latest_revision", true)
-        .gte("valid_until", today)
-        .lte("valid_until", in7),
-      supabase
-        .from("rfqs")
-        .select("submitted_at", { count: "exact" })
-        .eq("status", "new")
-        .order("submitted_at", { ascending: true })
-        .limit(1),
-      supabase
-        .from("rfqs")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "information_required"),
-      supabase
-        .from("rfqs")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "site_measurement_required"),
-      ordersDb
-        ? ordersDb
-            .from("catalogue_orders")
-            .select("*", { count: "exact", head: true })
-            .eq("status", "pending_invoice")
-        : ordersUnavailable,
-      supabase
-        .from("rfq_communications")
-        .select("rfq_id", { count: "exact" })
-        .eq("status", "failed")
-        .order("created_at", { ascending: false })
-        .limit(1),
-      (ordersDb ?? supabase)
-        .from("catalogue_orders")
-        .select("id", { count: "exact" })
-        .neq("status", "cancelled")
-        .or("confirmation_email_status.eq.failed,internal_email_status.eq.failed")
-        .order("created_at", { ascending: false })
-        .limit(1),
+        .limit(10) : { data: [], error: null },
     ]);
 
-    const newCount = countOrNull(oldestNew);
-    const failedRfq = countOrNull(failedRfqEmails);
-    const failedOrders = countOrNull(failedOrderEmails);
-    const failedRfqId = failedRfqEmails.data?.[0]?.rfq_id as string | undefined;
-    const failedOrderId = failedOrderEmails.data?.[0]?.id as string | undefined;
-    const attention: AttentionCounts = {
-      newEnquiries: newCount,
-      oldestNewSubmittedAt: oldestNew.error
-        ? null
-        : ((oldestNew.data?.[0]?.submitted_at as string | undefined) ?? null),
-      informationRequired: countOrNull(infoRequired),
-      siteMeasurement: countOrNull(siteMeasurement),
-      readyForQuote: countOrNull(readyCount),
-      ordersAwaitingInvoice: countOrNull(ordersAwaitingInvoice),
-      failedEmails:
-        failedRfq === null || failedOrders === null ? null : failedRfq + failedOrders,
-      failedEmailHref: failedRfqId
-        ? `/admin/rfqs/${failedRfqId}/#rfq-communication`
-        : failedOrderId
-          ? `/admin/operations/online-purchases/?order=${failedOrderId}`
-          : null,
-      quotesAwaitingApproval: countOrNull(reviewCount),
-      quotesExpiringSoon: countOrNull(expiring),
-    };
-    const loadError = [newInPeriod, newPrevious, readyCount, reviewCount, expiring]
-      .some(result => countOrNull(result) === null) ||
-      newInPeriod.count !== periodRfqs.data.length ||
-      Boolean(recentRfqsResult.error || activityResult.error);
+    const loadError = !enquiries || newInPeriod.count === null || newPrevious.count === null ||
+      Boolean(newInPeriod.error || newPrevious.error || recentRfqsResult.error || activityResult.error) ||
+      (details && newInPeriod.count !== periodRfqs.data.length);
 
     const stageOrder: Array<{ status: string; label: string }> = [
       { status: "new", label: "New" },
@@ -397,14 +273,10 @@ export async function getDashboardMetrics(
       { status: "site_measurement_required", label: "Site Measurement Needed" },
       { status: "ready_for_quote", label: "Ready for Quote" },
       { status: "quote_sent", label: "Quote sent" },
-      { status: "converted", label: "Converted" },
+      { status: "won", label: "Won in Xero" },
     ];
 
-    const stageCounts = new Map<string, number>();
-    for (const row of stageRows.data ?? []) {
-      const status = String(row.status || "");
-      stageCounts.set(status, (stageCounts.get(status) ?? 0) + 1);
-    }
+    const stageCounts = new Map(Object.entries(enquiries?.byStage ?? {}));
     const stageTotal = stageOrder.reduce(
       (sum, stage) => sum + (stageCounts.get(stage.status) ?? 0),
       0,
@@ -416,46 +288,9 @@ export async function getDashboardMetrics(
         label: stage.label,
         count,
         percentage: percentage(count, stageTotal),
-        href: `/admin/rfqs/?status=${encodeURIComponent(stage.status)}`,
+        href: stage.status === "won" ? "/admin/rfqs/?status=all&xero=won" : `/admin/rfqs/?status=${encodeURIComponent(stage.status)}&xero=not_won`,
       };
     });
-
-    const quoteBuckets: Array<{
-      status: string;
-      label: string;
-      match: string[];
-    }> = [
-      { status: "draft", label: "Draft", match: ["draft"] },
-      {
-        status: "internal_review",
-        label: "Awaiting Approval",
-        match: ["internal_review"],
-      },
-      { status: "sent", label: "Sent", match: ["sent"] },
-      { status: "viewed", label: "Viewed", match: ["viewed"] },
-      { status: "accepted", label: "Accepted", match: ["accepted"] },
-      {
-        status: "rejected",
-        label: "Rejected",
-        match: ["rejected", "declined"],
-      },
-    ];
-
-    const quotePipeline = quoteBuckets.map((bucket) => {
-      const rows = (quoteRows.data ?? []).filter((row) =>
-        bucket.match.includes(String(row.status)),
-      );
-      return {
-        status: bucket.status,
-        label: bucket.label,
-        count: rows.length,
-        value: rows.reduce((sum, row) => sum + Number(row.total_inc_vat || 0), 0),
-        href: `/admin/quotes/?status=${encodeURIComponent(bucket.status)}`,
-      };
-    });
-
-    const acceptedValue =
-      quotePipeline.find((row) => row.status === "accepted")?.value ?? 0;
 
     const pipelineSummary = summariseAssetQuantities(assets.data ?? []);
     void formatQuantitySummaries(pipelineSummary);
@@ -473,6 +308,8 @@ export async function getDashboardMetrics(
       (row) => ({
         id: row.id,
         rfqNumber: row.rfq_number,
+        xeroQuote: row.xero_quote_number,
+        xeroStatus: row.xero_quote_status,
         customer: row.company_name || row.contact_name || "—",
         service: row.service_required || "—",
         location: row.project_location || row.province || "—",
@@ -501,18 +338,15 @@ export async function getDashboardMetrics(
 
     return {
       loadError,
-      attention,
       rangeId,
       rangeLabel: window.label,
       primary: {
         newRfqs,
         newRfqsDelta: newRfqs - previous,
-        readyForQuote: readyCount.count ?? 0,
-        awaitingApproval: reviewCount.count ?? 0,
-        acceptedValue,
+        readyForQuote: enquiries?.readyForQuote ?? 0,
+        siteMeasurement: enquiries?.siteMeasurement ?? 0,
       },
       rfqStages,
-      quotePipeline,
       provisional: {
         linerAreaM2: pipelineSummary.liningMaterialM2,
         tankCapacityKl: pipelineSummary.steelCapacityKL,
@@ -526,7 +360,6 @@ export async function getDashboardMetrics(
       ),
       recentRfqs,
       recentActivity,
-      expiringQuotesCount: expiring.count ?? 0,
     };
   } catch (error) {
     console.error(

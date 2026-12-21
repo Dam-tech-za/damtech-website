@@ -15,6 +15,7 @@ type Props = {
   canEdit: boolean;
   nextAction: string | null;
   nextActionDue: string | null;
+  needsReview: boolean;
   bookHref: string;
   /** Only for roles that may see customer contacts (never crew). */
   contact: { name: string | null; tel: string; whatsapp: string } | null;
@@ -64,7 +65,7 @@ export function PhoneProjectActions(props: Props) {
         ) : null}
         {props.canEdit ? (
           <Link href={props.bookHref} className="dt-bigbtn">
-            Book crew
+            {props.needsReview ? "Review project" : "Book crew"}
           </Link>
         ) : null}
         {props.contact ? (

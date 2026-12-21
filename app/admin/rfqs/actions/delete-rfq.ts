@@ -88,17 +88,22 @@ export async function deleteRfqAction(input: {
     };
   }
 
+  // The owner-only archive hides older quotes from staff. Count associations only
+  // after checking the caller, enquiry visibility and typed confirmation.
+  if (!isSupabaseServiceConfigured()) {
+    return { ok: false, blocked: true, error: "Unable to verify linked quotes. No enquiry was deleted." };
+  }
+  const archive = createServiceRoleClient();
   const [
-    { count: linkedQuoteCount },
+    { count: linkedQuoteCount, error: archiveError },
+    { count: xeroLinks, error: xeroError },
     { count: sentCommunicationCount },
     { count: answeredInfoRequestCount },
     { data: attachments },
     { data: assets },
   ] = await Promise.all([
-    supabase
-      .from("quotes")
-      .select("*", { count: "exact", head: true })
-      .eq("rfq_id", rfqId),
+    archive.from("quotes").select("rfq_id", { count: "exact", head: true }).eq("rfq_id", rfqId),
+    archive.from("rfq_xero_quotes").select("rfq_id", { count: "exact", head: true }).eq("rfq_id", rfqId),
     supabase
       .from("rfq_communications")
       .select("*", { count: "exact", head: true })
@@ -121,6 +126,10 @@ export async function deleteRfqAction(input: {
       .eq("rfq_id", rfqId),
   ]);
 
+  if (archiveError || xeroError || linkedQuoteCount === null || xeroLinks === null) {
+    return { ok: false, blocked: true, error: "Unable to verify linked quotes. No enquiry was deleted." };
+  }
+
   const hasConfirmedAssetQuantities = (assets ?? []).some(
     (asset) =>
       asset.estimator_confirmed ||
@@ -132,7 +141,7 @@ export async function deleteRfqAction(input: {
     status: rfq.status,
     convertedQuoteId: rfq.converted_quote_id,
     xeroQuoteId: (rfq as { xero_quote_id?: string | null }).xero_quote_id ?? null,
-    linkedQuoteCount: linkedQuoteCount ?? 0,
+    linkedQuoteCount: linkedQuoteCount + xeroLinks,
     sentCommunicationCount: sentCommunicationCount ?? 0,
     answeredInfoRequestCount: answeredInfoRequestCount ?? 0,
     hasConfirmedAssetQuantities,

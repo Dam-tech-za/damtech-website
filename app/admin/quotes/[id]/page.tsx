@@ -9,14 +9,7 @@ import {
   normaliseQuoteStatus,
 } from "@/lib/quotes/types";
 import { formatZar } from "@/lib/estimating/money";
-import {
-  canApproveQuote,
-  canCreateRevision,
-  canEditQuote,
-  canSendQuote,
-  canViewCostMargin,
-} from "@/lib/quotes/workflow";
-import { QuoteActionsClient } from "@/components/admin/QuoteActionsClient";
+import { canViewCostMargin } from "@/lib/quotes/workflow";
 import {
   AdminButton,
   AdminEmptyState,
@@ -31,7 +24,7 @@ import {
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function AdminQuoteDetailPage({ params }: PageProps) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin({ roles: ["owner"] });
   const { id } = await params;
   const supabase = await createClient();
 
@@ -122,11 +115,6 @@ export default async function AdminQuoteDetailPage({ params }: PageProps) {
             </AdminButton>
           </>
         }
-        primaryAction={
-          canEditQuote(status, admin.profile.role)
-            ? { href: `/admin/quotes/${id}/edit/`, label: "Edit", variant: "primary" }
-            : undefined
-        }
       />
 
       <AdminTabs items={tabItems} activeId="" />
@@ -190,16 +178,6 @@ export default async function AdminQuoteDetailPage({ params }: PageProps) {
           </div>
         </dl>
 
-        <QuoteActionsClient
-          quoteId={id}
-          status={status}
-          email={quote.email ?? ""}
-          canApprove={canApproveQuote(admin.profile.role)}
-          canSend={canSendQuote(status, admin.profile.role) || admin.profile.role === "owner"}
-          canRevise={canCreateRevision(status, admin.profile.role)}
-          isOwner={admin.profile.role === "owner"}
-          hasPdf={Boolean(quote.pdf_storage_path)}
-        />
       </AdminPanel>
 
       <AdminPanel id="quote-lines" title="Line items">
@@ -291,22 +269,17 @@ export default async function AdminQuoteDetailPage({ params }: PageProps) {
             <AdminButton href={`/admin/quotes/${id}/preview/`} variant="secondary" size="sm">
               Preview
             </AdminButton>
-            {quote.pdf_storage_path ? (
-              <AdminButton href={`/admin/quotes/${id}/preview/`} variant="primary" size="sm">
-                Open PDF
-              </AdminButton>
-            ) : null}
           </>
         }
       >
         {quote.pdf_storage_path ? (
           <p className="admin-help-text">
-            PDF generated. Use Preview to review before sending to the customer.
+            Archived PDF available. Preview shows the original quote details.
           </p>
         ) : (
           <AdminEmptyState
-            title="No PDF generated yet"
-            description="Generate a PDF from the quote actions above or preview layout."
+            title="No archived PDF"
+            description="You can still preview the historical quote."
             actionHref={`/admin/quotes/${id}/preview/`}
             actionLabel="Preview layout"
             compact

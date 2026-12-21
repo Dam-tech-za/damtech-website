@@ -79,7 +79,7 @@ export function buildQuoteImportPayload(quote: XeroQuoteDetail, today: string): 
     total_incl_vat: quote.total,
     total_excl_vat: quote.subtotal,
     quote_date: quote.date,
-    next_action: "Confirm the deposit invoice and payment in Xero",
+    next_action: "Review the Xero quote, confirm project details and check the deposit",
     next_action_due: today,
     // Always reviewed once by a person: site, crew and scope live outside Xero.
     needs_review: true,

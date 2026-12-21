@@ -11,7 +11,7 @@ import { ANCHOR_STATUSES, type CostAnchor } from "@/lib/pricing/reservoir-grid";
 /** Saves one supplier cost anchor (cost, quote ref, quote date, status, note). RLS guards the write too. */
 export async function updateAnchorAction(_state: AdminActionState, form: FormData): Promise<AdminActionState> {
   try {
-    const admin = await assertAdmin({ permission: "managePricing" });
+    const admin = await assertAdmin({ roles: ["owner"] });
     const key = String(form.get("key") ?? "");
     if (!key) return actionFailure("Missing cost.");
     const costText = String(form.get("cost") ?? "").trim().replace(/\s/g, "").replace(",", ".");

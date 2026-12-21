@@ -30,7 +30,6 @@ export default async function AdminSettingsIndexPage() {
     {
       title: "Quotes and documents",
       items: [
-        { href: "/admin/settings/quotes/", title: "Quote defaults", description: "Numbering, validity, payment terms and deposits." },
         { href: "/admin/settings/estimating/", title: "Estimating rules", description: "VAT, markup, allowances and travel rates." },
         { href: "/admin/settings/pdf/", title: "PDF layout", description: "Logo, header, footer and colours on PDFs." },
       ],

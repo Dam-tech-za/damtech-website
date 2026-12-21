@@ -7,7 +7,7 @@ import { adminOpsDb } from "@/lib/operations/admin-db";
 import { todayInSouthAfrica } from "@/lib/operations/lifecycle";
 import { INVOICE_KINDS, type InvoiceKind } from "@/lib/operations/types";
 import { createXeroBridgeClient, readAllPages, xeroBridgeConfigFromEnv, type XeroInvoiceSummary } from "@/lib/operations/xero-bridge";
-import { refreshProjectXeroCache } from "@/lib/operations/xero-money-refresh";
+import { refreshProjectXeroCache, validSalesInvoice } from "@/lib/operations/xero-money-refresh";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -102,7 +102,7 @@ export async function attachInvoiceAction(_prev: AdminActionState, formData: For
     const a = await anchorFor(projectId);
     if ("error" in a) return actionFailure(a.error as string);
     const x = await a.bridge.call<XeroInvoiceSummary>("get_invoice", { invoice_id: invoiceId });
-    if (!x?.id || x.type !== "ACCREC") return actionFailure("That is not a sales invoice.");
+    if (!validSalesInvoice(x, invoiceId)) return actionFailure("Could not verify the Xero sales invoice.");
     if (x.contact_id !== a.anchor.contactId) return actionFailure("That invoice belongs to a different Xero client, so it was not attached.");
     const { data: other } = await a.db.from("ops_xero_invoice_links").select("project_id").eq("xero_invoice_id", x.id).maybeSingle();
     if (other) return actionFailure(other.project_id === projectId ? "That invoice is already on this project." : "That invoice is already on another project.");
@@ -121,13 +121,23 @@ export async function attachInvoiceAction(_prev: AdminActionState, formData: For
       match_method: "manual",
     });
     if (error) throw error;
-    const { data: project } = await a.db.from("ops_projects").select("xero_invoice_numbers").eq("id", projectId).maybeSingle();
-    const numbers = [...new Set([...(((project?.xero_invoice_numbers as string[] | null) ?? [])), ...(x.number ? [x.number] : [])])];
-    await a.db.from("ops_projects").update({ xero_invoice_numbers: numbers }).eq("id", projectId);
-    await refreshProjectXeroCache(a.db, a.bridge, projectId, todayInSouthAfrica());
+    const attached = `${x.number ?? "Invoice"} attached.`;
+    const { data: project, error: readError } = await a.db.from("ops_projects")
+      .select("xero_invoice_numbers, updated_at").eq("id", projectId).single();
+    let numbersSaved = false;
+    if (!readError && project) {
+      const numbers = [...new Set([...(project.xero_invoice_numbers ?? []), ...(x.number ? [x.number] : [])])];
+      const saved = await a.db.from("ops_projects").update({ xero_invoice_numbers: numbers })
+        .eq("id", projectId).eq("updated_at", project.updated_at).select("id").single();
+      numbersSaved = !saved.error && !!saved.data;
+    }
+    const cache = await refreshProjectXeroCache(a.db, a.bridge, projectId, todayInSouthAfrica(), x);
     revalidatePath(`/admin/operations/projects/${projectId}/`);
     revalidatePath("/admin/operations/projects/");
-    return actionSuccess(`${x.number ?? "Invoice"} attached.`);
+    const warning = numbersSaved ? "" : " The project invoice number list could not be updated.";
+    if (!cache.ok) return actionFailure(`${attached}${warning} ${cache.message}`);
+    if (!numbersSaved) return actionFailure(attached + warning);
+    return actionSuccess(attached);
   } catch (error) {
     unstable_rethrow(error);
     console.error("[operations] attach invoice:", error);

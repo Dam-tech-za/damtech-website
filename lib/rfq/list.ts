@@ -1,3 +1,4 @@
+import { getEnquiryCounts } from "@/lib/admin/dashboard/enquiry-counts";
 import { createClient } from "@/lib/supabase/server";
 import { summariseCalculatorSize } from "@/lib/rfq/calculator";
 import {
@@ -127,41 +128,19 @@ export const OPEN_RFQ_STATUSES = [
   "quote_sent",
 ] as const;
 
-const STATUS_CARD_KEYS = [
-  "new",
-  "reviewing",
-  "site_measurement_required",
-  "information_required",
-  "ready_for_quote",
-  "quote_sent",
-  "converted",
-  "closed",
-] as const;
-
 function publicErrorMessage(message: string | undefined): string {
   console.error("[rfq.list]", message);
   return "Unable to load RFQs.";
 }
 
-export async function getRfqStatusCounts(): Promise<RfqStatusCounts> {
-  const supabase = await createClient();
+export async function getRfqStatusCounts(): Promise<RfqStatusCounts | null> {
+  const summary = await getEnquiryCounts();
+  if (!summary) return null;
   const counts: RfqStatusCounts = Object.fromEntries(
-    RFQ_STATUSES.map((s) => [s, 0]),
+    RFQ_STATUSES.map((s) => [s, summary.byStatus[s] ?? 0]),
   );
-
-  await Promise.all(
-    STATUS_CARD_KEYS.map(async (status) => {
-      const { count } = await supabase
-        .from("rfqs")
-        .select("*", { count: "exact", head: true })
-        .eq("status", status);
-      counts[status] = count ?? 0;
-    }),
-  );
-  counts.open = OPEN_RFQ_STATUSES.reduce((sum, s) => sum + (counts[s] ?? 0), 0);
-  const { count: all } = await supabase.from("rfqs").select("*", { count: "exact", head: true }).neq("status", "archived");
-  counts.all = all ?? 0;
-
+  counts.open = OPEN_RFQ_STATUSES.reduce((sum, s) => sum + counts[s], 0);
+  counts.all = summary.all;
   return counts;
 }
 
@@ -217,7 +196,9 @@ export async function listRfqs(
   if (filters.to) query = query.lte("submitted_at", `${filters.to}T23:59:59.999Z`);
   if (filters.hasCalculator === "0") query = query.is("calculator_type", null);
   if (filters.origin) query = query.eq("source", filters.origin);
-  if (filters.xero === "none") query = query.is("xero_quote_status", null);
+  if (filters.xero === "won") query = query.neq("status", "archived").in("xero_quote_status", ["ACCEPTED", "INVOICED"]);
+  else if (filters.xero === "not_won") query = query.or("xero_quote_status.is.null,xero_quote_status.not.in.(ACCEPTED,INVOICED)");
+  else if (filters.xero === "none") query = query.is("xero_quote_status", null);
   else if (filters.xero) query = query.eq("xero_quote_status", filters.xero);
   if (filters.source) {
     query = query.eq("enquiry_channel", filters.source);

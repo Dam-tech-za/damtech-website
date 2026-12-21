@@ -1,5 +1,3 @@
-import type { AttentionCounts } from "./attention";
-
 export type DashboardRangeId =
   | "7d"
   | "30d"
@@ -45,6 +43,8 @@ export type DashboardQuotePipelineRow = {
 export type DashboardRecentRfq = {
   id: string;
   rfqNumber: string;
+  xeroQuote: string | null;
+  xeroStatus: string | null;
   customer: string;
   service: string;
   location: string;
@@ -64,18 +64,15 @@ export type DashboardActivityItem = {
 export type DashboardMetrics = {
   /** True when the main queries failed: figures below must not be trusted. */
   loadError: boolean;
-  attention: AttentionCounts;
   rangeId: DashboardRangeId;
   rangeLabel: string;
   primary: {
     newRfqs: number;
     newRfqsDelta: number | null;
     readyForQuote: number;
-    awaitingApproval: number;
-    acceptedValue: number;
+    siteMeasurement: number;
   };
   rfqStages: DashboardStageRow[];
-  quotePipeline: DashboardQuotePipelineRow[];
   provisional: {
     linerAreaM2: number;
     tankCapacityKl: number;
@@ -85,7 +82,6 @@ export type DashboardMetrics = {
   provinces: DashboardBreakdownRow[];
   recentRfqs: DashboardRecentRfq[];
   recentActivity: DashboardActivityItem[];
-  expiringQuotesCount: number;
 };
 
 export function parseDashboardRange(

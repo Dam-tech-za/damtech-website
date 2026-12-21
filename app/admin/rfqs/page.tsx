@@ -72,7 +72,7 @@ export default async function AdminRfqsPage({ searchParams }: PageProps) {
         <AdminListMemory listPath="/admin/rfqs/" />
       </Suspense>
 
-      <RfqStatusStrip counts={statusCounts} filters={filters} />
+      {statusCounts ? <RfqStatusStrip counts={statusCounts} filters={filters} /> : <p role="status">Enquiry counts unavailable.</p>}
 
       <RfqActiveFilters filters={filters} />
 

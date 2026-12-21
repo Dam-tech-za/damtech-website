@@ -31,6 +31,8 @@ export const XERO_QUOTE_STATUSES = ["DRAFT", "SENT", "ACCEPTED", "DECLINED", "IN
 
 export function xeroStatusLabel(status: string | null | undefined): string {
   switch (status) {
+    case "won": return "Accepted or invoiced";
+    case "not_won": return "Excluding wins";
     case "DRAFT":
       return "Draft";
     case "SENT":

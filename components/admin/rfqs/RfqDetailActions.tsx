@@ -12,8 +12,6 @@ type RfqDetailActionsProps = {
   summary: RfqDeleteSummary;
   canManage: boolean;
   canDelete: boolean;
-  hasQuote: boolean;
-  canQuote: boolean;
 };
 
 function TrashIcon() {
@@ -31,8 +29,6 @@ export function RfqDetailActions({
   summary,
   canManage,
   canDelete,
-  hasQuote,
-  canQuote,
 }: RfqDetailActionsProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -43,36 +39,27 @@ export function RfqDetailActions({
     ...(canManage
       ? ([
           { id: "sep-workflow", label: "", separator: true },
-          { id: "assign", label: "Assign", href: `${detailHref}#assign` },
+          { id: "assign", label: "Assign", href: `${detailHref}#rfq-workflow` },
           {
             id: "status",
             label: "Update status",
-            href: `${detailHref}#status`,
+            href: `${detailHref}#rfq-workflow`,
           },
           {
             id: "info",
             label: "Request information",
-            href: `${detailHref}#information`,
+            href: `${detailHref}#rfq-info-request`,
           },
           {
             id: "xero-quote",
-            label: "Allocate Xero quote",
+            label: "Xero quote",
             href: `${detailHref}#rfq-xero-quote`,
           },
-          ...(canQuote && !hasQuote
-            ? [
-                {
-                  id: "convert",
-                  label: "Convert to website quote",
-                  href: `${detailHref}#rfq-prepare-quote`,
-                },
-              ]
-            : []),
           { id: "sep-close", label: "", separator: true },
           {
             id: "close",
             label: "Close enquiry",
-            href: `${detailHref}#status`,
+            href: `${detailHref}#rfq-workflow`,
             tone: "danger",
           },
         ] satisfies AdminPortalMenuItem[])

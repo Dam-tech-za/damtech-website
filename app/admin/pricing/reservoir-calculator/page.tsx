@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { canPerform } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { AdminEmptyState, AdminErrorState, AdminInfoBanner, AdminPageHeader, AdminPanel } from "@/components/admin/ui";
 import { ReservoirAnchorRow } from "@/components/admin/pricing/ReservoirAnchorRow";
 import { PricingRuleRow } from "@/components/admin/pricing/PricingRuleRow";
@@ -32,7 +33,7 @@ const qty = (n: number) => Number(n).toLocaleString("en-ZA", { maximumFractionDi
 const when = (t: string) => new Date(t).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium", timeStyle: "short" });
 
 export default async function ReservoirCalculatorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const admin = await requireAdmin({ permission: "viewCostPrices" });
+  const admin = await requireAdmin({ roles: ["owner"] });
   const canEdit = canPerform(admin.profile.role, "managePricing");
   const query = await searchParams;
   const input = parseCalcInput(query);
@@ -72,7 +73,7 @@ export default async function ReservoirCalculatorPage({ searchParams }: { search
   let whatIf: ReturnType<typeof priceFromGrid> | null = null;
   let whatIfError: string | null = null;
   if (row && input && result && Object.keys(overrides).length) {
-    const { data, error } = await db.rpc("reservoir_quote", {
+    const { data, error } = await createServiceRoleClient().rpc("reservoir_quote", {
       p_diameter: input.diameter_m,
       p_rows: input.rows,
       p_installed: input.installed,

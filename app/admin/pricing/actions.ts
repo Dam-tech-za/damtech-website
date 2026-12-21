@@ -31,7 +31,7 @@ function selectLabourSearchFields() {
 }
 
 export async function searchPricingItemsAction(q: string, itemType?: string) {
-  const admin = await assertAdmin({ permission: "manageQuotes" });
+  const admin = await assertAdmin({ permission: "managePricing" });
   const result = await searchPricingItems({
     q,
     itemType: itemType ? (itemType as PricingItemType) : undefined,

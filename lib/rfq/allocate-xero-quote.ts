@@ -9,7 +9,7 @@ import type {
   XeroQuoteSummary,
 } from "../operations/xero-bridge.ts";
 import { readAllPages } from "../operations/xero-bridge.ts";
-import type { RfqStatus } from "./statuses.ts";
+import { RFQ_STATUSES, type RfqStatus } from "./statuses.ts";
 
 const LOOKUP_STATUSES = ["SENT", "ACCEPTED", "INVOICED", "DRAFT"] as const;
 const TERMINAL_RFQ_STATUSES: RfqStatus[] = ["closed", "spam", "archived"];
@@ -155,23 +155,32 @@ export function buildAllocateXeroQuotePatch(input: {
 }):
   | { ok: true; patch: AllocateXeroQuotePatch; previousStatusKept: boolean }
   | { ok: false; error: string } {
-  const next = nextRfqStatusAfterXeroAllocation(input.currentStatus);
+  const current = RFQ_STATUSES.find((status) => status === input.currentStatus);
+  if (!current) return { ok: false, error: "Refresh this enquiry to check its current stage." };
+  const next = nextRfqStatusAfterXeroAllocation(current);
   if (!next) {
     return {
       ok: false,
       error: "Reopen this enquiry (change status away from closed, spam or archived) before allocating a quote.",
     };
   }
+  // A UUID lookup can return a deleted or declined quote. Never advance an
+  // enquiry for an unsupported state, or count a linked draft as sent.
+  const xeroStatus = input.quote.status.trim().toUpperCase();
+  if (!LOOKUP_STATUSES.some((status) => status === xeroStatus)) {
+    return { ok: false, error: "Choose a draft, sent, accepted or invoiced Xero quote." };
+  }
+  const status = xeroStatus === "DRAFT" ? current : next;
   const at = input.allocatedAt ?? new Date().toISOString();
   return {
     ok: true,
-    previousStatusKept: next === input.currentStatus,
+    previousStatusKept: status === current,
     patch: {
       xero_quote_id: input.quote.id,
       xero_quote_number: input.quote.number,
-      xero_quote_status: input.quote.status,
+      xero_quote_status: xeroStatus,
       xero_quote_allocated_at: at,
-      status: next,
+      status,
       reviewed_at: at,
     },
   };

@@ -11,9 +11,9 @@ import { normaliseEmail } from "./types.ts";
 import { RATE_LIMITS, rateLimit } from "../security/rate-limit.ts";
 
 describe("admin permissions", () => {
-  it("grants owner access to all nav items", () => {
+  it("grants owner access to the active nav items", () => {
     const items = getNavItemsForRole("owner");
-    assert.equal(items.length, 24);
+    assert.equal(items.length, 22);
     assert.ok(items.some((item) => item.id === "financials"));
     assert.ok(items.some((item) => item.id === "operations"));
     assert.ok(items.some((item) => item.id === "ops-projects"));
@@ -24,17 +24,19 @@ describe("admin permissions", () => {
     assert.ok(items.some((item) => item.id === "project-templates"));
     assert.ok(items.some((item) => item.id === "settings"));
     assert.ok(items.some((item) => item.id === "audit"));
-    assert.ok(items.some((item) => item.id === "approvals"));
-    assert.ok(items.some((item) => item.id === "automation"));
+    assert.ok(!items.some((item) => item.id === "approvals"));
+    assert.ok(!items.some((item) => item.id === "automation"));
     assert.ok(items.some((item) => item.id === "team"));
   });
 
-  it("limits approvals and automation to full-access admins", () => {
-    for (const role of ["sales", "estimator", "viewer"] as const) {
-      assert.equal(canAccessNavItem(role, "approvals"), false);
-      assert.equal(canAccessNavItem(role, "automation"), false);
+  it("restricts archive and internal calculators to the owner", () => {
+    for (const role of ["owner", "admin", "sales", "estimator", "viewer"] as const) {
+      for (const item of ["quotes", "reservoir-calculator", "reservoir-boq"] as const) {
+        assert.equal(canAccessNavItem(role, item), role === "owner");
+      }
+      assert.equal(canPerform(role, "exportQuotes"), role === "owner");
+      assert.equal(canPerform(role, "viewQuoteMargin"), role === "owner");
     }
-    assert.equal(canAccessNavItem("admin", "approvals"), true);
   });
 
   it("shows the team page to the owner only", () => {
@@ -52,13 +54,14 @@ describe("admin permissions", () => {
     assert.equal(canAccessNavItem("sales", "liner-courier"), true);
   });
 
-  it("allows sales to manage quotes but not approve", () => {
-    assert.equal(canPerform("sales", "manageQuotes"), true);
-    assert.equal(canPerform("sales", "approveQuotes"), false);
-    assert.equal(canPerform("admin", "approveQuotes"), true);
-    assert.equal(canPerform("sales", "sendQuotes"), true);
-    assert.equal(canPerform("estimator", "viewQuoteMargin"), true);
-    assert.equal(canPerform("sales", "viewQuoteMargin"), false);
+  it("keeps local quote creation, approval, sending and auto-send closed for all roles", () => {
+    for (const role of ["owner", "admin", "sales", "estimator", "viewer"] as const) {
+      assert.equal(canAccessNavItem(role, "approvals"), false);
+      assert.equal(canAccessNavItem(role, "automation"), false);
+      for (const permission of ["approveQuotes", "manageQuotes", "sendQuotes", "manageQuoteNumbering"] as const) {
+        assert.equal(canPerform(role, permission), false);
+      }
+    }
   });
 
   it("compares role ranks", () => {

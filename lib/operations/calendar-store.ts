@@ -21,10 +21,11 @@ export type BacklogProject = {
   stage: string;
   crew: string | null;
   scheduled_start: string | null;
+  needs_review: boolean;
   warnings: string[];
 };
 
-export type ProjectOption = { id: string; title: string; customer_name: string | null; site_town: string | null; warnings: string[] };
+export type ProjectOption = { id: string; title: string; customer_name: string | null; site_town: string | null; needs_review: boolean; warnings: string[] };
 
 export type CalendarLoad =
   | { state: "not_installed" }
@@ -46,6 +47,7 @@ type ProjectRow = {
   stage: string;
   crew: string | null;
   on_hold: boolean;
+  needs_review: boolean;
   payment_status: string | null;
   is_supply_only: boolean;
   materials_by_client: boolean | null;
@@ -76,7 +78,7 @@ export async function loadCalendar(db: SupabaseClient, fromDate: string, toDateE
       .limit(1000),
     db
       .from("ops_projects")
-      .select("id, title, customer_name, site_town, stage, crew, on_hold, payment_status, is_supply_only, materials_by_client, scheduled_start, archived_at")
+      .select("id, title, customer_name, site_town, stage, crew, on_hold, needs_review, payment_status, is_supply_only, materials_by_client, scheduled_start, archived_at")
       .is("archived_at", null)
       .order("title")
       .limit(500),
@@ -110,6 +112,7 @@ export async function loadCalendar(db: SupabaseClient, fromDate: string, toDateE
     const base = readinessWarnings({
       stage: p.stage,
       on_hold: p.on_hold,
+      needs_review: p.needs_review,
       payment_status: p.payment_status,
       is_supply_only: p.is_supply_only,
       materials_by_client: Boolean(p.materials_by_client),
@@ -151,11 +154,12 @@ export async function loadCalendar(db: SupabaseClient, fromDate: string, toDateE
         stage: p.stage,
         crew: p.crew,
         scheduled_start: p.scheduled_start,
+        needs_review: p.needs_review,
         warnings: warningsFor(p),
       })),
     projects: projectRows
       .filter((p) => p.stage !== "completed")
-      .map((p) => ({ id: p.id, title: p.title, customer_name: p.customer_name, site_town: p.site_town, warnings: warningsFor(p) })),
+      .map((p) => ({ id: p.id, title: p.title, customer_name: p.customer_name, site_town: p.site_town, needs_review: p.needs_review, warnings: warningsFor(p) })),
     outlookCalendars: outlook.count ?? 0,
   };
 }

@@ -11,6 +11,9 @@ import {
 } from "@/lib/admin/action-state";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { adminOpsDb, isMissingColumnError } from "@/lib/operations/admin-db";
+import { isAssignableLead, parseLeadAssignment } from "@/lib/operations/lead-assignment";
+import { projectReadBlocked } from "@/lib/mobile/scope-store";
+import { reviewBlocksStage } from "@/lib/operations/project-review";
 import { isProjectGroup, isLinkedToXero, stageForGroup } from "@/lib/operations/board";
 import { locationFromXeroCity, fillFromXeroContact, type XeroContactExtras } from "@/lib/operations/xero-contact";
 import { getXeroDocumentWithContact, type XeroDocumentKind } from "@/lib/operations/xero-document";
@@ -182,31 +185,64 @@ export async function createProjectAction(_prev: AdminActionState, formData: For
 // People, client supplies, OneDrive, Xero numbers
 // ---------------------------------------------------------------------------
 
+/** Dedicated submit only. Neither a text lead edit nor saving the customer may change staff access. */
+export async function assignProjectLeadAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  try {
+    const { db, admin, who } = await actor();
+    const assignment = parseLeadAssignment(admin.profile.role, formData);
+    if (!assignment) return actionFailure("Choose a valid project and staff account.");
+    const { id, before, next } = assignment;
+    const blocked = await projectReadBlocked(db, admin, id);
+    if (blocked) return actionFailure(blocked);
+    if (before === next) return actionFailure("Choose a different project lead.");
+    if (next) {
+      const { data: profile, error } = await db.from("admin_profiles")
+        .select("role, is_active").eq("id", next).maybeSingle();
+      if (error) throw error;
+      if (!profile || !isAssignableLead(profile)) return actionFailure("Choose an active staff account with project access.");
+    }
+    // Compare the exact previous assignment even for an initially unassigned job.
+    const update = db.from("ops_projects").update({ project_lead_id: next })
+      .eq("id", id).is("archived_at", null).neq("stage", "completed");
+    const { data, error } = await (before ? update.eq("project_lead_id", before) : update.is("project_lead_id", null))
+      .select("id").maybeSingle();
+    if (error) throw error;
+    if (!data) return actionFailure("The project or assignment changed. Refresh before assigning a lead.");
+    await log(db, id, who, "people.updated", next ? "Project lead account assigned" : "Project lead account removed",
+      { previous_lead_id: before, project_lead_id: next });
+    refresh(id);
+    revalidatePath("/admin/");
+    revalidatePath("/admin/today/");
+    return actionSuccess(next ? "Project lead assigned." : "Project lead account removed.");
+  } catch (error) {
+    return fail("assign project lead", error);
+  }
+}
+
 export async function updateProjectPeopleAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const id = text(formData, "id", 64);
   if (!UUID.test(id)) return actionFailure("This project could not be found.");
-  const lead = text(formData, "project_lead_id", 64);
-  if (lead && !UUID.test(lead)) return actionFailure("Choose a project lead.");
   const onedrive = httpsUrl(optionalText(formData, "onedrive_url", 1000));
   if (onedrive === "invalid") return actionFailure("The OneDrive link must start with https://.");
   const title = text(formData, "title", 200);
   const customer = text(formData, "customer_name", 200);
   if (!title || !customer) return actionFailure("The project name and customer are required.");
   try {
-    const { db, who } = await actor();
+    const { db, admin, who } = await actor();
+    const blocked = await projectReadBlocked(db, admin, id);
+    if (blocked) return actionFailure(blocked);
     const { error } = await db
       .from("ops_projects")
       .update({
         title,
         customer_name: customer,
-        project_lead_id: lead || null,
         next_action_owner: optionalText(formData, "next_action_owner", 120),
         materials_by_client: formData.get("materials_by_client") === "on",
         onedrive_url: onedrive,
       })
       .eq("id", id);
     if (error) throw error;
-    await log(db, id, who, "people.updated", "Name, lead, owner or OneDrive folder updated");
+    await log(db, id, who, "people.updated", "Name, action owner or OneDrive folder updated");
     refresh(id);
     return actionSuccess("Saved.");
   } catch (error) {
@@ -713,6 +749,14 @@ export async function createProjectFromXeroAction(_prev: AdminActionState, formD
       if (!["ACCEPTED", "INVOICED"].includes(String(detail.status).toUpperCase())) {
         return actionFailure(`${detail.number} is ${String(detail.status).toLowerCase()} in Xero. Mark it accepted in Xero first.`);
       }
+      const claims = await db.from("ops_projects").select("id, xero_contact_id")
+        .contains("xero_quote_numbers", [detail.number]).limit(2);
+      if (claims.error) throw claims.error;
+      const owner = claims.data?.[0];
+      if (detail.id !== xeroId || (claims.data?.length ?? 0) > 1 ||
+          (owner?.xero_contact_id && owner.xero_contact_id !== detail.contact_id)) {
+        return actionFailure("Check the quote number and customer in Xero. The project match is uncertain.");
+      }
       const { data, error } = await db.rpc("ops_import_accepted_quote", { p: buildQuoteImportPayload(detail, today) });
       if (error) throw error;
       const row = (Array.isArray(data) ? data[0] : data) as { result_project_id: string; result_created: boolean } | null;
@@ -862,7 +906,8 @@ async function applyXeroExtrasFromRow(
   void options.contactName; // Name lookup is forbidden (caused K&S49 overwrite).
   const patch: Record<string, unknown> = {};
   if (options.created && isProjectGroup(options.group) && options.group !== "awaiting") {
-    patch.stage = stageForGroup(options.group);
+    const next = stageForGroup(options.group);
+    if (!reviewBlocksStage(true, next)) patch.stage = next;
   }
   const bridge = bridgeOrNull();
   // Contact extras only through the document: its ContactID, then that contact.
@@ -1012,10 +1057,11 @@ export async function duplicateProjectsAction(_prev: AdminActionState, formData:
             : {}),
           one_way_km: row.one_way_km,
           scope: row.scope,
-          stage: row.stage === "completed" ? "planning" : row.stage,
+          stage: reviewBlocksStage(true, row.stage) ? "planning" : row.stage,
           next_action: "Fill in the site, scope and dates",
           next_action_due: today,
-          project_lead_id: row.project_lead_id,
+          // A copied job is unassigned until a manager selects its lead.
+          project_lead_id: null,
           crew: row.crew,
           source: "manual",
           needs_review: true,
@@ -1100,7 +1146,7 @@ export async function bulkMoveProjectsAction(_prev: AdminActionState, formData: 
     const { db, admin, who } = await actor();
     const { data, error } = await db
       .from("ops_projects")
-      .select("id, stage, is_supply_only, payment_status, next_action, next_action_due")
+      .select("id, stage, needs_review, is_supply_only, payment_status, next_action, next_action_due")
       .in("id", ids);
     if (error) throw error;
     const failures: string[] = [];
@@ -1158,6 +1204,12 @@ export async function linkProjectToXeroQuoteAction(_prev: AdminActionState, form
     const detail = await bridge.call<XeroQuoteDetail>("get_quote", { quote_id: xeroId });
     const number = String(detail.number ?? "").toUpperCase();
     if (!number) return actionFailure("That quote has no number in Xero.");
+    if (detail.id !== xeroId || !["ACCEPTED", "INVOICED"].includes(String(detail.status).toUpperCase())) {
+      return actionFailure("Select an accepted or invoiced Xero quote.");
+    }
+    if (project.xero_contact_id && project.xero_contact_id !== detail.contact_id) {
+      return actionFailure("The Xero contact differs. Check the customer before linking this quote.");
+    }
     const { data: clash, error: clashError } = await db.from("ops_projects").select("title").overlaps("xero_quote_numbers", [number]).neq("id", id).limit(1);
     if (clashError) throw clashError;
     if (clash?.length) return actionFailure(`${number} already belongs to “${clash[0].title}”.`);

@@ -1,12 +1,6 @@
-import { createHash } from "node:crypto";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { hashPublicQuoteToken } from "./token";
-import { writeQuoteEvent } from "./events";
 import { daysRemaining, isQuoteExpiredByDate, normaliseQuoteStatus } from "./types";
-import { sendCustomerQuoteEmail, sendInternalQuoteNotification } from "./email";
-import { hashIpForAcceptance, summariseUserAgent } from "./token";
-import { acceptQuoteSchema, rejectQuoteSchema } from "./schema";
-import { formatZar } from "@/lib/estimating/money";
 import { formatQuoteNumber } from "./types";
 import { pickCustomerContent } from "./content-sections";
 
@@ -44,7 +38,6 @@ export type PublicQuoteView = {
   companyPhone: string | null;
   companyEmail: string | null;
   hasPdf: boolean;
-  canRespond: boolean;
 };
 
 async function resolveQuoteByToken(token: string) {
@@ -142,20 +135,17 @@ function toPublicView(
     companyPhone: (companySnapshot.phone as string | null) ?? null,
     companyEmail: (companySnapshot.email as string | null) ?? null,
     hasPdf: Boolean(quote.pdf_storage_path),
-    canRespond:
-      !expired && (status === "sent" || status === "viewed"),
   };
 }
 
 export async function loadPublicQuote(
   token: string,
-  options: { recordView?: boolean } = {},
 ): Promise<{ ok: true; view: PublicQuoteView; quoteId: string } | { ok: false; error: string }> {
   const resolved = await resolveQuoteByToken(token);
   if (!resolved) return { ok: false, error: "Quotation not found or link expired." };
 
   const { service, quote } = resolved;
-  const { data: lines } = await service
+  const { data: lines, error } = await service
     .from("quote_line_items")
     .select(
       "item_code, description, quantity, unit, sell_unit_price, line_total_ex_vat, line_type, sort_order",
@@ -163,28 +153,7 @@ export async function loadPublicQuote(
     .eq("quote_id", quote.id)
     .order("sort_order");
 
-  if (options.recordView) {
-    const status = normaliseQuoteStatus(String(quote.status));
-    if (status === "sent" || (status === "viewed" && !quote.first_viewed_at)) {
-      const patch: Record<string, unknown> = {};
-      if (!quote.first_viewed_at) {
-        patch.first_viewed_at = new Date().toISOString();
-      }
-      if (status === "sent") {
-        patch.status = "viewed";
-      }
-      if (Object.keys(patch).length) {
-        await service.from("quotes").update(patch).eq("id", quote.id);
-        await writeQuoteEvent(service, {
-          quoteId: quote.id,
-          eventType: "viewed",
-          actorType: "customer",
-          metadata: { via: "public_token" },
-        });
-      }
-    }
-  }
-
+  if (error) return { ok: false, error: "Quotation unavailable." };
   return {
     ok: true,
     quoteId: quote.id,
@@ -216,165 +185,4 @@ export async function getPublicQuotePdf(
     Number(resolved.quote.revision_number ?? 0),
   ).fileSlug;
   return { ok: true, buffer, fileName };
-}
-
-export async function acceptPublicQuote(
-  token: string,
-  raw: unknown,
-  requestMeta: { ip?: string | null; userAgent?: string | null },
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const parsed = acceptQuoteSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid acceptance." };
-  }
-
-  const resolved = await resolveQuoteByToken(token);
-  if (!resolved) return { ok: false, error: "Quotation not found or link expired." };
-
-  const status = normaliseQuoteStatus(String(resolved.quote.status));
-  if (status !== "sent" && status !== "viewed") {
-    return { ok: false, error: "This quotation can no longer be accepted." };
-  }
-  if (isQuoteExpiredByDate(String(resolved.quote.valid_until), status)) {
-    return { ok: false, error: "This quotation has expired." };
-  }
-
-  const snapshotHash = createHash("sha256")
-    .update(
-      JSON.stringify({
-        id: resolved.quote.id,
-        total: resolved.quote.total_inc_vat,
-        revision: resolved.quote.revision_number,
-        validUntil: resolved.quote.valid_until,
-      }),
-    )
-    .digest("hex");
-
-  const acceptanceMetadata = {
-    acceptorName: parsed.data.acceptorName,
-    jobTitle: parsed.data.jobTitle ?? null,
-    purchaseOrder: parsed.data.purchaseOrder ?? null,
-    note: parsed.data.note ?? null,
-    ipHash: hashIpForAcceptance(requestMeta.ip),
-    userAgentSummary: summariseUserAgent(requestMeta.userAgent),
-    quoteSnapshotHash: snapshotHash,
-    wording: "Electronic quotation acceptance",
-  };
-
-  const { error } = await resolved.service
-    .from("quotes")
-    .update({
-      status: "accepted",
-      accepted_at: new Date().toISOString(),
-      acceptance_metadata: acceptanceMetadata,
-    })
-    .eq("id", resolved.quote.id);
-
-  if (error) return { ok: false, error: "Unable to record acceptance." };
-
-  await writeQuoteEvent(resolved.service, {
-    quoteId: resolved.quote.id,
-    eventType: "accepted",
-    actorType: "customer",
-    metadata: {
-      acceptorName: parsed.data.acceptorName,
-      quoteSnapshotHash: snapshotHash,
-    },
-  });
-
-  const display = formatQuoteNumber(
-    String(resolved.quote.quote_number),
-    Number(resolved.quote.revision_number ?? 0),
-  );
-
-  await sendInternalQuoteNotification({
-    subject: `Quote accepted: ${display.label}`,
-    body: [
-      `Quote ${display.label} was accepted.`,
-      `Acceptor: ${parsed.data.acceptorName}`,
-      `Total: ${formatZar(Number(resolved.quote.total_inc_vat))}`,
-    ].join("\n"),
-  });
-
-  if (resolved.quote.email) {
-    await sendCustomerQuoteEmail({
-      to: String(resolved.quote.email),
-      customerName: parsed.data.acceptorName,
-      quoteNumber: String(resolved.quote.quote_number),
-      revisionNumber: Number(resolved.quote.revision_number ?? 0),
-      projectTitle: String(resolved.quote.title),
-      totalIncVat: Number(resolved.quote.total_inc_vat),
-      validUntil: String(resolved.quote.valid_until),
-      message:
-        "Thank you. We have recorded your electronic quotation acceptance and the Damtech team will be in touch.",
-      secureUrl: `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://www.dam-tech.co.za"}/q/${token}/accepted/`,
-      pdf: null,
-    });
-  }
-
-  return { ok: true };
-}
-
-export async function rejectPublicQuote(
-  token: string,
-  raw: unknown,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const parsed = rejectQuoteSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid rejection." };
-  }
-
-  const resolved = await resolveQuoteByToken(token);
-  if (!resolved) return { ok: false, error: "Quotation not found or link expired." };
-
-  const status = normaliseQuoteStatus(String(resolved.quote.status));
-  if (status !== "sent" && status !== "viewed") {
-    return { ok: false, error: "This quotation can no longer be rejected." };
-  }
-
-  const { error } = await resolved.service
-    .from("quotes")
-    .update({
-      status: "rejected",
-      rejected_at: new Date().toISOString(),
-      rejection_reason: parsed.data.reason ?? null,
-      metadata: {
-        ...(typeof resolved.quote.metadata === "object" && resolved.quote.metadata
-          ? (resolved.quote.metadata as object)
-          : {}),
-        requestRevision: Boolean(parsed.data.requestRevision),
-      },
-    })
-    .eq("id", resolved.quote.id);
-
-  if (error) return { ok: false, error: "Unable to record rejection." };
-
-  await writeQuoteEvent(resolved.service, {
-    quoteId: resolved.quote.id,
-    eventType: "rejected",
-    actorType: "customer",
-    metadata: {
-      requestRevision: Boolean(parsed.data.requestRevision),
-      // Reason kept internal — not returned on public pages
-      hasReason: Boolean(parsed.data.reason?.trim()),
-    },
-  });
-
-  const display = formatQuoteNumber(
-    String(resolved.quote.quote_number),
-    Number(resolved.quote.revision_number ?? 0),
-  );
-
-  await sendInternalQuoteNotification({
-    subject: `Quote rejected: ${display.label}`,
-    body: [
-      `Quote ${display.label} was rejected.`,
-      parsed.data.requestRevision ? "Customer requested a revision." : "",
-      parsed.data.reason ? `Reason: ${parsed.data.reason}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n"),
-  });
-
-  return { ok: true };
 }

@@ -150,6 +150,8 @@ export function RfqAdvancedFiltersTrigger({
               <AdminSelect name="xero" defaultValue={filters.xero ?? ""}>
                 <option value="">Any</option>
                 <option value="none">No Xero quote</option>
+                <option value="won">Accepted or invoiced</option>
+                <option value="not_won">Excluding wins</option>
                 {XERO_QUOTE_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {xeroStatusLabel(status)}

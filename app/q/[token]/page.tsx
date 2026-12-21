@@ -6,7 +6,6 @@ import { loadPublicQuote } from "@/lib/quotes/public";
 import { formatZar } from "@/lib/estimating/money";
 import { formatQuoteNumber } from "@/lib/quotes/types";
 import { rateLimit, RATE_LIMITS } from "@/lib/security/rate-limit";
-import { PublicQuoteActions } from "@/components/public/PublicQuoteActions";
 
 type PageProps = { params: Promise<{ token: string }> };
 
@@ -47,7 +46,7 @@ export default async function PublicQuotePage({ params }: PageProps) {
     );
   }
 
-  const loaded = await loadPublicQuote(token, { recordView: true });
+  const loaded = await loadPublicQuote(token);
   if (!loaded.ok) notFound();
 
   const view = loaded.view;
@@ -75,7 +74,7 @@ export default async function PublicQuotePage({ params }: PageProps) {
         ) : null}
         <p>
           Issue {view.issueDate} · Valid until {view.validUntil}
-          {view.expired ? " · Expired" : ` · ${view.daysRemaining} day(s) remaining`}
+          {view.expired ? " · Expired" : null}
         </p>
       </section>
 
@@ -169,13 +168,7 @@ export default async function PublicQuotePage({ params }: PageProps) {
             Contact Damtech
           </a>
         ) : null}
-        {view.canRespond ? <PublicQuoteActions token={token} /> : null}
-        {!view.canRespond ? (
-          <p>
-            This quotation is {view.status}
-            {view.expired ? " / expired" : ""}.
-          </p>
-        ) : null}
+        <p>This is an archived quotation. Contact Damtech for current pricing or changes.</p>
       </section>
     </div>
   );

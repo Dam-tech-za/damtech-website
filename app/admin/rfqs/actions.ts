@@ -8,7 +8,6 @@ import { XeroBridgeError } from "@/lib/operations/xero-bridge";
 import { buildCreateContactPayload, type CreateContactResult } from "@/lib/rfq/xero-contact-payload";
 import { createClient } from "@/lib/supabase/server";
 import { RFQ_STATUSES, type RfqStatus } from "@/lib/rfq/schema";
-import { convertRfqToQuote } from "@/lib/rfq/convert-to-quote";
 import { confirmRfqAsset, overrideRfqAssetQuantities } from "@/lib/rfq/estimator";
 import {
   createInformationRequest,
@@ -305,32 +304,6 @@ export async function bulkAssignRfqAction(formData: FormData): Promise<{
   return { ok: true };
 }
 
-export async function convertRfqAction(formData: FormData): Promise<void> {
-  const rfqId = String(formData.get("rfqId") ?? "");
-  const force = String(formData.get("forceSecond") ?? "") === "1";
-  const allowUnconfirmed = String(formData.get("allowUnconfirmed") ?? "") === "1";
-  const acknowledgeSiteMeasurement =
-    String(formData.get("acknowledgeSiteMeasurement") ?? "") === "1";
-  if (!rfqId) return;
-
-  const result = await convertRfqToQuote(rfqId, {
-    forceSecondQuote: force,
-    allowUnconfirmed,
-    acknowledgeSiteMeasurement,
-  });
-  if (!result.ok) {
-    console.error("[rfq] convert failed:", result.error);
-    redirect(
-      `/admin/rfqs/${rfqId}/?convertError=${encodeURIComponent(result.error)}`,
-    );
-  }
-
-  revalidatePath("/admin/rfqs/");
-  revalidatePath(`/admin/rfqs/${rfqId}/`);
-  revalidatePath("/admin/quotes/");
-  redirect(`/admin/quotes/${result.quoteId}/edit/`);
-}
-
 export async function confirmRfqAssetAction(formData: FormData): Promise<void> {
   const assetId = String(formData.get("assetId") ?? "");
   const rfqId = String(formData.get("rfqId") ?? "");
@@ -452,12 +425,6 @@ export async function updateMeasurementScheduleAction(
   return actionSuccess("Measurement schedule saved.");
 }
 
-export async function prepareQuoteSuggestionsAction(
-  formData: FormData,
-): Promise<void> {
-  await convertRfqAction(formData);
-}
-
 export async function allocateXeroQuoteAction(
   _prev: AdminActionState,
   formData: FormData,
@@ -503,29 +470,38 @@ export async function allocateXeroQuoteAction(
       before.xero_quote_id &&
       before.xero_quote_id !== resolved.quote.id
     ) {
-      // Replacing an existing link is allowed; uniqueness is on the new id.
+      return actionFailure("This enquiry already has a Xero quote. Refresh it before changing the link.");
     }
 
-    const { data: conflict } = await supabase
+    const { data: conflict, error: conflictError } = await supabase
       .from("rfqs")
       .select("id, rfq_number")
       .eq("xero_quote_id", resolved.quote.id)
       .neq("id", rfqId)
       .maybeSingle();
+    if (conflictError) return actionFailure(describeActionError(conflictError));
     if (conflict) {
       return actionFailure(
         `${resolved.quote.number} is already linked to ${conflict.rfq_number}.`,
       );
     }
 
-    const { error } = await supabase
+    const update = supabase
       .from("rfqs")
       .update(built.patch)
-      .eq("id", rfqId);
+      .eq("id", rfqId)
+      .eq("status", before.status);
+    const { data: linked, error } = await (before.xero_quote_id
+      ? update.eq("xero_quote_id", before.xero_quote_id)
+      : update.is("xero_quote_id", null))
+      .select("id")
+      .maybeSingle();
     if (error) {
       console.error("[rfq] allocate update failed:", error.message);
       return actionFailure(describeActionError(error));
     }
+
+    if (!linked) return actionFailure("This enquiry changed while Xero was being checked. Refresh and try again.");
 
     const statusNote =
       built.patch.status === before.status

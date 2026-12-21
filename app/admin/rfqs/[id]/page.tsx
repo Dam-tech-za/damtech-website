@@ -5,8 +5,7 @@ import { canAccessNavItem, canPerform } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { RFQ_STATUSES } from "@/lib/rfq/schema";
 import { INFO_REQUEST_FIELDS } from "@/lib/rfq/statuses";
-import { HDPE_DISCLAIMER } from "@/lib/estimating/hdpe";
-import { suggestQuoteLinesFromAssets } from "@/lib/rfq/quote-suggestions";
+import { xeroStatusLabel } from "@/lib/rfq/origin";
 import {
   formatQuantitySummaries,
   summariseAssetQuantities,
@@ -16,7 +15,6 @@ import {
   allocateXeroQuoteAction,
   assignRfqAction,
   clearXeroQuoteAllocationAction,
-  convertRfqAction,
   createInfoRequestAction,
   updateMeasurementScheduleAction,
   updateRfqStatusAction,
@@ -55,7 +53,6 @@ import {
   AdminPanel,
   AdminSelect,
   AdminStatusBadge,
-  AdminTable,
   AdminTabs,
   AdminTextarea,
 } from "@/components/admin/ui";
@@ -71,7 +68,6 @@ const RFQ_SECTION_TABS = [
 type PageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
-    convertError?: string;
     assetError?: string;
     infoError?: string;
     infoLink?: string;
@@ -88,7 +84,6 @@ export default async function AdminRfqDetailPage({
   }
   const canManage = canPerform(admin.profile.role, "manageRfqs");
   const canDelete = canPerform(admin.profile.role, "deleteRfqs");
-  const canQuote = canPerform(admin.profile.role, "manageQuotes");
   const { id } = await params;
   const query = await searchParams;
   const supabase = await createClient();
@@ -106,7 +101,6 @@ export default async function AdminRfqDetailPage({
     { data: events },
     { data: attachments },
     { data: staff },
-    { data: quote },
     { data: assets },
     { data: infoRequests },
     { data: communications },
@@ -126,13 +120,6 @@ export default async function AdminRfqDetailPage({
       .select("id, email, full_name")
       .eq("is_active", true)
       .order("email"),
-    rfq.converted_quote_id
-      ? supabase
-          .from("quotes")
-          .select("id, quote_number, status")
-          .eq("id", rfq.converted_quote_id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
     supabase
       .from("rfq_assets")
       .select("*")
@@ -189,11 +176,6 @@ export default async function AdminRfqDetailPage({
       }> };
   const quantitySummary = summariseAssetQuantities(assetRows);
   const quantityLines = formatQuantitySummaries(quantitySummary);
-  const previewSuggestions = suggestQuoteLinesFromAssets(assetRows, {
-    travelKm: Number(rfq.measurement_travel_km) || null,
-    trips: 1,
-  });
-
   const signedAttachments = await Promise.all(
     (attachments ?? []).map(async (file) => {
       const { data } = await supabase.storage
@@ -264,11 +246,6 @@ export default async function AdminRfqDetailPage({
                 Xero {rfq.xero_quote_number}
               </AdminButton>
             ) : null}
-            {quote ? (
-              <AdminButton href={`/admin/quotes/${quote.id}/edit/`} variant="secondary">
-                Open quote {quote.quote_number}
-              </AdminButton>
-            ) : null}
             {canManage || canDelete ? (
               <RfqDetailActions
                 summary={{
@@ -282,17 +259,12 @@ export default async function AdminRfqDetailPage({
                 }}
                 canManage={canManage}
                 canDelete={canDelete}
-                hasQuote={Boolean(quote)}
-                canQuote={canQuote}
               />
             ) : null}
           </>
         }
       />
 
-      {query.convertError ? (
-        <AdminFieldError>{query.convertError}</AdminFieldError>
-      ) : null}
       {query.assetError ? (
         <AdminFieldError>{query.assetError}</AdminFieldError>
       ) : null}
@@ -372,7 +344,6 @@ export default async function AdminRfqDetailPage({
                   "note_added",
                   "information_requested",
                   "customer_response_received",
-                  "converted_to_quote",
                 ].includes(e.event_type),
               )
               .slice(0, 12)
@@ -508,8 +479,8 @@ export default async function AdminRfqDetailPage({
           title="Assets & measurements"
           description={
             isSimpleLead
-              ? "Simple public quotes start without assets. Enrich when more detail arrives."
-              : "Public calculations are provisional. Confirm before quoting."
+              ? "Add site measurements when the customer provides more details."
+              : "Check submitted measurements before quoting in Xero."
           }
         >
           {isSimpleLead ? (
@@ -543,11 +514,13 @@ export default async function AdminRfqDetailPage({
           )}
         </AdminPanel>
 
-        <CalculatorResultsPanel
-          calculatorType={rfq.calculator_type}
-          inputs={rfq.calculator_input as Record<string, unknown> | null}
-          results={rfq.calculator_result as Record<string, unknown> | null}
-        />
+        {rfq.calculator_type || rfq.calculator_input || rfq.calculator_result ? (
+          <CalculatorResultsPanel
+            calculatorType={rfq.calculator_type}
+            inputs={rfq.calculator_input as Record<string, unknown> | null}
+            results={rfq.calculator_result as Record<string, unknown> | null}
+          />
+        ) : null}
 
         <AdminPanel id="rfq-attachments" title="Attachments">
           {signedAttachments.length === 0 ? (
@@ -584,11 +557,11 @@ export default async function AdminRfqDetailPage({
           )}
         </AdminPanel>
 
-        {canManage ? (
+        {canManage || rfq.xero_quote_number ? (
           <AdminPanel
             id="rfq-xero-quote"
             title="Xero quote"
-            description="After you send the quote in Xero, enter its number here. That marks the enquiry as attended (Quote sent)."
+            description={!rfq.xero_quote_number ? "Create and send the quote in Xero, then link its number to this enquiry." : undefined}
           >
             {rfq.xero_quote_number ? (
               <div className="admin-stack-form">
@@ -596,21 +569,23 @@ export default async function AdminRfqDetailPage({
                   Linked{" "}
                   <strong>{rfq.xero_quote_number}</strong>
                   {rfq.xero_quote_status
-                    ? ` · Xero status ${rfq.xero_quote_status}`
-                    : null}
+                    ? ` · ${xeroStatusLabel(rfq.xero_quote_status)}`
+                    : " · Status pending"}
                   {rfq.xero_quote_allocated_at
                     ? ` · allocated ${new Date(rfq.xero_quote_allocated_at).toLocaleString("en-ZA")}`
                     : null}
                 </p>
-                <AdminActionForm
-                  action={clearXeroQuoteAllocationAction}
-                  confirmMessage={`Clear the link to ${rfq.xero_quote_number}? The enquiry stays in the inbox; status goes back to Reviewing if it was Quote sent.`}
-                >
-                  <input type="hidden" name="rfqId" value={rfq.id} />
-                  <AdminSubmitButton variant="secondary">
-                    Clear Xero link
-                  </AdminSubmitButton>
-                </AdminActionForm>
+                {canManage ? (
+                  <AdminActionForm
+                    action={clearXeroQuoteAllocationAction}
+                    confirmMessage={`Clear the link to ${rfq.xero_quote_number}? The enquiry stays in the inbox; status goes back to Reviewing if it was Quote sent.`}
+                  >
+                    <input type="hidden" name="rfqId" value={rfq.id} />
+                    <AdminSubmitButton variant="secondary">
+                      Clear Xero link
+                    </AdminSubmitButton>
+                  </AdminActionForm>
+                ) : null}
               </div>
             ) : xeroBridgeConfigFromEnv() ? (
               <AdminActionForm action={allocateXeroQuoteAction} className="admin-inline-form">
@@ -622,13 +597,13 @@ export default async function AdminRfqDetailPage({
                   required
                 />
                 <AdminSubmitButton pendingLabel="Checking Xero…">
-                  Allocate & mark attended
+                  Link Xero quote
                 </AdminSubmitButton>
               </AdminActionForm>
             ) : (
               <AdminEmptyState
                 title="Xero is not connected on this server."
-                description="Set XERO_BRIDGE_API_KEY (same key that powers Financials), then refresh this page."
+                description="Ask the owner to check the Xero connection."
               />
             )}
           </AdminPanel>
@@ -636,6 +611,7 @@ export default async function AdminRfqDetailPage({
 
         {canManage ? (
           <AdminPanel
+            id="rfq-workflow"
             title="Status, assignment & close"
             description="Move the enquiry along as you work on it so the overview shows what still needs attention."
           >
@@ -804,73 +780,6 @@ export default async function AdminRfqDetailPage({
           </AdminPanel>
         ) : null}
 
-        {canQuote ? (
-        <AdminPanel
-          id="rfq-prepare-quote"
-          title="Prepare quote"
-          description="Generates editable draft line suggestions. Does not send a quote. Lines without catalogue prices are flagged PRICE REQUIRED — approval is blocked until resolved."
-        >
-            {previewSuggestions.length ? (
-              <AdminTable caption="Quote line suggestions">
-                  <thead>
-                    <tr>
-                      <th>Suggestion</th>
-                      <th>Qty</th>
-                      <th>Unit</th>
-                      <th>Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewSuggestions.map((line, index) => (
-                      <tr key={`${line.itemCode}-${index}`}>
-                        <td>{line.description}</td>
-                        <td>{line.quantity}</td>
-                        <td>{line.unit}</td>
-                        <td>
-                          {line.priceRequired ? (
-                            <AdminFieldError>PRICE REQUIRED</AdminFieldError>
-                          ) : (
-                            line.sellUnitPrice
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-              </AdminTable>
-            ) : (
-              <AdminHelpText>No asset-based suggestions yet.</AdminHelpText>
-            )}
-            <form action={convertRfqAction} className="admin-stack-form">
-              <input type="hidden" name="rfqId" value={rfq.id} />
-              <AdminCheckbox
-                name="allowUnconfirmed"
-                value="1"
-                label="Explicitly allow unconfirmed assets"
-              />
-              <AdminCheckbox
-                name="acknowledgeSiteMeasurement"
-                value="1"
-                label="Acknowledge unresolved site-measurement requirements"
-              />
-              <AdminSubmitButton pendingLabel="Preparing draft…">
-                Prepare quote / convert to draft
-              </AdminSubmitButton>
-            </form>
-            {rfq.status === "converted" ? (
-              <form action={convertRfqAction} className="admin-inline-form">
-                <input type="hidden" name="rfqId" value={rfq.id} />
-                <input type="hidden" name="forceSecond" value="1" />
-                <input type="hidden" name="allowUnconfirmed" value="1" />
-                <input type="hidden" name="acknowledgeSiteMeasurement" value="1" />
-                <AdminButton type="submit" variant="secondary">
-                  Create additional quotation deliberately
-                </AdminButton>
-              </form>
-            ) : null}
-            <p className="admin-disclaimer">{HDPE_DISCLAIMER}</p>
-          </AdminPanel>
-        ) : null}
-
         <AdminPanel id="rfq-communication" title="Notifications">
           {(communications ?? []).length === 0 ? (
             <AdminEmptyState
@@ -1005,13 +914,11 @@ export default async function AdminRfqDetailPage({
                 </dd>
               </div>
               <div>
-                <dt>Conversion readiness</dt>
+                <dt>Xero quote</dt>
                 <dd>
-                  {quote
-                    ? "Already converted"
-                    : rfq.status === "ready_for_quote"
-                      ? "Ready for quote"
-                      : "Needs review"}
+                  {rfq.xero_quote_number
+                    ? <Link href="#rfq-xero-quote">{rfq.xero_quote_number} · {xeroStatusLabel(rfq.xero_quote_status) || "Status pending"}</Link>
+                    : rfq.status === "ready_for_quote" ? "Ready for Xero" : "No linked quote"}
                 </dd>
               </div>
             </dl>
@@ -1028,11 +935,6 @@ export default async function AdminRfqDetailPage({
                   variant="secondary"
                 >
                   Schedule measurement
-                </AdminButton>
-              ) : null}
-              {canQuote && !quote ? (
-                <AdminButton href="#rfq-prepare-quote" size="sm" variant="secondary">
-                  Make a website quote
                 </AdminButton>
               ) : null}
             </div>

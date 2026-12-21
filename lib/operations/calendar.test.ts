@@ -241,3 +241,15 @@ describe("next on site (board)", () => {
     assert.equal(shortSaDay("2026-11-03T23:30:00Z"), "Wed 4 Nov");
   });
 });
+
+describe("project review and booking readiness", () => {
+  const p = { stage: "awaiting_deposit", on_hold: false, payment_status: "paid_up_to_date", is_supply_only: false, materials_by_client: true, material_statuses: [] };
+  it("does not claim a settled deposit is missing and flags a partial payment for verification", () => {
+    assert.deepEqual(readinessWarnings(p), []);
+    assert.match(readinessWarnings({ ...p, payment_status: "part_paid" })[0], /Check the deposit/);
+  });
+
+  it("prioritises project review over other reminders", () => {
+    assert.match(readinessWarnings({ ...p, needs_review: true, on_hold: true })[0], /Confirm the customer/);
+  });
+});

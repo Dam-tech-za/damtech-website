@@ -18,6 +18,7 @@ import {
   type QuoteSnapshot,
   type RawBookingForm,
 } from "@/lib/operations/calendar";
+import { requiresBookingReview, REVIEW_REQUIRED } from "@/lib/operations/project-review";
 import { bookingHistory, type BookingHistoryItem } from "@/lib/operations/calendar-store";
 import { createXeroBridgeClient, xeroBridgeConfigFromEnv } from "@/lib/operations/xero-bridge";
 import { getXeroDocumentWithContact, XeroDocumentError } from "@/lib/operations/xero-document";
@@ -54,6 +55,14 @@ export async function saveBookingAction(_prev: AdminActionState, formData: FormD
     if (!parsed.ok) return actionFailure(parsed.error);
     const { db, admin } = await adminOpsDb({ permission: "manageOperations" });
     const label = admin.profile.full_name || admin.profile.email;
+    const booking = parsed.value;
+    if (booking.project_id && requiresBookingReview(booking)) {
+      const { data: project, error: readError } = await db.from("ops_projects")
+        .select("needs_review").eq("id", booking.project_id).maybeSingle();
+      if (readError) throw readError;
+      if (!project) return actionFailure("This project no longer exists.");
+      if (project.needs_review !== false) return actionFailure(REVIEW_REQUIRED);
+    }
 
     const { data, error } = await db.rpc("ops_calendar_save_booking", {
       p: parsed.value,
@@ -62,7 +71,7 @@ export async function saveBookingAction(_prev: AdminActionState, formData: FormD
     });
     if (error) return actionFailure(describeBookingSaveError(error));
 
-    const saved = data as { id: string; project_id: string | null; start_at: string; end_at: string; status: string } | null;
+    const saved = data as { id: string; project_id: string | null; start_at: string; end_at: string; status: string; version: number } | null;
     if (saved?.project_id) {
       const when = `${saDate(saved.start_at)} ${saTime(saved.start_at)}–${saTime(saved.end_at)}`;
       const status = BOOKING_STATUS_LABELS[saved.status as keyof typeof BOOKING_STATUS_LABELS] ?? saved.status;
@@ -72,7 +81,7 @@ export async function saveBookingAction(_prev: AdminActionState, formData: FormD
         actor_label: label,
         kind: "calendar",
         summary: `${parsed.value.id ? "Booking updated" : "Booked"}: ${when} (${status})`,
-        data: { booking_id: saved.id },
+        data: { booking_id: saved.id, booking_version: saved.version },
       });
       if (logError) console.error("[calendar] activity log failed:", logError.message);
     }

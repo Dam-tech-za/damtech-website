@@ -316,28 +316,19 @@ export type LinkedRecord = {
   prefill: Partial<LinerCourierJob>;
 };
 
-/** Find an enquiry (RFQ) or quotation by number, to fill in the customer. */
+/** Find an enquiry (RFQ) by number, to fill in the customer. */
 export async function findRfqOrQuoteAction(query: string): Promise<{ ok: boolean; message: string; records?: LinkedRecord[] }> {
   try {
     await assertAdmin({ permission: "manageOrders" });
     const q = query.trim().replace(/[%,()]/g, "");
-    if (q.length < 3) return fail("Type at least 3 characters of the RFQ or quote number.");
+    if (q.length < 3) return fail("Type at least 3 characters of the RFQ number.");
     const supabase = await createClient();
-    const [rfqs, quotes] = await Promise.all([
-      supabase
+    const rfqs = await supabase
         .from("rfqs")
         .select("id, rfq_number, status, contact_name, company_name, email, phone, province, project_location")
         .ilike("rfq_number", `%${q}%`)
         .order("submitted_at", { ascending: false })
-        .limit(5),
-      supabase
-        .from("quotes")
-        .select("id, quote_number, revision_number, status, rfq_id, contact_name, company_name, email, phone, province, project_location, is_latest_revision")
-        .ilike("quote_number", `%${q}%`)
-        .eq("is_latest_revision", true)
-        .order("created_at", { ascending: false })
-        .limit(5),
-    ]);
+        .limit(5);
     const text = (v: unknown) => (typeof v === "string" ? v : "");
     const prefill = (row: Record<string, unknown>): Partial<LinerCourierJob> => ({
       customerName: text(row.contact_name),
@@ -348,16 +339,6 @@ export async function findRfqOrQuoteAction(query: string): Promise<{ ok: boolean
       city: text(row.project_location),
     });
     const records: LinkedRecord[] = [
-      ...(quotes.data ?? []).map((row) => ({
-        kind: "quote" as const,
-        id: String(row.id),
-        number: `${row.quote_number} Rev ${row.revision_number}`,
-        status: String(row.status),
-        rfqId: (row.rfq_id as string | null) ?? null,
-        quoteId: String(row.id),
-        editable: row.status === "draft" || row.status === "internal_review",
-        prefill: { ...prefill(row), reference: String(row.quote_number) },
-      })),
       ...(rfqs.data ?? []).map((row) => ({
         kind: "rfq" as const,
         id: String(row.id),
@@ -369,8 +350,8 @@ export async function findRfqOrQuoteAction(query: string): Promise<{ ok: boolean
         prefill: { ...prefill(row), reference: String(row.rfq_number) },
       })),
     ];
-    if (rfqs.error || quotes.error) console.error("[liner-courier] lookup:", rfqs.error?.message, quotes.error?.message);
-    if (records.length === 0) return fail("No enquiry or quotation matches that number.");
+    if (rfqs.error) return fail("Enquiries could not be searched.");
+    if (records.length === 0) return fail("No enquiry matches that number.");
     return { ok: true, message: `${records.length} found.`, records };
   } catch (error) {
     unstable_rethrow(error);
