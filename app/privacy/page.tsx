@@ -71,6 +71,13 @@ export default function PrivacyPage() {
           </p>
           <h2>Analytics</h2>
           <p>
+            We count views of public pages separately from optional cookies. These
+            daily totals continue if you reject optional cookies. Our counter stores
+            only the date, public page path and total views. It uses no cookies or
+            visitor identifiers and excludes private links. Like other web requests,
+            the count request passes through our hosting provider.
+          </p>
+          <p>
             You can request a quote or place an order without allowing optional
             cookies. We store your choice in this browser until you change it
             or clear your site data. Use Cookie settings in the footer to
