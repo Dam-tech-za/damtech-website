@@ -44,9 +44,9 @@ export type SubServicePageConfig = {
 export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
   slug: "hdpe-dam-lining",
   linerSizeGuide: ["hdpe_1_0", "hdpe_1_5", "hdpe_2_0"] as const,
-  title: "HDPE Dam Lining & Geomembrane Liners South Africa | Damtech",
+  title: "HDPE Dam Liner Supply & Installation South Africa | Damtech",
   description:
-    "HDPE dam lining supplied and installed: UV-resistant 1 mm–2 mm geomembrane liners for farm dams, reservoirs and mining ponds. Welded seams. Free quote.",
+    "Damtech supplies and installs HDPE geomembrane liners for farm dams, reservoirs and mining ponds. Compare 1 mm, 1.5 mm and 2 mm liners and request a free quote.",
   h1: "HDPE Dam Lining",
   image: IMAGE_PATHS.hdpeDamLiningFieldInstallation,
   serviceName: "HDPE Dam Lining",
@@ -94,6 +94,7 @@ export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
       paragraphs: [
         "We start with site assessment: dam dimensions, batter slopes, inlet/outlet positions and soil conditions. The subgrade is cleared of rock, graded and compacted; geotextile underlay is used on stony ground. Liner panels are laid and field-welded, and seams are tested (air-pressure or vacuum, depending on the weld type) before anchor trenches are backfilled.",
         "Pipe penetrations, overflow structures and crest anchoring are detailed to manufacturer standards. After flooding, we inspect high-stress zones and document as-built panel layout for your maintenance records.",
+        "At a pecan farm near Barberton, we installed about 1,000 m² of 1 mm HDPE across the dam floor and side slopes. For a quote on your dam, send the length, width, depth and photos of the banks. The slopes affect how much liner you need, even when two dams have the same surface area.",
       ],
     },
   ],
@@ -129,6 +130,8 @@ export const HDPE_DAM_LINING_PAGE: SubServicePageConfig = {
     { href: "/farm-dam-liners", label: "Farm dam lining and earth dam liners" },
     { href: "/mining-dam-liners", label: "Mining Dam Linings" },
     { href: "/projects", label: "HDPE Project Gallery" },
+    { href: "/projects/barberton-pecan-farm-hdpe-dam-lining/", label: "1 mm HDPE liner installation on a Barberton farm dam" },
+    { href: "/dam-lining-cost-south-africa/", label: "What affects the cost of dam lining in South Africa?" },
     { href: "/quote", label: "Request an HDPE Dam Lining Quote" },
   ],
   projectDetailMatch: /HDPE/i,
