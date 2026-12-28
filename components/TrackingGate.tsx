@@ -26,43 +26,27 @@ export function CookieSettings() {
   );
 }
 
-/** Leave all three hero actions reachable on short home screens. */
+/** Reserve space for the notice without waiting for a scroll or a choice. */
 function CookieNotice({ choose }: { choose: (choice: Choice) => void }) {
   const ref = useRef<HTMLElement>(null);
-  const pathname = usePathname();
   useEffect(() => {
     const notice = ref.current;
     if (!notice) return;
-    const actions = document.querySelector(".dt-hero__services");
     const root = document.documentElement;
-    function checkOverlap() {
-      if (!notice) return;
-      const area = actions?.getBoundingClientRect();
-      const obscured = !!area && area.bottom > notice.getBoundingClientRect().top;
-      notice.toggleAttribute("data-obstructs", obscured);
-    }
     const resize = new ResizeObserver(() => {
-      root.style.setProperty("--dt-notice-space", notice.offsetHeight + 24 + "px");
-      checkOverlap();
+      root.style.setProperty("--dt-notice-space", notice.offsetHeight + 16 + "px");
     });
     resize.observe(notice);
-    if (actions) {
-      resize.observe(actions);
-      window.addEventListener("scroll", checkOverlap, { passive: true });
-      window.addEventListener("resize", checkOverlap);
-    }
     return () => {
       resize.disconnect();
-      window.removeEventListener("scroll", checkOverlap);
-      window.removeEventListener("resize", checkOverlap);
       root.style.removeProperty("--dt-notice-space");
     };
-  }, [pathname]);
+  }, []);
 
   return (
     <aside ref={ref} className="dt-cookie-notice" aria-label="Optional cookies">
       <p>
-        Optional cookies help us measure visits and advertising.{" "}
+        Optional cookies measure visits and ad performance.{" "}
         <button type="button" aria-haspopup="dialog" onClick={openSettings}>Cookie settings</button>
       </p>
       <div className="dt-cookie-actions">

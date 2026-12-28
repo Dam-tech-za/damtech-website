@@ -6,6 +6,8 @@ import {
   contactEventName,
   GENERAL_SERVICE,
   leadEventParams,
+  pushDataLayerEvent,
+  trackLeadSubmitted,
   serviceFromPath,
 } from "./events.ts";
 
@@ -114,5 +116,60 @@ describe("lead params", () => {
     const params = leadEventParams({ form: "contact_form", pathname: "/roof-waterproofing/" });
     assert.equal(params.service, "Roof / home waterproofing");
     assert.equal(params.lead_service, undefined);
+  });
+});
+
+describe("GA4 conversion delivery", () => {
+  it("queues one guarded Google command per conversion and preserves custom GTM triggers", () => {
+    const previous = process.env.NEXT_PUBLIC_GTM_ID;
+    const dataLayer: unknown[] = [];
+    const browser = {
+      location: { pathname: "/quote/" },
+      localStorage: { getItem: () => "analytics" },
+      dataLayer,
+    };
+    Object.defineProperty(globalThis, "window", { value: browser, configurable: true });
+    try {
+      delete process.env.NEXT_PUBLIC_GTM_ID;
+      trackLeadSubmitted({ form: "simple_quote", service: "PVC dam liner", rfqNumber: "RFQ-101" });
+      for (const method of ["phone", "email", "whatsapp"] as const) {
+        pushDataLayerEvent(contactEventName(method), { link_location: "header", email: "private" });
+      }
+      pushDataLayerEvent("generate_lead", {
+        items: [{ item_id: "DMT-WT-10000", quantity: 2, price: 500, note: "private" }],
+        lead_service: "private",
+        rfq_number: "RFQ-102",
+        send_to: "G-WRONG",
+      });
+      assert.equal(dataLayer.length, 5);
+      const commands = dataLayer.map(entry => {
+        assert.equal(Object.prototype.toString.call(entry), "[object Arguments]");
+        const [action, event, fields] = Array.from(entry as IArguments);
+        assert.equal(action, "event");
+        assert.equal(fields.send_to, "G-F01WG96KRG");
+        assert.doesNotMatch(JSON.stringify(fields), /private|RFQ-/);
+        return { event, fields };
+      });
+      assert.deepEqual(commands.map(command => command.event), [
+        "generate_lead", "phone_click", "email_click", "whatsapp_click", "generate_lead",
+      ]);
+      assert.equal(commands[0].fields.lead_form, "simple_quote");
+      assert.equal(commands[0].fields.lead_service, "PVC dam liner");
+      assert.equal(commands[1].fields.link_location, "header");
+      assert.equal(commands[4].fields.value, 1000);
+      assert.equal(commands[4].fields.currency, "ZAR");
+      assert.deepEqual(commands[4].fields.items, [{ item_id: "DMT-WT-10000", quantity: 2, price: 500 }]);
+      pushDataLayerEvent("view_item", { quantity: 1 });
+      process.env.NEXT_PUBLIC_GTM_ID = "GTM-OTHER";
+      pushDataLayerEvent("phone_click", { link_location: "footer" });
+      assert.deepEqual(dataLayer.slice(5), [
+        { event: "view_item", quantity: 1 },
+        { event: "phone_click", link_location: "footer" },
+      ]);
+    } finally {
+      Reflect.deleteProperty(globalThis, "window");
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_GTM_ID;
+      else process.env.NEXT_PUBLIC_GTM_ID = previous;
+    }
   });
 });
