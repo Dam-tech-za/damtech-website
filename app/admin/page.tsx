@@ -104,6 +104,11 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
           <footer><Link href="/admin/operations/xero-review/" prefetch={false}>Review unmatched Xero invoices ({ops.attention.unmatchedXero}) →</Link></footer>
         )}
       </section>
+      {admin.profile.role === "owner" && (
+        <Link className="dash-more__summary" href="/admin/traffic/" prefetch={false}>
+          View website traffic →
+        </Link>
+      )}
       <Suspense fallback={null}><OverviewAccounting /></Suspense>
     </div>
   );

@@ -28,7 +28,7 @@ export const SITEMAP_LASTMOD: Readonly<Record<string, string>> = {
   "/northern-cape-dam-liners": "2026-12-11",
   "/overberg-dam-liners": "2026-11-13",
   "/pretoria-dam-liners": "2026-11-13",
-  "/privacy": "2026-12-15",
+  "/privacy": "2026-12-28",
   "/projects": "2026-10-29",
   "/projects/barberton-pecan-farm-hdpe-dam-lining": "2026-11-13",
   "/projects/centurion-hdpe-dam-liner": "2026-11-13",
