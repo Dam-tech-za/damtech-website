@@ -383,3 +383,13 @@ main:has(.dt-hero--waterline) {
 }
 .dt-hero__stage > .dt-hero__services svg { flex: none; }
 .dt-services .dt-split-header .dt-arrow-link { margin-top: 1rem; }
+
+/* On short portrait phones fit the primary action above the consent notice.
+   Apply before hydration so remembering a choice never shifts the headline. */
+@media (max-width: 639px) and (max-height: 700px) and (orientation: portrait) {
+  .dt-hero__eyebrow { margin-bottom: .625rem; }
+  .dt-hero__title { font-size: clamp(1.875rem, 5.25svh, 2.25rem); }
+  .dt-hero__description { margin-top: .625rem; font-size: .9375rem; max-width: 21em; }
+  .dt-hero__actions { margin-top: .75rem; }
+  .dt-hero__actions .dt-btn { min-height: 3rem; padding-block: .625rem; }
+}

@@ -1,9 +1,10 @@
+import { SERVICE_OPTIONS } from "../form.ts";
 import { canTrack } from "./consent.ts";
 /**
  * GTM dataLayer events for conversion measurement.
  *
- * Event names follow GA4 recommended/custom conventions. GTM must forward these
- * to GA4 (see docs/seo-growth-baseline.md → "GTM configuration required").
+ * The default Google tag receives conversion commands directly. See
+ * docs/seo-growth-baseline.md before adding any GTM event triggers.
  */
 
 import { META_STANDARD_EVENTS, trackMetaEvent } from "./meta-pixel.ts";
@@ -117,12 +118,61 @@ export function leadEventParams(params: {
   };
 }
 
-type DataLayerWindow = Window & { dataLayer?: Array<Record<string, unknown>> };
+type DataLayerWindow = Window & { dataLayer?: Array<Record<string, unknown> | IArguments> };
+
+// The Google tag consumes an Arguments object, not an Array or a GTM event object.
+function googleCommand(action: "event", name: string, fields: Record<string, unknown>): IArguments;
+function googleCommand() {
+  // eslint-disable-next-line prefer-rest-params -- the Google tag checks the object type
+  return arguments;
+}
+
+const conversionNames = new Set<string>(Object.values(CONVERSION_EVENTS));
+
+function conversionFields(event: string, params: Record<string, unknown>) {
+  // Send only controlled values. Do not spread form fields, references or URLs.
+  const fields: Record<string, unknown> = {
+    send_to: "G-F01WG96KRG",
+    service: serviceFromPath(window.location.pathname),
+  };
+  if (event !== CONVERSION_EVENTS.generateLead) {
+    fields.contact_method = event.split("_")[0];
+    if (typeof params.link_location === "string" &&
+      ["header", "header_strip", "mobile_menu", "mobile_sticky_bar", "footer", "content", "other"]
+        .includes(params.link_location)) {
+      fields.link_location = params.link_location;
+    }
+    return fields;
+  }
+  if (typeof params.lead_form === "string" &&
+    ["contact_form", "simple_quote", "detailed_rfq"].includes(params.lead_form)) {
+    fields.lead_form = params.lead_form;
+  }
+  if (SERVICE_OPTIONS.some(service => service === params.lead_service)) {
+    fields.service = fields.lead_service = params.lead_service;
+  }
+  const item = Array.isArray(params.items) ? params.items[0] : null;
+  if (item && typeof item.item_id === "string" && /^DMT-[A-Z0-9-]+$/.test(item.item_id)
+    && Number.isFinite(item.price) && Number.isSafeInteger(item.quantity) && item.quantity > 0) {
+    fields.lead_form = "catalogue_invoice_request";
+    fields.currency = "ZAR";
+    fields.value = item.price * item.quantity;
+    fields.items = [{ item_id: item.item_id, price: item.price, quantity: item.quantity }];
+  }
+  return fields;
+}
 
 export function pushDataLayerEvent(event: string, params: Record<string, unknown> = {}) {
   if (!canTrack("analytics")) return;
   const w = window as DataLayerWindow;
   w.dataLayer = w.dataLayer || [];
+  // The published Damtech container loads GA4 but has no custom-event triggers.
+  // Use one transport only. Custom containers retain their own object triggers.
+  const container = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-M5RQM6JW";
+  if (container === "GTM-M5RQM6JW" && conversionNames.has(event)) {
+    w.dataLayer.push(googleCommand("event", event, conversionFields(event, params)));
+    return;
+  }
   w.dataLayer.push({ event, ...params });
 }
 

@@ -50,35 +50,30 @@ Organic clicks are already trending up (Sep ≈ 1.7× Aug). Mobile: 682 clicks a
 - Non-www URLs (`https://dam-tech.co.za/…`) still receive impressions (e.g. 783 for the non-www steel tanks page at position 37). `vercel.json` already 301s them to www; monitor until they drop out.
 - `/bitumen-waterproofing/` had 411 impressions / 8 clicks (avg pos 9.2); it now 301-redirects to `/waterproofing/`. Watch `/waterproofing/` impressions for "bitumen waterproofing" (127 impr, pos 26) and "waterproofing company betty's bay" (pos 1) after deployment.
 
-## 2. What the site now sends (implemented this session)
+## 2. Consent and conversion measurement
 
-All events are pushed to `window.dataLayer`; no names, emails or phone numbers are included.
+Only visitors who grant analytics consent on public pages can trigger Google measurement. A refusal, unavailable storage or a private route blocks these events. No earlier actions are replayed. Marketing consent controls Meta Pixel and first-touch attribution separately.
+
+The default container `GTM-M5RQM6JW` loads the Google tag. The website sends the following GA4 commands through its existing data layer to `G-F01WG96KRG`. Each action uses one command. Conversion parameters exclude form text, RFQ references and contact details.
 
 | Event | When | Parameters |
 |---|---|---|
-| `generate_lead` | Successful simple quote, contact form or detailed RFQ submission | `lead_form` (`simple_quote` / `contact_form` / `detailed_rfq`), `lead_service`, `rfq_number`, `page_path` |
-| `generate_lead` (catalogue) | Supply-only kit invoice request | GA4 ecommerce `items` (existing) |
-| `phone_click` | Any `tel:` link | `contact_method`, `link_location` (`header`/`footer`/`content`/`mobile_sticky_bar`), `page_path` |
-| `whatsapp_click` | Any `wa.me` link | as above |
-| `email_click` | Any `mailto:` link | as above |
-| `simple_quote_submitted` | Existing event, kept for continuity | `rfq_channel`, `rfq_number` |
+| `generate_lead` | Successful simple quote, contact form or detailed RFQ submission | Form type, page service and recognised selected service when available |
+| `generate_lead` (catalogue) | Successful supply-only kit invoice request | Catalogue form type, service, ZAR value and items with SKU, price and quantity |
+| `phone_click` | Any `tel:` link | Method, location and page service |
+| `whatsapp_click` | WhatsApp contact link | As above |
+| `email_click` | Any `mailto:` link | As above |
 
-Every RFQ created from the simple quote form or contact form now stores **first-touch attribution** in `rfqs.simple_service_fields.attribution` (visible on the admin RFQ detail page): landing page, external referrer (origin + path only), UTM tags, `gclid`/`gbraid`/`wbraid`/`fbclid`, the page the form was submitted from, and the capture time.
+Other data-layer events such as `simple_quote_submitted` retain their existing GTM objects. Do not count them again as leads. Deployments with a different `NEXT_PUBLIC_GTM_ID` retain their existing GTM event objects for all events and manage forwarding in their own container.
 
-Analytics (GTM + Meta Pixel) no longer loads on admin pages or on pages with private tokens in the URL (`/q/…`, `/quote/info/…`, `/quote/…/upload`).
+## 3. GTM and GA4 verification
 
-## 3. GTM configuration required (owner action — needs GTM access)
+The published version 5 container had triggers for initialization and container load only. It had two Google tag configurations for the same measurement ID and a literal `Google Analytics Tag` event. This alone does not prove duplicate page views.
 
-Container `GTM-M5RQM6JW`, GA4 measurement ID `G-F01WG96KRG`:
-
-1. **Trigger** "Lead & contact events": Custom Event, event name matches RegEx `^(generate_lead|phone_click|whatsapp_click|email_click)$`.
-2. **Data Layer Variables:** `lead_form`, `lead_service`, `contact_method`, `link_location`, `page_path`.
-3. **Tag** "GA4 – Lead & contact events": Google Analytics: GA4 Event, measurement ID `G-F01WG96KRG`, event name `{{Event}}`, event parameters mapped from the variables above. Fire on the trigger in step 1.
-4. **Find and fix the tag producing the "Google Analytics Tag" event** (likely a GA4 Event tag with its event name left as the tag name). Pause it, then confirm in GTM Preview that only `page_view` and the events above fire.
-5. **Publish** the container, then in GA4 → Admin → Events mark `generate_lead`, `phone_click` and `whatsapp_click` as **key events**.
-6. Optional: register `lead_form`, `lead_service`, `link_location` as event-scoped custom dimensions so they can be reported.
-
-Until this is done, the new events are visible in GTM Preview / the browser dataLayer but not in GA4 reports.
+1. Keep the Google tag in GTM. **Do not add parallel GA4 forwarding triggers** for the four event names above. Test changes in Tag Assistant first.
+2. In GTM Preview, inspect the duplicate configurations and pause the stray `Google Analytics Tag` event. Verify a single page view per load and client navigation before publishing any container cleanup.
+3. In a test property, confirm no measurement before permission or after refusal. After analytics consent, check one event per contact action and successful test submission in DebugView. A failed submission must produce no lead. Check that no RFQ reference, message or contact details appear in the conversion parameters.
+4. In GA4 Admin, verify the intended key events. Treat contact clicks separately from successful submissions. Optional event-scoped dimensions include `lead_form`, `lead_service` and `link_location`.
 
 ## 4. Keyword-to-page map
 
