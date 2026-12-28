@@ -1,0 +1,18 @@
+.traffic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.traffic-list { margin: 0; padding: 0; list-style: none; }
+.traffic-list li {
+  border-top: 1px solid var(--admin-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5rem 1rem;
+  padding: .8rem 1.15rem;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.traffic-list .crm-track { grid-column: 1 / -1; }

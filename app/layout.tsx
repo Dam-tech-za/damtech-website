@@ -3,6 +3,8 @@ import { Archivo, Inter } from "next/font/google";
 import { ConditionalSiteShell } from "@/components/ConditionalSiteShell";
 import { PageShellBottom, PageShellTop } from "@/components/PageShell";
 import { TrackingGate } from "@/components/TrackingGate";
+import { PublicPageCount } from "@/components/PublicPageCount";
+import { publicPages } from "@/lib/analytics/public-pages";
 import { SEOJsonLd } from "@/components/SEOJsonLd";
 import { MotionGraphicBoot } from "@/components/MotionGraphic";
 import {
@@ -60,6 +62,7 @@ export default function RootLayout({
           afterMain={
             <>
               <PageShellBottom />
+              <PublicPageCount pages={publicPages} />
               <TrackingGate />
             </>
           }

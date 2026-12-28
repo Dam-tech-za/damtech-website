@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { isPrivateTokenPath, isTrackablePath } from "./private-paths.ts";
+import { eligibleView, isPublicPage } from "./view-policy.ts";
 
 describe("analytics path rules", () => {
   it("treats tokenised customer pages as private", () => {
@@ -117,6 +118,29 @@ describe("optional measurement consent", () => {
     } finally {
       Reflect.deleteProperty(globalThis, "window");
       Reflect.deleteProperty(globalThis, "document");
+    }
+  });
+});
+
+
+describe("public page counts", () => {
+  const origin = "https://www.dam-tech.co.za";
+  const pages = ["/", "/contact/"];
+  const headers = { origin, "sec-fetch-site": "same-origin", "x-public-page": "/contact/" };
+  it("accepts only public paths on the supplied sitemap", () => {
+    assert.equal(eligibleView(new Headers(headers), origin, pages), "/contact/");
+    assert.equal(isPublicPage("/unknown/", pages), false);
+    for (const path of ["/admin/", "/auth/", "/q/key/", "/quote/info/key/",
+      "/quote/ref/upload/", "/contact/?email=x", "/shop/checkout/", "/order/", "/thank-you/"]) {
+      assert.equal(isPublicPage(path, [...pages, path]), false);
+    }
+  });
+  it("drops cross-site, credentialed, referred and common crawler requests", () => {
+    for (const [key, value] of Object.entries({
+      origin: "https://example.org", "sec-fetch-site": "cross-site", cookie: "a=b",
+      referer: origin, authorization: "test", "user-agent": "Googlebot",
+    })) {
+      assert.equal(eligibleView(new Headers({ ...headers, [key]: value }), origin, pages), null);
     }
   });
 });
