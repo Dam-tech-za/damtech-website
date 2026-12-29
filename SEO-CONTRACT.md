@@ -152,6 +152,7 @@ The SEO chat publishes the open items in its handover (`docs/seo/`) and refreshe
 
 | Date | PR | Change | Why |
 |---|---|---|---|
+| 29 Dec 2026 | Search recovery | Brand first on home. Product titles and fit guidance on the 10 000 L steel tank and livestock trough. Installation and local repair titles, descriptions and supporting copy on HDPE and Pretoria. Service schema follows the descriptions. | Owner-approved search intent work. See [release notes](docs/seo/search-recovery-2026-12.md). |
 | 11 Dec 2026 | Liner guide (P1-1, P1-3) | FAQPage answers on HDPE-only pages drop the PVC 3 m roll figure and PVC order area; PVC installed per-m² and installed example prices removed ("installation quoted per site") | Correctness: HDPE rolls are about 7 m wide; installation is priced per site (owner) |
 | 11 Dec 2026 | PVC 550 / 800 gsm (P1-2) | `/pvc-dam-lining/` Service offer "850 gsm PVC liner installation" becomes "800 gsm"; copy says 800 gsm on request | Align with home and /shop/ (owner) |
 | 11 Dec 2026 | Shipping schema (P1-4) | `hasShippingService` removed from the sitewide Organization; the catalogue ShippingService (5–10 + 3–5 business days) now sits only on catalogue product offers; business days Mon–Fri | One lead time per product: PVC tank liners 3–5 days made-to-order, reservoir catalogue 5–10 (owner) |
