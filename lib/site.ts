@@ -11,15 +11,15 @@ export const siteConfig = {
   name: "Damtech",
   domain: resolveSiteOrigin(),
   defaultTitle:
-    "Dam Liners, Steel Water Tanks & Waterproofing | Damtech",
+    "Damtech | Dam Liners, Steel Water Tanks & Waterproofing",
   defaultDescription:
     "HDPE and PVC dam liners, corrugated steel water tanks and waterproofing for farms, mines, businesses and homes in South Africa. Free quotes from Damtech.",
   defaultOgDescription:
     "HDPE and PVC dam liners, corrugated steel water tanks and waterproofing for farms, mines, businesses and homes in South Africa. Free quotes from Damtech.",
   defaultOgTitle:
-    "Dam Liners, Steel Water Tanks & Waterproofing | Damtech",
+    "Damtech | Dam Liners, Steel Water Tanks & Waterproofing",
   defaultTwitterTitle:
-    "Dam Liners, Steel Water Tanks & Waterproofing | Damtech",
+    "Damtech | Dam Liners, Steel Water Tanks & Waterproofing",
   defaultTwitterDescription:
     "HDPE and PVC dam liners, corrugated steel water tanks and waterproofing for farms, mines, businesses and homes in South Africa. Free quotes from Damtech.",
   phone: "+27 82 853 1026",

@@ -94,7 +94,7 @@ export const CATALOGUE_PRODUCTS: readonly CatalogueProduct[] = [
     slug: "10000-litre-water-tank",
     name: "10 000L Corrugated Steel Water Tank",
     h1: "10 000L Corrugated Steel Water Tank",
-    seoTitle: "10 000L Water Tank Price South Africa | Damtech",
+    seoTitle: "10 000 Litre Steel Water Tank Price in South Africa | Damtech",
     seoDescription:
       "Buy a 10 000L corrugated steel water tank kit from Damtech for R13 999 incl. VAT. 3 m diameter × 1.5 m high. Transport and installation excluded.",
     feedTitle: "10 000L Corrugated Steel Water Tank Kit – 3 m × 1.5 m",
@@ -105,7 +105,7 @@ export const CATALOGUE_PRODUCTS: readonly CatalogueProduct[] = [
       "This 10 000 litre water tank is suited to customers who need a compact above-ground water reserve for borehole storage, livestock watering, rainwater collection or general property backup. The modular corrugated-steel construction provides an alternative to linking several small plastic tanks together.",
     bodyHeading: "10 000 Litre Water Storage for Farms and Properties",
     bodyCopy:
-      "A 10 000L water tank — often searched as a 10000L water tank — is a practical first step into bulk storage when smaller household tanks no longer cover borehole pumping windows, stock troughs or rainwater capture. The 3 m × 1.5 m kit sits behind a shed or along a service yard without the civils of an earth dam. The price is R13 999 incl. VAT for the supply-only reservoir kit. Delivery and installation are excluded.",
+      "For borehole or rainwater storage, allow space for a 3 m diameter tank with 1.5 m high walls and room to assemble it. The 10 000 litre kit costs R13 999 incl. VAT and includes a galvanised steel shell, a 550 gsm PVC liner and 50 mm inlet, outlet and overflow fittings. The base, optional roof, delivery and installation are excluded.",
     categoryId: "corrugated-steel-water-tanks",
     categoryLabel: PRODUCT_CATEGORY_LABELS["corrugated-steel-water-tanks"],
     rfqService: "Steel water tank",
@@ -793,7 +793,7 @@ export const CATALOGUE_PRODUCTS: readonly CatalogueProduct[] = [
     slug: "livestock-water-trough",
     name: "Round Livestock Water Trough",
     h1: "Round Livestock Water Trough",
-    seoTitle: "Cattle Water Trough | Steel Livestock Trough R4 999 | Damtech",
+    seoTitle: "Galvanised Steel Cattle Water Trough | R4 999 | Damtech",
     seoDescription:
       "Round galvanised steel cattle and livestock water trough, R4 999 incl. VAT. 1.5 m diameter × 381 mm high. Supply only; transport and installation excluded.",
     feedTitle: "Round Galvanised Livestock Water Trough",
@@ -804,7 +804,7 @@ export const CATALOGUE_PRODUCTS: readonly CatalogueProduct[] = [
       "This round cattle water trough provides a practical drinking point in camps, paddocks, kraals and selected game-farming applications. The circular layout allows animals to approach from multiple directions, while the low wall height supports practical access and cleaning.",
     bodyHeading: "Cattle Water Trough for South African Farms",
     bodyCopy:
-      "Farmers use this livestock water trough — a cattle drinking trough or farm water trough — where a simple, round watering point is enough. In Afrikaans it is a waterkrip or beeswaterkrip; waterkrippe of this type suit camps that already have a reliable water supply. Die ronde waterkrip is geskik as ’n praktiese drinkpunt vir vee waar die toevoer, vlotterklep en basis korrek voorberei is. The price is R4 999 incl. VAT. Delivery, installation, pipework and automatic filling equipment are excluded.",
+      "The round trough measures 1.5 m across and stands 381 mm high. Before ordering, check that the water supply can refill the trough fast enough for your herd. Allow room for livestock to approach from several sides. Die ronde waterkrip is geskik as ’n praktiese drinkpunt vir vee waar die toevoer, vlotterklep en basis korrek voorberei is. The price is R4 999 incl. VAT. Delivery, installation, pipework and automatic filling equipment are excluded.",
     supplyNotice: TROUGH_SUPPLY_NOTICE,
     ctaLabel: "Add Livestock Trough to RFQ — Request Invoice",
     categoryId: "livestock-water-troughs",

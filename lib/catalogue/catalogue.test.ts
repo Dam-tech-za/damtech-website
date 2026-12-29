@@ -58,6 +58,22 @@ describe("catalogue identity", () => {
     assert.equal(descriptions.size, 7);
   });
 
+  it("distinguishes the litre tank and cattle trough and keeps advertised prices in sync", () => {
+    const tank = getBySku("DMT-WT-10000");
+    const trough = getBySku("DMT-LT-1500");
+    assert.ok(tank && trough);
+    assert.match(tank.seoTitle, /10 000 litre steel water tank/i);
+    assert.match(trough.seoTitle, /galvanised steel cattle water trough/i);
+    for (const product of [tank, trough]) {
+      const price = formatZarWholeInclVat(product.priceInclVatZar).replaceAll("\u00a0", " ");
+      assert.ok(product.seoDescription.includes(price));
+      assert.ok(product.bodyCopy?.includes(price));
+      assert.ok(product.seoTitle.length <= 62);
+      assert.match(product.seoTitle, /\| Damtech$/);
+      if (product === trough) assert.ok(product.seoTitle.includes(price.split(" incl.")[0]));
+    }
+  });
+
   it("looks up by SKU and slug", () => {
     const bySku = getBySku("DMT-WT-10000");
     const bySlug = getBySlug("10000-litre-water-tank");

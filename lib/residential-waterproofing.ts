@@ -321,9 +321,9 @@ const FOUNDATION_WATERPROOFING: ResidentialPageConfig = {
 const WATERPROOFING_PRETORIA: ResidentialPageConfig = {
   slug: "waterproofing-pretoria",
   kind: "regional",
-  title: "Waterproofing Contractors Pretoria & Centurion | Damtech",
+  title: "Roof & Wall Waterproofing Pretoria & Centurion | Damtech",
   description:
-    "Home waterproofing in Pretoria, Centurion and the eastern suburbs: leaking roofs, flat roofs, parapets, damp walls and retaining walls. Written quotes.",
+    "Roof leak repairs and damp proofing in Pretoria and Centurion. Send photos for a written quote. We confirm the call-out fee before a site visit.",
   h1: "Waterproofing in Pretoria and Centurion",
   breadcrumbLabel: "Pretoria",
   heroEyebrow: "Pretoria · Centurion · Gauteng homes",
@@ -370,7 +370,7 @@ const WATERPROOFING_PRETORIA: ResidentialPageConfig = {
       id: "pretoria-process",
       heading: "Getting a quote in Pretoria",
       paragraphs: [
-        "Send photos of the stain, roof or damp wall by WhatsApp or the quote form and tell us the suburb. We arrange an assessment, find where the water is getting in, and give you a written quote that names the system and the warranty terms before any work starts.",
+        "Send your suburb and photos by WhatsApp or the quote form. Include a close-up of the stain and a wider view showing where it sits in relation to the roof, window or floor. Tell us whether it appears after rain or stays damp in dry weather. We confirm the call-out fee before a site visit and give you a written quote covering the repair, waterproofing system and warranty terms before work starts.",
       ],
     },
   ],

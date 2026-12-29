@@ -29,7 +29,7 @@ export type PageSeoEntry = {
 
 export const PAGE_SEO: Record<StaticPageKey, PageSeoEntry> = {
   home: {
-    title: "Dam Liners, Steel Water Tanks & Waterproofing | Damtech",
+    title: "Damtech | Dam Liners, Steel Water Tanks & Waterproofing",
     description:
       "HDPE and PVC dam liners, corrugated steel water tanks and waterproofing for farms, mines, businesses and homes in South Africa. Free quotes from Damtech.",
     path: "/",
